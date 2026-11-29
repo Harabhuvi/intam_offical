@@ -1,0 +1,22 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: []
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker images
+        run: |
+          docker build -t intam-frontend ./frontend
+          docker build -t intam-backend  ./backend
+      - name: Push to registry
+        run: echo "Add your registry push commands here"
+      - name: Deploy
+        run: echo "Add your deployment steps here"

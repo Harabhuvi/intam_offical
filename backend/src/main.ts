@@ -1,0 +1,91 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe, Logger } from '@nestjs/common';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
+import { json, urlencoded } from 'express';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const logger = new Logger('Bootstrap');
+  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log', 'debug'] });
+
+  const config = app.get(ConfigService);
+  const port   = config.get<number>('PORT', 4000);
+  const prefix = config.get<string>('API_PREFIX', 'api/v1');
+
+  // ── Security headers (lightweight, zero extra dependency) ──────────────────
+  app.use((_req: any, res: any, next: () => void) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.removeHeader('X-Powered-By');
+    next();
+  });
+
+  // ── Bounded request body sizes (DoS protection) ────────────────────────────
+  app.use(json({ limit: '1mb' }));
+  app.use(urlencoded({ extended: true, limit: '1mb' }));
+
+  // ── Global URI versioning prefix (/api/v1) ─────────────────────────────────
+  app.setGlobalPrefix(prefix);
+
+  // ── Strict global DTO validation pipe ──────────────────────────────────────
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+
+  // ── CORS ───────────────────────────────────────────────────────────────────
+  const origins = config.get<string>('ALLOWED_ORIGINS', 'http://localhost:3000');
+  app.enableCors({
+    origin: origins.split(',').map((o) => o.trim()),
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  // ── Swagger / OpenAPI documentation ────────────────────────────────────────
+  if (config.get('NODE_ENV') !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('INTAM SOLUTIONS API')
+      .setDescription(
+        'Enterprise REST API (v1) for the INTAM SOLUTIONS platform. ' +
+        'All responses follow the { success, data, timestamp } envelope; ' +
+        'errors follow { success: false, statusCode, error, message, path, timestamp }.',
+      )
+      .setVersion('1.0.0')
+      .addBearerAuth({
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Paste the accessToken returned by POST /api/v1/auth/login',
+      })
+      .addTag('Authentication', 'Login, registration, token rotation, logout, profile')
+      .addTag('Users', 'User management (admin) & own profile')
+      .addTag('Pages', 'CMS pages with slug lookup and publish workflow')
+      .addTag('Services', 'Company services catalogue')
+      .addTag('Products', 'Products catalogue with publish workflow')
+      .addTag('Projects', 'Portfolio projects & featured showcase')
+      .addTag('Enquiries', 'Public contact enquiries & admin triage')
+      .addTag('Careers', 'Job postings with open/close lifecycle')
+      .addTag('Media', 'Authenticated file uploads and asset management')
+      .addTag('Notifications', 'User notifications & multi-channel dispatch')
+      .addTag('Admin', 'Aggregated platform metrics (admin only)')
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: { persistAuthorization: true },
+    });
+    logger.log(`Swagger available at http://localhost:${port}/docs`);
+  }
+
+  await app.listen(port);
+  logger.log(`Application running on http://localhost:${port}/${prefix}`);
+}
+
+bootstrap();
