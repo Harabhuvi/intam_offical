@@ -14,6 +14,7 @@ import { CareersModule } from './careers/careers.module';
 import { MediaModule } from './media/media.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AdminModule } from './admin/admin.module';
+import { HealthModule } from './health/health.module';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -50,6 +51,7 @@ import appConfig from './config/app.config';
     MediaModule,
     NotificationsModule,
     AdminModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_GUARD,       useClass: ThrottlerGuard },

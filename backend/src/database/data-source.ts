@@ -28,13 +28,32 @@ const isTest       = process.env.NODE_ENV === 'test';
 //
 // Fail fast if essential connection variables are missing so a misconfigured
 // CI pipeline cannot silently connect to the wrong database.
-const required = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD'];
+// In production, credentials arrive via Secret Manager / Cloud Run env injection;
+// no .env file is present on the container image.
+const required = isProduction
+  ? ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET', 'JWT_REFRESH_SECRET']
+  : ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD'];
 const missing  = required.filter((k) => !process.env[k]);
 if (missing.length) {
   throw new Error(
     `[DataSource] Missing required environment variables: ${missing.join(', ')}.\n` +
     `Copy .env.example to .env and fill in the values.`,
   );
+}
+
+// ── Production secrets validation ────────────────────────────────────────────
+// Prevent startup with placeholder/weak JWT secrets.
+if (isProduction) {
+  const jwtSecret  = process.env.JWT_SECRET ?? '';
+  const jwtRefresh = process.env.JWT_REFRESH_SECRET ?? '';
+  if (jwtSecret.length < 32 || jwtRefresh.length < 32) {
+    throw new Error(
+      '[DataSource] JWT_SECRET and JWT_REFRESH_SECRET must each be at least 32 characters in production.',
+    );
+  }
+  if (jwtSecret === jwtRefresh) {
+    throw new Error('[DataSource] JWT_SECRET and JWT_REFRESH_SECRET must be different values.');
+  }
 }
 
 // ── Database name resolution ──────────────────────────────────────────────────
@@ -61,16 +80,27 @@ export const dataSourceOptions: DataSourceOptions = {
   password: process.env.DB_PASSWORD,
 
   // SSL — required for managed cloud databases (GCP Cloud SQL, Neon, Supabase)
+  // For Cloud SQL with Unix socket (recommended in Cloud Run), set DB_HOST to
+  // the socket path: /cloudsql/<PROJECT>:<REGION>:<INSTANCE>
   ssl: process.env.DB_SSL === 'true'
     ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
     : false,
 
   // Connection pool
+  // Cloud Run: each container instance handles one concurrent request by default.
+  // DB_POOL_MAX should match the max Cloud SQL connections / number of instances.
+  // A safe default for Cloud Run: max=5, min=1 (conservative; tune per workload).
+  // For high-traffic: increase max and set Cloud SQL max_connections accordingly.
   extra: {
-    max:                     parseInt(process.env.DB_POOL_MAX ?? '20', 10),
-    min:                     parseInt(process.env.DB_POOL_MIN ?? '2',  10),
-    idleTimeoutMillis:       30_000,
-    connectionTimeoutMillis: 5_000,
+    max:                     parseInt(process.env.DB_POOL_MAX ?? (isProduction ? '5' : '20'), 10),
+    min:                     parseInt(process.env.DB_POOL_MIN ?? '1', 10),
+    idleTimeoutMillis:       parseInt(process.env.DB_IDLE_TIMEOUT ?? '30000', 10),
+    connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT ?? '5000', 10),
+    // statement_timeout: abort any query running longer than N ms (DoS protection)
+    // Set in the PostgreSQL session via pg's options parameter
+    options:                 process.env.DB_STATEMENT_TIMEOUT
+      ? `-c statement_timeout=${process.env.DB_STATEMENT_TIMEOUT}`
+      : undefined,
   },
 
   // Schema management

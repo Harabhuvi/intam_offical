@@ -5,9 +5,16 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
+import { resolveSecrets } from './config/secrets';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
+
+  // ── Resolve Google Secret Manager references BEFORE NestJS boots ───────────
+  // In production: any env var with value "sm://project/secret" is replaced
+  // with the actual secret value from Secret Manager. No-op in dev/test.
+  await resolveSecrets();
+
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log', 'debug'] });
 
   const config = app.get(ConfigService);

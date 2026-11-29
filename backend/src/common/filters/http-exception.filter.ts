@@ -65,6 +65,26 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         statusCode = HttpStatus.BAD_REQUEST;
         error      = 'Bad Request';
         message    = 'Referenced resource does not exist';
+      } else if (pgCode === PG_ERROR_CODES.NOT_NULL_VIOLATION) {
+        statusCode = HttpStatus.BAD_REQUEST;
+        error      = 'Bad Request';
+        message    = 'A required field is missing';
+      } else if (pgCode === PG_ERROR_CODES.CHECK_VIOLATION) {
+        statusCode = HttpStatus.UNPROCESSABLE_ENTITY;
+        error      = 'Unprocessable Entity';
+        message    = 'Value violates a database constraint';
+      } else if (pgCode === PG_ERROR_CODES.STATEMENT_TIMEOUT) {
+        statusCode = HttpStatus.GATEWAY_TIMEOUT;
+        error      = 'Gateway Timeout';
+        message    = 'Database query timed out';
+      } else if (pgCode === PG_ERROR_CODES.TOO_MANY_CONNECTIONS) {
+        statusCode = HttpStatus.SERVICE_UNAVAILABLE;
+        error      = 'Service Unavailable';
+        message    = 'Database connection pool exhausted — please retry';
+      } else if (pgCode === PG_ERROR_CODES.SERIALIZATION_FAILURE || pgCode === PG_ERROR_CODES.DEADLOCK_DETECTED) {
+        statusCode = HttpStatus.CONFLICT;
+        error      = 'Conflict';
+        message    = 'Transaction conflict — please retry the request';
       }
     }
 
