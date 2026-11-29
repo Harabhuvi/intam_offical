@@ -2,8 +2,8 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotificationsService } from '../notifications.service';
 import { NotificationEntity } from '../notification.entity';
-import { NOTIFICATION_CHANNELS } from '../../common/notifications/notification-channel.interface';
-import type { INotificationChannel, NotificationPayload } from '../../common/notifications/notification-channel.interface';
+import { NOTIFICATION_CHANNELS } from '../channels/notification-channel.interface';
+import type { INotificationChannel, NotificationPayload } from '../channels/notification-channel.interface';
 
 const mockNotification = {
   id:       'notif-uuid',

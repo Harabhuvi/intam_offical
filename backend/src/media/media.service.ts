@@ -2,8 +2,8 @@ import { Injectable, NotFoundException, BadRequestException, Inject } from '@nes
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MediaEntity, MediaType } from './media.entity';
-import { STORAGE_PROVIDER } from '../common/storage/storage.interface';
-import type { IStorageProvider, StorageFile } from '../common/storage/storage.interface';
+import { STORAGE_PROVIDER } from './storage/storage.interface';
+import type { IStorageProvider, StorageFile } from './storage/storage.interface';
 import type { PaginatedResult, ListOptions } from '../common/interfaces';
 import { buildWhere, resolveOrder, resolvePaging } from '../common/utils/list-query.util';
 

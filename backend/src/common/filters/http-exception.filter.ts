@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { Request, Response } from 'express';
+import { PG_ERROR_CODES } from '../constants/app.constants';
 
 export interface ErrorResponse {
   success: false;
@@ -52,15 +53,15 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof QueryFailedError) {
       const pgCode = (exception as unknown as { driverError?: { code?: string }; code?: string })
         ?.driverError?.code ?? (exception as unknown as { code?: string })?.code;
-      if (pgCode === '23505') {
+      if (pgCode === PG_ERROR_CODES.UNIQUE_VIOLATION) {
         statusCode = HttpStatus.CONFLICT;
         error      = 'Conflict';
         message    = 'A record with this unique value already exists';
-      } else if (pgCode === '22P02') {
+      } else if (pgCode === PG_ERROR_CODES.INVALID_TEXT_REPRESENTATION) {
         statusCode = HttpStatus.BAD_REQUEST;
         error      = 'Bad Request';
         message    = 'Invalid identifier format';
-      } else if (pgCode === '23503') {
+      } else if (pgCode === PG_ERROR_CODES.FOREIGN_KEY_VIOLATION) {
         statusCode = HttpStatus.BAD_REQUEST;
         error      = 'Bad Request';
         message    = 'Referenced resource does not exist';

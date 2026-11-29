@@ -7,8 +7,8 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersModule } from '../users/users.module';
-import { BcryptPasswordHasher } from '../common/security/bcrypt-password-hasher';
-import { PASSWORD_HASHER } from '../common/security/password-hasher.interface';
+import { BcryptPasswordHasher } from './security/bcrypt-password-hasher';
+import { PASSWORD_HASHER } from './security/password-hasher.interface';
 import { AUTH_SERVICE } from './interfaces/auth-service.interface';
 import { InMemoryTokenStore, LoginRateLimiter } from './dsa/token-blacklist.service';
 

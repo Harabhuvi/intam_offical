@@ -1,7 +1,7 @@
 import type { LoginDto } from '../dto/login.dto';
 import type { RegisterDto } from '../dto/register.dto';
 import type { ChangePasswordDto } from '../dto/change-password.dto';
-import type { AuthTokensVO } from '../../common/value-objects/auth-tokens.vo';
+import type { AuthTokensVO } from '../value-objects/auth-tokens.vo';
 import type { PublicUser } from '../../common/serialisers/user.serialiser';
 
 /**

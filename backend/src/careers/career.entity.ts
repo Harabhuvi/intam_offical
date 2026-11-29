@@ -16,8 +16,10 @@ export type JobType = 'full-time' | 'part-time' | 'contract' | 'remote';
  *      WHERE type = 'remote' → O(log n + k).
  *    - Separate from composite because `type` is filtered independently.
  *
- * Limitation — `requirements` simple-array:
- *    Same constraint as ProductEntity.features.
+ * requirements column — jsonb (upgraded from simple-array):
+ *  - Requirement strings often contain commas (e.g. "5+ years Node.js, NestJS").
+ *    simple-array would corrupt such values on round-trip.
+ *  - Supports GIN containment queries if skill-matching is added later.
  */
 @Index(['status', 'department'])
 @Index(['type'])
@@ -26,21 +28,27 @@ export class CareerEntity extends BaseEntity {
   @Column() title: string;
 
   /** Part of composite index (status, department). */
-  @Column() department: string;
+  @Column({ nullable: true }) department?: string;
 
-  @Column() location: string;
+  @Column({ nullable: true }) location?: string;
 
   /** Indexed separately — often filtered alone (e.g. "show remote jobs"). */
-  @Column({ type: 'enum', enum: ['full-time','part-time','contract','remote'], default: 'full-time' })
+  @Column({
+    type: 'enum',
+    enum: ['full-time', 'part-time', 'contract', 'remote'],
+    default: 'full-time',
+  })
   type: JobType;
 
   @Column({ type: 'text', nullable: true }) description?: string;
 
   /**
-   * simple-array: no DB-level element index.
-   * requirements checks remain O(k) in-memory.
+   * jsonb array — replaces simple-array CSV representation.
+   * Requirements may contain commas; jsonb avoids corruption.
+   * GIN index can be added per migration for skill-matching queries.
    */
-  @Column({ type: 'simple-array', nullable: true }) requirements?: string[];
+  @Column({ type: 'jsonb', nullable: true, default: null })
+  requirements?: string[];
 
   @Column({ nullable: true }) salary?: string;
   @Column({ default: false }) isRemote: boolean;

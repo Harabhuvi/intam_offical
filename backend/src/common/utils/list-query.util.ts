@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { ILike } from 'typeorm';
 import type { FindOptionsOrder, FindOptionsWhere } from 'typeorm';
 import type { ListOptions } from '../interfaces/paginated.interface';
+import { PAGINATION_DEFAULTS } from '../constants/app.constants';
 
 /** Escape LIKE wildcards so user input like "100%" is matched literally. */
 export function escapeLike(term: string): string {
@@ -55,8 +56,12 @@ export function buildWhere<E>(
 }
 
 /** Normalise page/limit with a hard cap. */
-export function resolvePaging(opts: ListOptions | undefined, defaultLimit = 10, maxLimit = 100) {
-  const page  = Math.max(opts?.page ?? 1, 1);
+export function resolvePaging(
+  opts: ListOptions | undefined,
+  defaultLimit: number = PAGINATION_DEFAULTS.LIMIT,
+  maxLimit: number = PAGINATION_DEFAULTS.MAX_LIMIT,
+) {
+  const page  = Math.max(opts?.page ?? PAGINATION_DEFAULTS.PAGE, 1);
   const limit = Math.min(Math.max(opts?.limit ?? defaultLimit, 1), maxLimit);
   return { page, limit, skip: (page - 1) * limit };
 }

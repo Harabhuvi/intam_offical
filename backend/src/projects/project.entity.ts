@@ -9,9 +9,13 @@ import { PublishableEntity } from '../common/entities/publishable.entity';
  *    - Very selective: typically only a handful of featured projects exist, so the
  *      index returns k << n rows — highly efficient.
  *
- * Limitation — `technologies` simple-array:
- *    Same constraint as ProductEntity.features — cannot add DB index on individual
- *    technology strings. Use GIN index on a jsonb column for element-level indexing.
+ * technologies column — jsonb (upgraded from simple-array):
+ *  - Supports GIN containment queries: WHERE technologies @> '["React"]'
+ *  - No corruption risk from technology names that contain commas.
+ *
+ * startDate / endDate — changed from varchar to timestamptz:
+ *  - Enables date-range queries and proper ordering.
+ *  - Add B-tree index via migration if timeline filtering becomes a feature.
  */
 @Index(['status', 'isFeatured'])
 @Entity('projects')
@@ -21,14 +25,23 @@ export class ProjectEntity extends PublishableEntity {
   @Column({ type: 'text', nullable: true }) description?: string;
 
   /**
-   * simple-array: no DB-level element index.
-   * Technologies filter must be done in-memory or via LIKE/ANY on the serialised string.
+   * jsonb array — replaces simple-array CSV representation.
+   * GIN index can be added per migration:
+   *   CREATE INDEX CONCURRENTLY idx_projects_technologies_gin
+   *     ON projects USING gin (technologies jsonb_path_ops);
    */
-  @Column({ type: 'simple-array', nullable: true }) technologies?: string[];
+  @Column({ type: 'jsonb', nullable: true, default: null })
+  technologies?: string[];
 
   @Column({ nullable: true }) imageUrl?: string;
-  @Column({ nullable: true }) startDate?: string;
-  @Column({ nullable: true }) endDate?: string;
+
+  /**
+   * Proper date columns — previously stored as varchar strings.
+   * timestamptz stores UTC with timezone awareness.
+   * Nullable: projects may not have fixed dates at creation time.
+   */
+  @Column({ type: 'timestamptz', nullable: true }) startDate?: Date;
+  @Column({ type: 'timestamptz', nullable: true }) endDate?: Date;
 
   /** Part of composite index (status, isFeatured). */
   @Column({ default: false }) isFeatured: boolean;

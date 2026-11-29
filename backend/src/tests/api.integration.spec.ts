@@ -12,7 +12,7 @@ import { GlobalExceptionFilter } from '../common/filters/http-exception.filter';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
-import { PASSWORD_HASHER } from '../common/security/password-hasher.interface';
+import { PASSWORD_HASHER } from '../auth/security/password-hasher.interface';
 
 import { AuthController } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';

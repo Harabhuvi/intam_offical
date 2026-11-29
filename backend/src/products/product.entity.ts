@@ -11,12 +11,11 @@ import { PublishableEntity } from '../common/entities/publishable.entity';
  *      → O(log n + k) index range scan.
  *    - Without this index: O(n) scan + O(n log n) sort on the full products table.
  *
- * Limitation — `features` simple-array column:
- *    TypeORM `simple-array` serialises the array as a comma-delimited string in a
- *    single text column. PostgreSQL cannot build a B-tree index on individual array
- *    elements in this representation. Array contains-checks remain O(n) in-memory.
- *    Migration path: convert to a separate `product_features` join table or use
- *    `simple-json` with a GIN index (requires raw migration).
+ * features column — jsonb (upgraded from simple-array):
+ *  - Stored as a native PostgreSQL jsonb array, NOT as a comma-delimited string.
+ *  - Supports GIN indexing for containment queries: WHERE features @> '["React"]'
+ *  - Element values may contain commas without corruption.
+ *  - Application reads/writes a plain string[] — TypeORM handles serialisation.
  */
 @Index(['status', 'sortOrder'])
 @Entity('products')
@@ -26,10 +25,13 @@ export class ProductEntity extends PublishableEntity {
   @Column({ nullable: true }) shortDescription?: string;
 
   /**
-   * simple-array: stored as comma-delimited string — no DB-level element index possible.
-   * In-memory contains checks remain O(k) where k = number of features per product.
+   * jsonb array — replaces simple-array CSV representation.
+   * GIN index can be added per migration:
+   *   CREATE INDEX CONCURRENTLY idx_products_features_gin
+   *     ON products USING gin (features jsonb_path_ops);
    */
-  @Column({ type: 'simple-array', nullable: true }) features?: string[];
+  @Column({ type: 'jsonb', nullable: true, default: null })
+  features?: string[];
 
   @Column({ nullable: true }) imageUrl?: string;
 

@@ -1,7 +1,8 @@
 import {
   Entity, PrimaryGeneratedColumn, Column,
-  CreateDateColumn, UpdateDateColumn, Index,
+  CreateDateColumn, UpdateDateColumn, Index, OneToMany,
 } from 'typeorm';
+import type { NotificationEntity } from '../notifications/notification.entity';
 
 export type UserRole = 'admin' | 'editor' | 'viewer';
 
@@ -14,6 +15,12 @@ export type UserRole = 'admin' | 'editor' | 'viewer';
  *
  * Note: `email` UNIQUE constraint provides an implicit B-tree index — already
  *   present, covering auth lookups at O(log n).
+ *
+ * Relationship — notifications:
+ *   OneToMany back-reference to NotificationEntity.
+ *   Lazy reference (import type) prevents a circular dependency between the
+ *   users and notifications modules at module-load time.
+ *   The relation is NOT eagerly loaded — consumers must explicitly join when needed.
  */
 @Index(['role', 'isActive'])
 @Entity('users')
@@ -42,6 +49,19 @@ export class User {
   @Column({ default: true })
   isActive: boolean;
 
-  @CreateDateColumn() createdAt: Date;
-  @UpdateDateColumn() updatedAt: Date;
+  /**
+   * Back-reference: a user can have many notifications.
+   * Defined here for TypeORM relation consistency; not used directly by
+   * UsersService — consumers query via NotificationsService instead.
+   * Eager: false — never auto-loaded with the user record.
+   */
+  @OneToMany(
+    'NotificationEntity',
+    (n: NotificationEntity) => n.user,
+    { eager: false },
+  )
+  notifications?: NotificationEntity[];
+
+  @CreateDateColumn({ type: 'timestamptz' }) createdAt: Date;
+  @UpdateDateColumn({ type: 'timestamptz' }) updatedAt: Date;
 }

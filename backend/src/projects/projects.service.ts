@@ -26,8 +26,9 @@ export class ProjectsService extends AbstractCrudService<
     e.slug         = dto.slug ?? generateSlug(dto.title);
     e.technologies = dto.technologies ?? [];
     e.imageUrl     = dto.imageUrl;
-    e.startDate    = dto.startDate;
-    e.endDate      = dto.endDate;
+    // ISO string from DTO → Date for the timestamptz column
+    e.startDate    = dto.startDate ? new Date(dto.startDate) : undefined;
+    e.endDate      = dto.endDate   ? new Date(dto.endDate)   : undefined;
     e.isFeatured   = dto.isFeatured ?? false;
     e.status       = 'draft';
   }
@@ -39,8 +40,9 @@ export class ProjectsService extends AbstractCrudService<
     if (dto.slug)         e.slug         = dto.slug;
     if (dto.technologies) e.technologies = dto.technologies;
     if (dto.imageUrl)     e.imageUrl     = dto.imageUrl;
-    if (dto.startDate)    e.startDate    = dto.startDate;
-    if (dto.endDate)      e.endDate      = dto.endDate;
+    // ISO string from DTO → Date for the timestamptz column
+    if (dto.startDate !== undefined) e.startDate = dto.startDate ? new Date(dto.startDate) : undefined;
+    if (dto.endDate   !== undefined) e.endDate   = dto.endDate   ? new Date(dto.endDate)   : undefined;
     if (dto.isFeatured !== undefined) e.isFeatured = dto.isFeatured;
   }
 

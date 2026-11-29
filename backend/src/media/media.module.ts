@@ -3,8 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MediaEntity } from './media.entity';
 import { MediaService } from './media.service';
 import { MediaController } from './media.controller';
-import { LocalStorageProvider } from '../common/storage/local-storage.provider';
-import { STORAGE_PROVIDER } from '../common/storage/storage.interface';
+import { LocalStorageProvider } from './storage/local-storage.provider';
+import { STORAGE_PROVIDER } from './storage/storage.interface';
 import { MediaRegistryService } from './dsa/media-registry.service';
 
 /**
