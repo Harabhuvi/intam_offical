@@ -70,7 +70,13 @@ export class MediaService {
       ? resolveOrder<MediaEntity>(options, MediaService.SORTABLE, { createdAt: 'DESC' })
       : { createdAt: 'DESC' as const };
 
+    /**
+     * Column projection — exclude `path` (internal filesystem/GCS path, not for API consumers).
+     * BEFORE: SELECT * — exposes `path` (internal storage path) in the API response.
+     * AFTER:  Only public-facing fields returned in list; use findById() to load full record.
+     */
     const [data, total] = await this.repo.findAndCount({
+      select: ['id', 'filename', 'originalName', 'mimeType', 'size', 'url', 'folder', 'mediaType', 'status', 'createdAt'],
       ...(hasWhere ? { where } : {}),
       order,
       skip,

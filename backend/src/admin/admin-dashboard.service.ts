@@ -97,6 +97,7 @@ export class AdminDashboardService implements IAdminDashboardService {
       //    bundled into one round-trip using subquery selects.
       //    Each sub-select hits its own indexed B-tree → O(log n) each,
       //    but all evaluated server-side in one statement.
+      //    Table names derived from TypeORM entity metadata — no hardcoded strings.
       this.products
         .manager
         .query<[{
@@ -106,12 +107,13 @@ export class AdminDashboardService implements IAdminDashboardService {
           pages:    string;
           media:    string;
         }]>(
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
           `SELECT
-             (SELECT COUNT(*) FROM products)  AS products,
-             (SELECT COUNT(*) FROM projects)  AS projects,
-             (SELECT COUNT(*) FROM services)  AS services,
-             (SELECT COUNT(*) FROM pages)     AS pages,
-             (SELECT COUNT(*) FROM media)     AS media`,
+             (SELECT COUNT(*) FROM "${this.products.metadata.tableName}")  AS products,
+             (SELECT COUNT(*) FROM "${this.projects.metadata.tableName}")  AS projects,
+             (SELECT COUNT(*) FROM "${this.services.metadata.tableName}")  AS services,
+             (SELECT COUNT(*) FROM "${this.pages.metadata.tableName}")     AS pages,
+             (SELECT COUNT(*) FROM "${this.media.metadata.tableName}")     AS media`,
         ),
     ]);
 

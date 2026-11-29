@@ -46,6 +46,18 @@ export class ProjectsService extends AbstractCrudService<
     if (dto.isFeatured !== undefined) e.isFeatured = dto.isFeatured;
   }
 
+  /**
+   * Column projection for list endpoints.
+   *
+   * BEFORE: SELECT * — includes `description` (long text) for every row in the list.
+   * AFTER:  Only project card fields returned on list; detail endpoint loads all columns.
+   *
+   * Excluded from list: `description` (can be several KB of project narrative).
+   */
+  protected listSelectColumns(): (keyof ProjectEntity)[] {
+    return ['id', 'title', 'slug', 'client', 'imageUrl', 'isFeatured', 'technologies', 'startDate', 'endDate', 'status', 'createdAt', 'updatedAt'];
+  }
+
   protected sortableColumns(): readonly string[] {
     return ['createdAt', 'updatedAt', 'publishedAt', 'title', 'status', 'isFeatured'];
   }

@@ -60,6 +60,19 @@ export class ProductsService extends AbstractCrudService<
     if (dto.sortOrder !== undefined) entity.sortOrder = dto.sortOrder;
   }
 
+  /**
+   * Column projection for list endpoints.
+   *
+   * BEFORE: SELECT * — includes `description` (up to ~2 KB per row) and `features` jsonb.
+   * AFTER:  Only summary columns needed for the product listing card.
+   * findById() still loads all columns for the product detail page.
+   *
+   * Excluded from list: `description` (long text), `features` (jsonb array).
+   */
+  protected listSelectColumns(): (keyof ProductEntity)[] {
+    return ['id', 'name', 'slug', 'shortDescription', 'imageUrl', 'sortOrder', 'status', 'createdAt', 'updatedAt'];
+  }
+
   protected sortableColumns(): readonly string[] {
     return ['sortOrder', 'name', 'createdAt', 'updatedAt', 'publishedAt', 'status'];
   }

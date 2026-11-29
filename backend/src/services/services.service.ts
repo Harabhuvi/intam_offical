@@ -34,6 +34,17 @@ export class ServicesService extends AbstractCrudService<
     if (dto.sortOrder !== undefined) e.sortOrder = dto.sortOrder;
   }
 
+  /**
+   * Column projection for list endpoints.
+   *
+   * BEFORE: SELECT * — includes `description` (long text) on every list row.
+   * AFTER:  Only service card fields (name, slug, icon, sortOrder, status).
+   * findById() still loads all columns including `description`.
+   */
+  protected listSelectColumns(): (keyof ServiceEntity)[] {
+    return ['id', 'name', 'slug', 'icon', 'sortOrder', 'status', 'createdAt', 'updatedAt'];
+  }
+
   protected sortableColumns(): readonly string[] {
     return ['sortOrder', 'name', 'createdAt', 'updatedAt', 'status'];
   }

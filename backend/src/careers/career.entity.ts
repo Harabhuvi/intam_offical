@@ -16,6 +16,13 @@ export type JobType = 'full-time' | 'part-time' | 'contract' | 'remote';
  *      WHERE type = 'remote' → O(log n + k).
  *    - Separate from composite because `type` is filtered independently.
  *
+ * 3. Composite (status, createdAt DESC):
+ *    - findOpen(): WHERE status = 'active' ORDER BY createdAt DESC LIMIT 100
+ *    - Without this index, PostgreSQL uses (status, department) for the filter
+ *      then adds a Sort node for createdAt — wasting memory for large active sets.
+ *    - With this index, the planner can use an Index Scan and return pre-sorted
+ *      rows without a separate Sort node: O(log n + k), no additional sort step.
+ *
  * requirements column — jsonb (upgraded from simple-array):
  *  - Requirement strings often contain commas (e.g. "5+ years Node.js, NestJS").
  *    simple-array would corrupt such values on round-trip.
@@ -23,6 +30,7 @@ export type JobType = 'full-time' | 'part-time' | 'contract' | 'remote';
  */
 @Index(['status', 'department'])
 @Index(['type'])
+@Index(['status', 'createdAt'])
 @Entity('careers')
 export class CareerEntity extends BaseEntity {
   @Column() title: string;

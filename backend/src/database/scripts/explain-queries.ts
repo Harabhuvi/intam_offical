@@ -94,6 +94,33 @@ const CHECKS: Check[] = [
     sql: `SELECT id, title, body, type, "isRead", "createdAt" FROM notifications WHERE "userId" = $1 AND "isRead" = false ORDER BY "createdAt" DESC LIMIT 20`,
     params: ['00000000-0000-0000-0000-000000000001'],
   },
+  // ─── Additional checks added during query optimization pass ─────────────────
+  {
+    module: 'Careers',
+    name: 'findOpen() — status + createdAt sort (new IDX_careers_status_createdAt)',
+    expectedIndex: 'IDX_careers_status_createdAt',
+    sql: `SELECT id, title, department, location, type FROM careers WHERE status = 'active' ORDER BY "createdAt" DESC LIMIT 100`,
+  },
+  {
+    module: 'Notifications',
+    name: 'findByUser() — userId filter only (no isRead), composite index used as prefix',
+    expectedIndex: 'IDX_notifications_user_read_created',
+    sql: `SELECT id, title, body, type, "isRead", "createdAt" FROM notifications WHERE "userId" = $1 ORDER BY "createdAt" DESC LIMIT 20`,
+    params: ['00000000-0000-0000-0000-000000000001'],
+  },
+  {
+    module: 'Media',
+    name: 'findAll() — folder filter only (prefix of composite index)',
+    expectedIndex: 'IDX_media_folder_mediaType',
+    sql: `SELECT id, filename, "originalName", "mimeType", size, url, folder, "mediaType", status, "createdAt" FROM media WHERE folder = $1 LIMIT 20`,
+    params: ['general'],
+  },
+  {
+    module: 'Pages / CMS',
+    name: 'findAll() — list projected columns (no content/metaDescription)',
+    expectedIndex: 'IDX_pages_status_publishedAt',
+    sql: `SELECT id, title, slug, status, "metaTitle", "publishedAt", "createdAt", "updatedAt" FROM pages WHERE status = 'published' ORDER BY "publishedAt" DESC LIMIT 10`,
+  },
 ];
 
 function collectNodes(plan: any, out: string[] = []): string[] {
