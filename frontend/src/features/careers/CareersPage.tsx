@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
@@ -101,7 +102,7 @@ export default function CareersPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh]">
+      <main className="min-h-[70vh] overflow-x-hidden">
         <HeroSection
           breadcrumbs={[{ label: 'Careers' }]}
           eyebrow="Careers at INTAM SOLUTIONS"
@@ -120,8 +121,8 @@ export default function CareersPage() {
           ]}
         />
 
-        {/* ── Company Culture & Benefits ─────────────────────────────────── */}
-        <section className="border-b border-[#e2eaf5] bg-white py-16">
+        {/* ── Company Culture & Benefits (Center-Outward Elastic Spring Bloom) ── */}
+        <section className="overflow-x-hidden border-b border-slate-200 bg-white py-16">
           <div className="container-custom">
             <SectionHeader
               kicker="Culture & Benefits"
@@ -130,119 +131,152 @@ export default function CareersPage() {
             />
 
             <ResponsiveGrid cols={4}>
-              {CULTURE_BENEFITS.map(({ icon: BenefitIcon, title, desc }) => (
-                <article key={title} className="intam-card flex flex-col items-start p-6">
-                  <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
-                    <BenefitIcon size={20} />
-                  </span>
-                  <h3 className="text-base font-extrabold text-navy-ink">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#44546d]">{desc}</p>
-                </article>
-              ))}
+              {CULTURE_BENEFITS.map(({ icon: BenefitIcon, title, desc }, idx) => {
+                // Center-outward symmetric wave: inner cards [1, 2] bloom first, outer [0, 3] follow
+                const centerDistance = Math.abs(idx - 1.5);
+                return (
+                  <motion.article
+                    key={title}
+                    initial={{ scale: 0.86, y: 34, opacity: 0 }}
+                    whileInView={{ scale: 1, y: 0, opacity: 1 }}
+                    whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 260,
+                      damping: 22,
+                      delay: (centerDistance - 0.5) * 0.14,
+                    }}
+                    className="intam-card flex h-full flex-col items-start p-6"
+                  >
+                    <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
+                      <BenefitIcon size={20} />
+                    </span>
+                    <h3 className="text-base font-extrabold text-[#0F172A]">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+                  </motion.article>
+                );
+              })}
             </ResponsiveGrid>
           </div>
         </section>
 
-        {/* ── Open Positions ─────────────────────────────────────────────── */}
-        <section id="open-positions" className="container-custom py-16">
-          <SectionHeader
-            kicker="Current Opportunities"
-            title="Open Positions"
-            description="Explore active engineering, field operations, and software roles across INTAM SOLUTIONS."
-          />
+        {/* ── Open Positions (Horizontal Drawer Unfurl with Spring Physics) ── */}
+        <section id="open-positions" className="overflow-x-hidden py-16">
+          <div className="container-custom">
+            <SectionHeader
+              kicker="Current Opportunities"
+              title="Open Positions"
+              description="Explore active engineering, field operations, and software roles across INTAM SOLUTIONS."
+            />
 
-          {careers.length > 0 && (
-            <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFilter('all')}
-                  className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
-                    filter === 'all'
-                      ? 'bg-brand-600 text-white shadow-sm'
-                      : 'border border-[#dce6f5] bg-white text-[#526078] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
-                  }`}
-                >
-                  All Roles ({careers.length})
-                </button>
-                {departments.map((dept) => (
+            {careers.length > 0 && (
+              <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div className="flex flex-wrap gap-2">
                   <button
-                    key={dept}
                     type="button"
-                    onClick={() => setFilter(dept)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
-                      filter === dept
+                    onClick={() => setFilter('all')}
+                    className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                      filter === 'all'
                         ? 'bg-brand-600 text-white shadow-sm'
-                        : 'border border-[#dce6f5] bg-white text-[#526078] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
                     }`}
                   >
-                    {dept}
+                    All Roles ({careers.length})
                   </button>
+                  {departments.map((dept) => (
+                    <button
+                      key={dept}
+                      type="button"
+                      onClick={() => setFilter(dept)}
+                      className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                        filter === dept
+                          ? 'bg-brand-600 text-white shadow-sm'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                      }`}
+                    >
+                      {dept}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex min-h-[42px] w-full max-w-[320px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 shadow-sm focus-within:border-brand-500">
+                  <Search size={15} className="text-slate-400" />
+                  <input
+                    type="search"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search roles, skills, or location…"
+                    aria-label="Search open positions"
+                    className="w-full border-0 bg-transparent text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-0"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm('')}
+                      aria-label="Clear search"
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {loading ? (
+              <PublicLoadingGrid count={3} cols={2} />
+            ) : error ? (
+              <PublicErrorState message={error} onRetry={loadCareers} />
+            ) : filtered.length === 0 ? (
+              <PublicEmptyState
+                title={
+                  careers.length === 0
+                    ? 'No Open Positions Right Now'
+                    : 'No Roles Match Your Filter'
+                }
+                message={
+                  careers.length === 0
+                    ? 'We do not have active vacancies listed at the moment, but we always welcome resumes from talented security technicians, automation specialists, and software engineers.'
+                    : 'Try clearing your department filter or search term to view all open positions.'
+                }
+                onReset={
+                  careers.length > 0 && (filter !== 'all' || searchTerm)
+                    ? () => {
+                        setFilter('all');
+                        setSearchTerm('');
+                      }
+                    : undefined
+                }
+                actionLabel="Send General Application"
+                actionHref="/contact?subject=General%20Career%20Inquiry"
+              />
+            ) : (
+              <div className="space-y-4">
+                {filtered.map((career, idx) => (
+                  <motion.div
+                    key={`${filter}-${career.id}`}
+                    style={{ transformOrigin: 'left center' }}
+                    initial={{ x: -46, scaleX: 0.96, opacity: 0 }}
+                    whileInView={{ x: 0, scaleX: 1, opacity: 1 }}
+                    whileHover={{ x: 5, transition: { duration: 0.2, ease: 'easeOut' } }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 230,
+                      damping: 24,
+                      delay: idx * 0.1,
+                    }}
+                  >
+                    <CareerCard
+                      career={career}
+                      onViewDetails={setSelectedCareer}
+                    />
+                  </motion.div>
                 ))}
               </div>
-
-              <div className="flex min-h-[42px] w-full max-w-[320px] items-center gap-2 rounded-xl border border-[#d9e3f0] bg-white px-3.5 shadow-sm focus-within:border-brand-500">
-                <Search size={15} className="text-[#8290a4]" />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search roles, skills, or location…"
-                  aria-label="Search open positions"
-                  className="w-full border-0 bg-transparent text-xs font-medium text-navy-ink placeholder:text-[#98a3b3] focus:outline-none focus:ring-0"
-                />
-                {searchTerm && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm('')}
-                    aria-label="Clear search"
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {loading ? (
-            <PublicLoadingGrid count={3} cols={2} />
-          ) : error ? (
-            <PublicErrorState message={error} onRetry={loadCareers} />
-          ) : filtered.length === 0 ? (
-            <PublicEmptyState
-              title={
-                careers.length === 0
-                  ? 'No Open Positions Right Now'
-                  : 'No Roles Match Your Filter'
-              }
-              message={
-                careers.length === 0
-                  ? 'We do not have active vacancies listed at the moment, but we always welcome resumes from talented security technicians, automation specialists, and software engineers.'
-                  : 'Try clearing your department filter or search term to view all open positions.'
-              }
-              onReset={
-                careers.length > 0 && (filter !== 'all' || searchTerm)
-                  ? () => {
-                      setFilter('all');
-                      setSearchTerm('');
-                    }
-                  : undefined
-              }
-              actionLabel="Send General Application"
-              actionHref="/contact?subject=General%20Career%20Inquiry"
-            />
-          ) : (
-            <div className="space-y-4">
-              {filtered.map((career) => (
-                <CareerCard
-                  key={career.id}
-                  career={career}
-                  onViewDetails={setSelectedCareer}
-                />
-              ))}
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         <CTASection

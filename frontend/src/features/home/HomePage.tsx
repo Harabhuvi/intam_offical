@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
-  Briefcase,
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -19,8 +19,7 @@ import {
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import {
-  BlogCard,
-  CTASection,
+  BlogMarquee,
   ProductCard,
   ProjectCoverflowCarousel,
   PublicLoadingGrid,
@@ -144,14 +143,22 @@ export default function HomePage() {
     }
 
     if (pagesService && typeof pagesService.getAll === 'function') {
-      Promise.resolve(pagesService.getAll(1, 6))
-        .then((res) => {
+      Promise.resolve(pagesService.getAll(1, 12))
+        .then(async (res) => {
           const list = Array.isArray(res) ? res : (res as { data?: Page[] })?.data ?? [];
-          setBlogs(
-            list
-              .filter((p) => p.status === 'published' && !RESERVED_SLUGS.has(p.slug))
-              .slice(0, 3),
+          const published = list.filter(
+            (p) => p.status === 'published' && !RESERVED_SLUGS.has(p.slug),
           );
+          if (published.length > 0 && typeof pagesService.getById === 'function') {
+            const hydrated = await Promise.all(
+              published.map((item) =>
+                Promise.resolve(pagesService.getById(item.id)).catch(() => item),
+              ),
+            );
+            setBlogs(hydrated.map((h, idx) => h ?? published[idx]));
+          } else {
+            setBlogs(published);
+          }
         })
         .catch(() => setBlogs([]));
     }
@@ -161,9 +168,9 @@ export default function HomePage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main>
+      <main className="overflow-x-hidden">
         {/* ── 1. Enterprise Hero Section ─────────────────────────────────── */}
-        <section className="w-full overflow-x-clip bg-surface-hero" aria-label="INTAM SOLUTIONS Hero">
+        <section className="w-full overflow-x-hidden bg-surface-hero" aria-label="INTAM SOLUTIONS Hero">
           <div className="relative flex min-h-[600px] items-center overflow-hidden bg-navy-deep py-16 text-white lg:min-h-[640px] lg:py-20">
             {/* Subtle architectural grid & ambient radial lighting */}
             <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -178,17 +185,22 @@ export default function HomePage() {
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11, 23, 48, 0.84) 0%, rgba(11, 23, 48, 0.66) 48%, rgba(11, 23, 48, 0.93) 100%), radial-gradient(ellipse at 35% 35%, rgba(37, 99, 235, 0.32), transparent 68%)',
+                    'linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.68) 48%, rgba(15, 23, 42, 0.94) 100%), radial-gradient(ellipse at 50% 35%, rgba(29, 78, 216, 0.34), transparent 68%)',
                 }}
               />
             </div>
 
-            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center">
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center"
+            >
               <div className="mb-6 inline-flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
                 <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
                   INTAM SOLUTIONS
                 </span>
-                <span className="text-[0.82rem] font-bold text-navy-ink">
+                <span className="text-[0.82rem] font-bold text-[#0F172A]">
                   Electronic Security, Automation &amp; Enterprise Software
                 </span>
               </div>
@@ -198,7 +210,7 @@ export default function HomePage() {
                 <span className="text-brand-300">Connected Operations</span>
               </h1>
 
-              <p className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-[#d5e0f1]">
+              <p className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-slate-200">
                 We design, deploy, and maintain integrated surveillance, biometric access control,
                 building automation, and custom software tailored for modern homes, commercial
                 campuses, and industrial facilities.
@@ -225,22 +237,30 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <p className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-[#b9c8e0]">
+              <p className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-slate-300">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
                 />
                 Trusted turnkey partner for consultation, installation, and lifecycle AMC
               </p>
-            </div>
+            </motion.div>
           </div>
 
-          {/* 5-Column Core Pillar Strip */}
+          {/* 5-Column Core Pillar Strip (Sequential Scale-Bloom, Even Top/Bottom Alignment) */}
           <div className="relative z-10 border-t border-slate-200 bg-[#F8FAFC]">
             <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-3.5 px-6 py-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4 lg:py-9">
-              {HERO_FEATURES.map(({ icon: FeatureIcon, title, desc }) => (
-                <div
+              {HERO_FEATURES.map(({ icon: FeatureIcon, title, desc }, idx) => (
+                <motion.div
                   key={title}
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   className="flex h-full min-h-[148px] flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-feature transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-feature-hover"
                 >
                   <span
@@ -255,7 +275,7 @@ export default function HomePage() {
                     </p>
                     <p className="text-[0.75rem] leading-[1.52] text-slate-600">{desc}</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -264,9 +284,14 @@ export default function HomePage() {
         {/* ── 2. Stats Bar & Company Introduction ────────────────────────── */}
         <StatsSection stats={STATS} />
 
-        <section className="border-b border-slate-200 bg-white py-14 lg:py-16">
+        <section className="overflow-x-hidden border-b border-slate-200 bg-white py-14 lg:py-16">
           <div className="container-custom grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
-            <div>
+            <motion.div
+              initial={{ x: -36, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+            >
               <p className="section-kicker mb-2">About INTAM SOLUTIONS</p>
               <h2 className="text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#0F172A]">
                 Practical Engineering Built Around Real-World Sites
@@ -301,16 +326,22 @@ export default function HomePage() {
                   Learn more about our company <ArrowRight size={15} />
                 </Link>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-7 shadow-card">
+            <motion.div
+              initial={{ x: 36, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.58, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-7 shadow-card"
+            >
               <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-600">
                 Core Capabilities &amp; Technologies
               </p>
-              <h3 className="mt-1.5 text-lg font-extrabold text-navy-ink">
+              <h3 className="mt-1.5 text-lg font-extrabold text-[#0F172A]">
                 Integrated Hardware &amp; Software Stack
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#526078]">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                 Standardized across residential estates, commercial offices, warehouses, and
                 enterprise cloud environments:
               </p>
@@ -318,18 +349,18 @@ export default function HomePage() {
                 {CAPABILITY_TAGS.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-lg border border-[#dbe6f6] bg-white px-3 py-1.5 text-xs font-bold text-[#2b4475] shadow-[0_1px_3px_rgba(15,27,51,0.04)]"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
-        {/* ── 3. Featured Services ───────────────────────────────────────── */}
-        <section className="section-padding bg-surface-canvas">
+        {/* ── 3. Featured Services (Scale-Up & Elevation Bloom) ──────────── */}
+        <section className="section-padding overflow-x-hidden bg-surface-canvas">
           <div className="container-custom">
             <SectionHeader
               kicker="Explore Our Capabilities"
@@ -342,21 +373,34 @@ export default function HomePage() {
             {servicesLoading ? (
               <PublicLoadingGrid count={6} cols={3} />
             ) : services.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#c3d3ea] bg-white py-14 text-center text-[#526078]">
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center text-slate-500">
                 No services listed yet.
               </div>
             ) : (
               <ResponsiveGrid cols={3}>
-                {services.map((s) => (
-                  <ServiceCard key={s.id} service={s} />
+                {services.map((s, idx) => (
+                  <motion.div
+                    key={s.id}
+                    initial={{ scale: 0.92, y: 28, opacity: 0 }}
+                    whileInView={{ scale: 1, y: 0, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.52,
+                      delay: (idx % 3) * 0.11,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex h-full"
+                  >
+                    <ServiceCard service={s} />
+                  </motion.div>
                 ))}
               </ResponsiveGrid>
             )}
           </div>
         </section>
 
-        {/* ── 4. Featured Products ───────────────────────────────────────── */}
-        <section className="section-padding border-t border-[#e2eaf5] bg-white">
+        {/* ── 4. Featured Products (Spring Shutter Rise) ─────────────────── */}
+        <section className="section-padding overflow-x-hidden border-t border-slate-200 bg-white">
           <div className="container-custom">
             <SectionHeader
               kicker="Curated Hardware & Platforms"
@@ -369,12 +413,12 @@ export default function HomePage() {
             {productsLoading ? (
               <PublicLoadingGrid count={3} cols={3} />
             ) : products.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#dbe6f6] bg-gradient-to-r from-[#f4f8ff] to-white px-6 py-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-6 py-6">
                 <div>
-                  <h3 className="text-base font-extrabold text-navy-ink">
+                  <h3 className="text-base font-extrabold text-[#0F172A]">
                     Explore Our Security &amp; Automation Product Catalog
                   </h3>
-                  <p className="mt-1 text-sm text-[#526078]">
+                  <p className="mt-1 text-sm text-slate-600">
                     Contact our specialists for product datasheets, OEM recommendations, and custom
                     site quotations.
                   </p>
@@ -388,16 +432,30 @@ export default function HomePage() {
               </div>
             ) : (
               <ResponsiveGrid cols={3}>
-                {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {products.map((product, idx) => (
+                  <motion.div
+                    key={product.id}
+                    initial={{ y: 38, opacity: 0 }}
+                    whileInView={{ y: 0, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 220,
+                      damping: 24,
+                      delay: idx * 0.12,
+                    }}
+                    className="flex h-full"
+                  >
+                    <ProductCard product={product} />
+                  </motion.div>
                 ))}
               </ResponsiveGrid>
             )}
           </div>
         </section>
 
-        {/* ── 5. Featured Projects ───────────────────────────────────────── */}
-        <section className="section-padding border-t border-[#e2eaf5] bg-surface-canvas">
+        {/* ── 5. Featured Projects (Stage Depth Reveal) ──────────────────── */}
+        <section className="section-padding overflow-x-hidden border-t border-slate-200 bg-surface-canvas">
           <div className="container-custom">
             <SectionHeader
               kicker="Proven Field Deployments"
@@ -410,17 +468,24 @@ export default function HomePage() {
             {projectsLoading ? (
               <PublicLoadingGrid count={3} cols={3} />
             ) : projects.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#c3d3ea] bg-white py-14 text-center text-[#526078]">
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center text-slate-500">
                 No featured projects yet.
               </div>
             ) : (
-              <ProjectCoverflowCarousel projects={projects} />
+              <motion.div
+                initial={{ scale: 0.96, opacity: 0 }}
+                whileInView={{ scale: 1, opacity: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ProjectCoverflowCarousel projects={projects} />
+              </motion.div>
             )}
           </div>
         </section>
 
-        {/* ── 6. Why Choose INTAM SOLUTIONS ──────────────────────────────── */}
-        <section className="section-padding border-t border-[#e2eaf5] bg-white">
+        {/* ── 6. Why Choose INTAM SOLUTIONS (Alternating Up/Down Checkerboard Wave) ── */}
+        <section className="section-padding overflow-x-hidden border-t border-slate-200 bg-white">
           <div className="container-custom">
             <SectionHeader
               kicker="Why Choose INTAM SOLUTIONS"
@@ -429,83 +494,48 @@ export default function HomePage() {
             />
 
             <ResponsiveGrid cols={4}>
-              {WHY_CHOOSE_ITEMS.map(({ icon: WhyIcon, title, desc }) => (
-                <article
+              {WHY_CHOOSE_ITEMS.map(({ icon: WhyIcon, title, desc }, idx) => (
+                <motion.article
                   key={title}
-                  className="intam-card flex flex-col items-start p-6"
+                  initial={{ y: idx % 2 === 0 ? -26 : 26, opacity: 0 }}
+                  whileInView={{ y: 0, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.54,
+                    delay: idx * 0.1,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="intam-card flex h-full flex-col items-start p-6"
                 >
                   <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
                     <WhyIcon size={20} />
                   </span>
-                  <h3 className="text-base font-extrabold text-navy-ink">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#44546d]">{desc}</p>
-                </article>
+                  <h3 className="text-base font-extrabold text-[#0F172A]">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+                </motion.article>
               ))}
             </ResponsiveGrid>
           </div>
         </section>
 
-        {/* ── 7. Latest Blogs & Insights (when available) + Careers Strip ── */}
+        {/* ── 7. Latest Insights & Blogs Marquee ─────────────────────────── */}
         {blogs.length > 0 && (
-          <section className="section-padding border-t border-[#e2eaf5] bg-surface-canvas">
+          <section className="section-padding overflow-x-hidden border-t border-slate-200 bg-[#F8FAFC]">
             <div className="container-custom">
               <SectionHeader
                 kicker="Technical Insights & Guides"
-                title="Latest from Our Engineering Blog"
-                description="Practical guides on site security planning, smart automation standards, and enterprise software architecture."
-                actionLabel="Read All Articles"
+                title="Latest Insights &amp; Engineering Blogs"
+                description="Continuous stream of field security checklists, smart automation guides, and software architecture insights."
+                actionLabel="View All Articles"
                 actionHref="/blog"
               />
-              <ResponsiveGrid cols={3}>
-                {blogs.map((post) => (
-                  <BlogCard key={post.id} page={post} />
-                ))}
-              </ResponsiveGrid>
+            </div>
+
+            <div className="w-full">
+              <BlogMarquee pages={blogs} />
             </div>
           </section>
         )}
-
-        {/* ── 8. Careers Callout Strip ───────────────────────────────────── */}
-        <section className="border-t border-[#e2eaf5] bg-surface-canvas py-12">
-          <div className="container-custom">
-            <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-[#cfe0f8] bg-gradient-to-r from-[#eaf2ff] via-[#f4f8ff] to-white p-7 shadow-card md:flex-row md:items-center">
-              <div className="flex items-start gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-brand-200 bg-white text-brand-600 shadow-sm">
-                  <Briefcase size={22} />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-brand-700">
-                    Careers at INTAM SOLUTIONS
-                  </p>
-                  <h2 className="mt-0.5 text-xl font-extrabold text-navy-ink">
-                    Build Next-Generation Security &amp; Software Systems With Us
-                  </h2>
-                  <p className="mt-1 text-sm text-[#44546d]">
-                    We are always looking for talented field engineers, automation specialists, and
-                    full-stack developers.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/careers"
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-brand-600 bg-white px-5 py-3 text-xs font-extrabold text-brand-700 transition hover:bg-brand-600 hover:text-white"
-              >
-                Explore Open Roles <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 9. Primary Contact CTA Band ────────────────────────────────── */}
-        <CTASection
-          eyebrow="One Coordinated Plan"
-          title="Ready to Secure & Automate Your Facility?"
-          description="Combine video surveillance, biometric access control, networking, and custom software in one cohesive engineering plan suited to your site."
-          primaryLabel="Request a Consultation"
-          primaryHref="/contact"
-          secondaryLabel="Browse Products"
-          secondaryHref="/products"
-        />
       </main>
 
       <Footer />

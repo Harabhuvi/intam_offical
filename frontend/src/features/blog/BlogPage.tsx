@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Calendar,
@@ -96,7 +97,7 @@ export default function BlogPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh]">
+      <main className="min-h-[70vh] overflow-x-hidden">
         <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Blogs' }]}
           eyebrow="Insights & Engineering Guides"
@@ -106,11 +107,22 @@ export default function BlogPage() {
           videoSrc="https://assets.mixkit.co/videos/preview/mixkit-futuristic-hud-interface-screen-31637-large.mp4"
         />
 
-        {/* ── Featured Article Spotlight ─────────────────────────────────── */}
+        {/* ── Featured Article Spotlight (Editorial Lens Blur-Focus Reveal) ── */}
         {!loading && featuredArticle && featuredParsed && (
-          <section className="border-b border-slate-200 bg-white py-12">
+          <section className="overflow-x-hidden border-b border-slate-200 bg-white py-12">
             <div className="container-custom">
-              <article className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
+              <motion.article
+                initial={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}
+                whileInView={{
+                  opacity: 1,
+                  scale: 1,
+                  filter: 'blur(0px)',
+                  transitionEnd: { filter: 'none' },
+                }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8"
+              >
                 <Link
                   href={`/blog/${featuredArticle.slug}`}
                   className="relative block h-64 overflow-hidden rounded-xl bg-navy-deep sm:h-72"
@@ -183,13 +195,13 @@ export default function BlogPage() {
                     </Link>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             </div>
           </section>
         )}
 
-        {/* ── Articles Listing & Filters ─────────────────────────────────── */}
-        <section className="py-16">
+        {/* ── Articles Listing & Filters (Editorial Blur-to-Crisp Diagonal Wave) ── */}
+        <section className="overflow-x-hidden py-16">
           <div className="container-custom">
             {loading ? (
               <PublicLoadingGrid count={6} cols={3} />
@@ -265,9 +277,32 @@ export default function BlogPage() {
                   </div>
                 ) : (
                   <ResponsiveGrid cols={3}>
-                    {filteredPages.map((p) => (
-                      <BlogCard key={p.id} page={p} />
-                    ))}
+                    {filteredPages.map((p, index) => {
+                      const diagonalDelay =
+                        (index % 3) * 0.11 + Math.floor(index / 3) * 0.08;
+                      return (
+                        <motion.div
+                          key={`${selectedCategory}-${p.id}`}
+                          initial={{ y: 36, opacity: 0, filter: 'blur(6px)' }}
+                          whileInView={{
+                            y: 0,
+                            opacity: 1,
+                            filter: 'blur(0px)',
+                            transitionEnd: { filter: 'none' },
+                          }}
+                          whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                          viewport={{ once: true, amount: 0.15 }}
+                          transition={{
+                            duration: 0.56,
+                            delay: diagonalDelay,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="flex h-full"
+                        >
+                          <BlogCard page={p} />
+                        </motion.div>
+                      );
+                    })}
                   </ResponsiveGrid>
                 )}
               </>

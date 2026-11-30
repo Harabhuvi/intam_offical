@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Compass, Eye, ShieldCheck } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -41,7 +42,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh]">
+      <main className="min-h-[70vh] overflow-x-hidden">
         {/* ── 1. Enterprise Company Hero ─────────────────────────────────── */}
         <HeroSection
           breadcrumbs={[{ label: 'About' }]}
@@ -70,110 +71,156 @@ export default function AboutPage() {
           ]}
         />
 
-        {/* ── 3. Company Story, Mission & Vision ─────────────────────────── */}
-        <section className="border-b border-[#e2eaf5] bg-white py-16">
+        {/* ── 3. Company Story, Mission & Vision (Opposing Split-Pane Converge) ── */}
+        <section className="overflow-x-hidden border-b border-slate-200 bg-white py-16">
           <div className="container-custom grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-            <div>
+            <motion.div
+              initial={{ x: -45, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            >
               <p className="section-kicker mb-2">Company Overview</p>
-              <h2 className="mb-4 text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-navy-heading">
+              <h2 className="mb-4 text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#0F172A]">
                 {content.storyTitle}
               </h2>
-              <div className="space-y-4 text-[0.98rem] leading-[1.78] text-[#44546d]">
+              <div className="space-y-4 text-[0.98rem] leading-[1.78] text-slate-600">
                 <p>{content.storyParagraph1}</p>
                 <p>{content.storyParagraph2}</p>
               </div>
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-1 gap-4">
               {content.mission && (
-                <article className="rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f5f9ff] to-white p-6 shadow-card">
+                <motion.article
+                  initial={{ x: 45, opacity: 0 }}
+                  whileInView={{ x: 0, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.58, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card"
+                >
                   <div className="mb-3 flex items-center gap-3">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-white">
                       <Compass size={19} />
                     </span>
-                    <h3 className="text-base font-extrabold uppercase tracking-wider text-navy-ink">
+                    <h3 className="text-base font-extrabold uppercase tracking-wider text-[#0F172A]">
                       Our Mission
                     </h3>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#44546d]">{content.mission}</p>
-                </article>
+                  <p className="text-sm leading-relaxed text-slate-600">{content.mission}</p>
+                </motion.article>
               )}
 
               {content.vision && (
-                <article className="rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f5f9ff] to-white p-6 shadow-card">
+                <motion.article
+                  initial={{ x: 45, opacity: 0 }}
+                  whileInView={{ x: 0, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.58, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card"
+                >
                   <div className="mb-3 flex items-center gap-3">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-mid text-brand-300">
                       <Eye size={19} />
                     </span>
-                    <h3 className="text-base font-extrabold uppercase tracking-wider text-navy-ink">
+                    <h3 className="text-base font-extrabold uppercase tracking-wider text-[#0F172A]">
                       Our Vision
                     </h3>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#44546d]">{content.vision}</p>
-                </article>
+                  <p className="text-sm leading-relaxed text-slate-600">{content.vision}</p>
+                </motion.article>
               )}
             </div>
           </div>
         </section>
 
-        {/* ── 4. Core Values & Guiding Principles ────────────────────────── */}
-        <section className="container-custom py-16">
-          <SectionHeader
-            kicker="Core Values"
-            title="Clear Planning. Dependable Systems."
-            description="From the first site conversation to ongoing maintenance and software scaling, these principles guide how we engineer every solution."
-          />
+        {/* ── 4. Core Values & Guiding Principles (3D Y-Axis Hinge Reveal) ── */}
+        <section className="overflow-x-hidden py-16">
+          <div className="container-custom">
+            <SectionHeader
+              kicker="Core Values"
+              title="Clear Planning. Dependable Systems."
+              description="From the first site conversation to ongoing maintenance and software scaling, these principles guide how we engineer every solution."
+            />
 
-          <ResponsiveGrid cols={4}>
-            {content.values.map((v) => (
-              <article key={v.title} className="intam-card min-h-[250px] p-6">
-                <span
-                  aria-hidden="true"
-                  className="mb-4 grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-xl font-bold text-brand-700"
-                >
-                  {v.icon || <ShieldCheck size={20} />}
-                </span>
-                <h3 className="text-[1.12rem] font-extrabold tracking-[-0.012em] text-navy-ink">
-                  {v.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-[1.7] text-[#44546d]">{v.description}</p>
-                {v.tags && v.tags.length > 0 && (
-                  <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
-                    {v.tags.map((tag) => (
-                      <li
-                        key={tag}
-                        className="rounded-[6px] border border-[#e3eaf6] bg-[#f6f9fe] px-2.5 py-1 text-xs font-semibold text-[#35508a]"
-                      >
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))}
-          </ResponsiveGrid>
+            <div className="[perspective:1200px]">
+              <ResponsiveGrid cols={4}>
+                {content.values.map((v, idx) => (
+                  <motion.article
+                    key={v.title}
+                    style={{
+                      transformPerspective: 1100,
+                      transformOrigin: 'left center',
+                    }}
+                    initial={{ rotateY: -18, x: -22, opacity: 0 }}
+                    whileInView={{ rotateY: 0, x: 0, opacity: 1 }}
+                    whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.6,
+                      delay: idx * 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="intam-card min-h-[250px] p-6"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mb-4 grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-xl font-bold text-brand-700"
+                    >
+                      {v.icon || <ShieldCheck size={20} />}
+                    </span>
+                    <h3 className="text-[1.12rem] font-extrabold tracking-[-0.012em] text-[#0F172A]">
+                      {v.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-[1.7] text-slate-600">{v.description}</p>
+                    {v.tags && v.tags.length > 0 && (
+                      <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                        {v.tags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-slate-700"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </motion.article>
+                ))}
+              </ResponsiveGrid>
+            </div>
+          </div>
         </section>
 
-        {/* ── 5. Capabilities & Leadership Team ──────────────────────────── */}
-        <section className="border-t border-[#e2eaf5] bg-white py-16">
+        {/* ── 5. Capabilities & Leadership Team (Tag Pop & Alternating Step-Up) ── */}
+        <section className="overflow-x-hidden border-t border-slate-200 bg-white py-16">
           <div className="container-custom grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
             <div>
               <p className="section-kicker mb-2">Technical Capabilities</p>
-              <h2 className="mb-3 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-navy-heading">
+              <h2 className="mb-3 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-[#0F172A]">
                 Domains &amp; Technologies We Deliver
               </h2>
-              <p className="mb-5 text-sm leading-relaxed text-[#44546d]">
+              <p className="mb-5 text-sm leading-relaxed text-slate-600">
                 Our multidisciplinary team combines field electronic security engineering with
                 full-stack cloud and IoT software development:
               </p>
               <div className="flex flex-wrap gap-2">
-                {content.techStack.map((t) => (
-                  <span
+                {content.techStack.map((t, idx) => (
+                  <motion.span
                     key={t}
-                    className="rounded-lg border border-[#dbe6f6] bg-[#f6f9fe] px-3.5 py-2 text-xs font-bold text-[#2b4475]"
+                    initial={{ scale: 0.82, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 300,
+                      damping: 20,
+                      delay: idx * 0.035,
+                    }}
+                    className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs font-bold text-slate-700"
                   >
                     {t}
-                  </span>
+                  </motion.span>
                 ))}
               </div>
             </div>
@@ -181,25 +228,34 @@ export default function AboutPage() {
             {Array.isArray(content.team) && content.team.length > 0 && (
               <div>
                 <p className="section-kicker mb-2">Leadership &amp; Specialists</p>
-                <h2 className="mb-4 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-navy-heading">
+                <h2 className="mb-4 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-[#0F172A]">
                   The Team Behind INTAM SOLUTIONS
                 </h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {content.team.map((member) => (
-                    <div
+                  {content.team.map((member, idx) => (
+                    <motion.div
                       key={member.name}
-                      className="flex items-center gap-3.5 rounded-2xl border border-[#e2eaf5] bg-[#f8fafd] p-4 transition hover:border-brand-200 hover:bg-white hover:shadow-card"
+                      initial={{ y: idx % 2 === 0 ? 24 : 42, opacity: 0 }}
+                      whileInView={{ y: 0, opacity: 1 }}
+                      whileHover={{ y: -3, scale: 1.015, transition: { duration: 0.18 } }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{
+                        duration: 0.52,
+                        delay: idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 transition-[border-color,background-color,box-shadow] hover:border-brand-200 hover:bg-white hover:shadow-card"
                     >
                       <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-base font-extrabold text-white shadow-sm">
                         {member.initials}
                       </span>
                       <div className="min-w-0">
-                        <strong className="block truncate text-sm font-extrabold text-navy-ink">
+                        <strong className="block truncate text-sm font-extrabold text-[#0F172A]">
                           {member.name}
                         </strong>
-                        <small className="text-xs font-medium text-[#526078]">{member.role}</small>
+                        <small className="text-xs font-medium text-slate-500">{member.role}</small>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>

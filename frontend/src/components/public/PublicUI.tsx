@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
+import { useAnimate, type AnimationPlaybackControls } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1171,7 +1172,7 @@ export function CareerCard({
   };
 
   return (
-    <article className="intam-card p-6 sm:p-7">
+    <article className="intam-card w-full p-6 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -1271,7 +1272,7 @@ export function BlogCard({ page }: { page: Page }) {
     : null;
 
   return (
-    <article className="intam-card group flex flex-col overflow-hidden">
+    <article className="intam-card group flex h-full w-full flex-col overflow-hidden">
       {/* Thumbnail */}
       <Link
         href={`/blog/${page.slug}`}
@@ -1349,6 +1350,177 @@ export function BlogCard({ page }: { page: Page }) {
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * Full-width continuous left-to-right Latest Insights & Blogs Marquee.
+ * - Uses Framer Motion `x: ['-50%', '0%']` infinite linear loop.
+ * - Pauses smoothly in-place on hover or keyboard focus.
+ * - Renders subtle left/right edge fade masks and full-card Links to `/blog/[slug]`.
+ */
+export function BlogMarquee({
+  pages,
+  durationSeconds = 40,
+}: {
+  pages: Page[];
+  durationSeconds?: number;
+}) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const controlsRef = React.useRef<AnimationPlaybackControls | null>(null);
+
+  const trackItems = React.useMemo(() => {
+    if (pages.length === 0) return [];
+    const repeated: Page[] = [];
+    const minCardsPerHalf = 4;
+    while (repeated.length < minCardsPerHalf) {
+      repeated.push(...pages);
+    }
+    return repeated;
+  }, [pages]);
+
+  React.useEffect(() => {
+    if (trackItems.length === 0 || !scope.current) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const controls = animate(
+      scope.current,
+      { x: ['-50%', '0%'] },
+      {
+        duration: durationSeconds,
+        ease: 'linear',
+        repeat: Infinity,
+        repeatType: 'loop',
+      },
+    );
+    controlsRef.current = controls;
+
+    return () => {
+      controls.stop();
+      controlsRef.current = null;
+    };
+  }, [animate, durationSeconds, scope, trackItems.length]);
+
+  const handlePause = () => {
+    controlsRef.current?.pause();
+  };
+
+  const handleResume = () => {
+    controlsRef.current?.play();
+  };
+
+  if (pages.length === 0) return null;
+
+  const renderCard = (page: Page, keyPrefix: string, idx: number) => {
+    const parsed = parsePublicBlogContent(page.content, page.metaDescription);
+    const publishedDate = page.publishedAt
+      ? new Date(page.publishedAt).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : null;
+
+    return (
+      <Link
+        key={`${keyPrefix}-${page.id}-${idx}`}
+        href={`/blog/${page.slug}`}
+        className="intam-card group flex w-[320px] shrink-0 flex-col overflow-hidden sm:w-[370px]"
+      >
+        {/* Thumbnail */}
+        <div className="relative h-48 overflow-hidden bg-navy-deep">
+          {resolveImageUrl(parsed.featuredImage) ? (
+            <img
+              src={resolveImageUrl(parsed.featuredImage)!}
+              alt={page.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#1D4ED8] text-white">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-brand-200">
+                <FileText size={24} />
+              </span>
+              <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.14em] text-brand-200">
+                INTAM TECHNICAL INSIGHTS
+              </span>
+            </div>
+          )}
+          <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[0.64rem] font-extrabold uppercase tracking-wider text-brand-700 shadow-sm backdrop-blur-sm">
+            {parsed.category}
+          </span>
+        </div>
+
+        {/* Body */}
+        <div className="flex flex-1 flex-col p-5">
+          <div className="mb-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500">
+            {publishedDate && (
+              <time className="inline-flex items-center gap-1">
+                <Calendar size={12} className="text-brand-600" />
+                {publishedDate}
+              </time>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <Clock size={12} className="text-brand-600" />
+              {parsed.readTime}
+            </span>
+          </div>
+
+          <h3 className="mb-2 text-[1.06rem] font-extrabold leading-snug tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-brand-600 line-clamp-2">
+            {page.title}
+          </h3>
+
+          {parsed.excerpt && (
+            <p className="text-sm leading-relaxed text-slate-600 line-clamp-2">{parsed.excerpt}</p>
+          )}
+
+          <div className="mt-auto flex items-center justify-between border-t border-slate-200/80 pt-3.5 mt-4">
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-slate-500">
+              <UserIcon size={12} className="shrink-0 text-brand-600" />
+              <span className="truncate">{parsed.author}</span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition group-hover:translate-x-0.5 group-hover:text-brand-700">
+              Read More <ArrowRight size={13} />
+            </span>
+          </div>
+        </div>
+      </Link>
+    );
+  };
+
+  return (
+    <div
+      className="relative w-full overflow-hidden py-2"
+      onMouseEnter={handlePause}
+      onMouseLeave={handleResume}
+      onFocusCapture={handlePause}
+      onBlurCapture={handleResume}
+      aria-label="Latest Insights and Blogs Carousel"
+    >
+      {/* Subtle Left & Right Edge Fade Masks */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-12 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/80 to-transparent sm:w-24 lg:w-32"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/80 to-transparent sm:w-24 lg:w-32"
+      />
+
+      {/* Seamless 2-Half Marquee Track */}
+      <div ref={scope} className="flex w-max will-change-transform">
+        <div className="flex shrink-0 items-stretch gap-6 pr-6">
+          {trackItems.map((page, idx) => renderCard(page, 'half-a', idx))}
+        </div>
+        <div aria-hidden="true" className="flex shrink-0 items-stretch gap-6 pr-6">
+          {trackItems.map((page, idx) => renderCard(page, 'half-b', idx))}
+        </div>
+      </div>
+    </div>
   );
 }
 
