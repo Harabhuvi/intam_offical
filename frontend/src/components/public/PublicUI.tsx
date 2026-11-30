@@ -595,7 +595,7 @@ export function ProductCard({
   onViewDetails?: (product: Product) => void;
 }) {
   return (
-    <article className="intam-card group flex flex-col overflow-hidden rounded-[14px]">
+    <article className="intam-card group flex h-full w-full flex-col overflow-hidden rounded-[14px]">
       {/* Card Header */}
       <div className="flex items-center justify-between border-b border-slate-200/80 bg-[#F8FAFC] px-4 py-2.5 text-[0.6rem] font-extrabold tracking-[0.12em] text-slate-600">
         <span className="inline-flex items-center gap-2">
@@ -693,14 +693,16 @@ export function ProductCard({
 export function ServiceCard({
   service,
   onViewDetails,
+  className = '',
 }: {
   service: Service;
   onViewDetails?: (service: Service) => void;
+  className?: string;
 }) {
   return (
     <article
       id={service.slug || undefined}
-      className="intam-card group flex min-h-[250px] flex-col p-7"
+      className={`intam-card group flex h-full w-full min-h-[250px] flex-col p-7 ${className}`}
     >
       <div className="mb-5 flex items-center justify-between">
         <span

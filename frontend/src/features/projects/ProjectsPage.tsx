@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -98,7 +99,7 @@ export default function ProjectsPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh]">
+      <main className="min-h-[70vh] overflow-x-hidden">
         <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Projects' }]}
           eyebrow="Delivered Portfolio"
@@ -110,9 +111,26 @@ export default function ProjectsPage() {
 
         {/* ── Featured Project Spotlight ─────────────────────────────────── */}
         {!loading && !error && featuredSpotlight && filterMode === 'all' && !searchTerm && (
-          <section className="border-b border-slate-200 bg-white py-12">
+          <section className="overflow-x-hidden border-b border-slate-200 bg-white py-12">
             <div className="container-custom">
-              <div className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
+              <motion.div
+                initial={{
+                  y: 40,
+                  scale: 0.96,
+                  opacity: 0,
+                  clipPath: 'inset(8% 4% 8% 4% round 16px)',
+                }}
+                whileInView={{
+                  y: 0,
+                  scale: 1,
+                  opacity: 1,
+                  clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                  transitionEnd: { clipPath: 'none' },
+                }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8"
+              >
                 <div className="relative h-64 overflow-hidden rounded-xl bg-navy-deep sm:h-72">
                   {resolveImageUrl(featuredSpotlight.imageUrl) ? (
                     <img
@@ -170,88 +188,138 @@ export default function ProjectsPage() {
                     </button>
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0f2] bg-white px-4 py-2.5 text-xs font-extrabold text-navy-ink transition hover:border-brand-300 hover:text-brand-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-brand-300 hover:text-brand-700"
                     >
                       Plan Similar System
                     </Link>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </section>
         )}
 
         {/* ── Portfolio Grid & Filters ───────────────────────────────────── */}
-        <section className="container-custom py-14 pb-16">
-          <SectionHeader
-            kicker="Portfolio Showcase"
-            title="Delivered Projects & System Scopes"
-            description="Every engagement is engineered around site geometry, coverage objectives, and operational workflows."
-          />
-
-          {/* Filter Pills */}
-          {projects.length > 0 && (
-            <div className="mb-8 flex flex-wrap items-center gap-2">
-              {[
-                { label: 'All Projects', value: 'all' },
-                ...(projects.some((p) => p.isFeatured)
-                  ? [{ label: 'Featured', value: 'featured' }]
-                  : []),
-                ...topTechs.map((t) => ({ label: t, value: t })),
-              ].map((pill) => {
-                const active = filterMode === pill.value;
-                return (
-                  <button
-                    key={pill.value}
-                    type="button"
-                    onClick={() => setFilterMode(pill.value)}
-                    className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
-                    }`}
-                  >
-                    {pill.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {loading ? (
-            <PublicLoadingGrid count={6} cols={3} />
-          ) : error ? (
-            <PublicErrorState message={error} onRetry={loadProjects} />
-          ) : filteredProjects.length === 0 ? (
-            <PublicEmptyState
-              title={searchTerm || filterMode !== 'all' ? 'No matching projects' : 'No projects to display yet'}
-              message={
-                searchTerm || filterMode !== 'all'
-                  ? 'Try clearing your active technology filter or search query to view all delivered deployments.'
-                  : 'We are currently documenting recent installations and software case studies. Contact us to request sector references.'
-              }
-              onReset={
-                searchTerm || filterMode !== 'all'
-                  ? () => {
-                      setSearchTerm('');
-                      setFilterMode('all');
-                    }
-                  : undefined
-              }
-              actionLabel="Request References"
-              actionHref="/contact"
+        <section className="overflow-x-hidden py-14 pb-16">
+          <div className="container-custom">
+            <SectionHeader
+              kicker="Portfolio Showcase"
+              title="Delivered Projects & System Scopes"
+              description="Every engagement is engineered around site geometry, coverage objectives, and operational workflows."
             />
-          ) : (
-            <ResponsiveGrid cols={3}>
-              {filteredProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onViewDetails={handleViewDetails}
-                />
-              ))}
-            </ResponsiveGrid>
-          )}
+
+            {/* Filter Pills */}
+            {projects.length > 0 && (
+              <div className="mb-8 flex flex-wrap items-center gap-2">
+                {[
+                  { label: 'All Projects', value: 'all' },
+                  ...(projects.some((p) => p.isFeatured)
+                    ? [{ label: 'Featured', value: 'featured' }]
+                    : []),
+                  ...topTechs.map((t) => ({ label: t, value: t })),
+                ].map((pill) => {
+                  const active = filterMode === pill.value;
+                  return (
+                    <button
+                      key={pill.value}
+                      type="button"
+                      onClick={() => setFilterMode(pill.value)}
+                      className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'bg-brand-600 text-white shadow-sm'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {loading ? (
+              <PublicLoadingGrid count={6} cols={3} />
+            ) : error ? (
+              <PublicErrorState message={error} onRetry={loadProjects} />
+            ) : filteredProjects.length === 0 ? (
+              <PublicEmptyState
+                title={searchTerm || filterMode !== 'all' ? 'No matching projects' : 'No projects to display yet'}
+                message={
+                  searchTerm || filterMode !== 'all'
+                    ? 'Try clearing your active technology filter or search query to view all delivered deployments.'
+                    : 'We are currently documenting recent installations and software case studies. Contact us to request sector references.'
+                }
+                onReset={
+                  searchTerm || filterMode !== 'all'
+                    ? () => {
+                        setSearchTerm('');
+                        setFilterMode('all');
+                      }
+                    : undefined
+                }
+                actionLabel="Request References"
+                actionHref="/contact"
+              />
+            ) : (
+              <ResponsiveGrid cols={3}>
+                {filteredProjects.map((project, index) => {
+                  const colIndex = index % 3;
+                  const cornerInitial =
+                    colIndex === 0
+                      ? {
+                          x: -50,
+                          y: 50,
+                          scale: 0.92,
+                          opacity: 0,
+                          clipPath: 'inset(10% 8% 10% 8% round 14px)',
+                        }
+                      : colIndex === 1
+                        ? {
+                            x: 0,
+                            y: 60,
+                            scale: 0.92,
+                            opacity: 0,
+                            clipPath: 'inset(12% 6% 8% 6% round 14px)',
+                          }
+                        : {
+                            x: 50,
+                            y: 50,
+                            scale: 0.92,
+                            opacity: 0,
+                            clipPath: 'inset(10% 8% 10% 8% round 14px)',
+                          };
+
+                  return (
+                    <motion.div
+                      key={`${filterMode}-${project.id}`}
+                      initial={cornerInitial}
+                      whileInView={{
+                        x: 0,
+                        y: 0,
+                        scale: 1,
+                        opacity: 1,
+                        clipPath: 'inset(0% 0% 0% 0% round 14px)',
+                        transitionEnd: { clipPath: 'none' },
+                      }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: colIndex * 0.11,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="flex h-full"
+                    >
+                      <ProjectCard
+                        project={project}
+                        onViewDetails={handleViewDetails}
+                        className="h-full w-full"
+                      />
+                    </motion.div>
+                  );
+                })}
+              </ResponsiveGrid>
+            )}
+          </div>
         </section>
 
         {/* ── Site Assessment Callout ────────────────────────────────────── */}

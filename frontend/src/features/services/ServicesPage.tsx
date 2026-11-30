@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -117,7 +118,7 @@ export default function ServicesPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh]">
+      <main className="min-h-[70vh] overflow-x-hidden">
         <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Services' }]}
           eyebrow="Services & Annual Maintenance"
@@ -128,39 +129,74 @@ export default function ServicesPage() {
         />
 
         {/* ── Dynamic Services Grid ──────────────────────────────────────── */}
-        <section id="consultation" className="container-custom py-16">
-          <SectionHeader
-            kicker="Our Service Portfolio"
-            title="Specialized Services for Every Stage"
-            description="Service scope, engineering deliverables, and maintenance schedules are tailored around your building infrastructure and operational priorities."
-          />
-
-          {loading ? (
-            <PublicLoadingGrid count={6} cols={3} />
-          ) : error ? (
-            <PublicErrorState message={error} onRetry={loadServices} />
-          ) : services.length === 0 ? (
-            <PublicEmptyState
-              title="No services published yet"
-              message="Our engineering service catalog is being updated. Contact us directly to discuss security installation, automation, or custom software."
-              actionLabel="Speak With Our Team"
-              actionHref="/contact"
+        <section id="consultation" className="overflow-x-hidden py-16">
+          <div className="container-custom">
+            <SectionHeader
+              kicker="Our Service Portfolio"
+              title="Specialized Services for Every Stage"
+              description="Service scope, engineering deliverables, and maintenance schedules are tailored around your building infrastructure and operational priorities."
             />
-          ) : (
-            <ResponsiveGrid cols={3}>
-              {services.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  onViewDetails={handleViewDetails}
-                />
-              ))}
-            </ResponsiveGrid>
-          )}
+
+            {loading ? (
+              <PublicLoadingGrid count={6} cols={3} />
+            ) : error ? (
+              <PublicErrorState message={error} onRetry={loadServices} />
+            ) : services.length === 0 ? (
+              <PublicEmptyState
+                title="No services published yet"
+                message="Our engineering service catalog is being updated. Contact us directly to discuss security installation, automation, or custom software."
+                actionLabel="Speak With Our Team"
+                actionHref="/contact"
+              />
+            ) : (
+              <div className="[perspective:1200px]">
+                <ResponsiveGrid cols={3}>
+                  {services.map((service, index) => (
+                    <motion.div
+                      key={service.id}
+                      style={{
+                        transformPerspective: 1100,
+                        transformOrigin: 'bottom center',
+                      }}
+                      initial={{
+                        y: 50,
+                        rotateX: 12,
+                        scale: 0.95,
+                        opacity: 0,
+                      }}
+                      whileInView={{
+                        y: 0,
+                        rotateX: 0,
+                        scale: 1,
+                        opacity: 1,
+                      }}
+                      whileHover={{
+                        y: -6,
+                        transition: { duration: 0.22, ease: 'easeOut' },
+                      }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: index * 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="flex h-full rounded-[14px] transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgba(29,78,216,0.38),0_18px_38px_-10px_rgba(29,78,216,0.20)]"
+                    >
+                      <ServiceCard
+                        service={service}
+                        onViewDetails={handleViewDetails}
+                        className="hover:translate-y-0 hover:border-brand-300"
+                      />
+                    </motion.div>
+                  ))}
+                </ResponsiveGrid>
+              </div>
+            )}
+          </div>
         </section>
 
         {/* ── Service Capabilities & Benefits ────────────────────────────── */}
-        <section className="border-t border-[#e2eaf5] bg-white py-16">
+        <section className="overflow-x-hidden border-t border-slate-200 bg-white py-16">
           <div className="container-custom">
             <SectionHeader
               kicker="Why Clients Partner With Us"
@@ -168,22 +204,50 @@ export default function ServicesPage() {
               description="Every deployment follows structured engineering standards so your security and automation systems remain dependable years after handover."
             />
 
-            <ResponsiveGrid cols={2}>
-              {DELIVERY_BENEFITS.map(({ icon: BenefitIcon, title, desc }) => (
-                <article
-                  key={title}
-                  className="flex items-start gap-4 rounded-2xl border border-[#e2eaf5] bg-[#f8fafd] p-6 transition hover:border-brand-200 hover:bg-white hover:shadow-card"
-                >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
-                    <BenefitIcon size={22} />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-extrabold text-navy-ink">{title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#44546d]">{desc}</p>
-                  </div>
-                </article>
-              ))}
-            </ResponsiveGrid>
+            <div className="[perspective:1200px]">
+              <ResponsiveGrid cols={2}>
+                {DELIVERY_BENEFITS.map(({ icon: BenefitIcon, title, desc }, index) => (
+                  <motion.article
+                    key={title}
+                    style={{
+                      transformPerspective: 1100,
+                      transformOrigin: 'bottom center',
+                    }}
+                    initial={{
+                      y: 50,
+                      rotateX: 12,
+                      scale: 0.95,
+                      opacity: 0,
+                    }}
+                    whileInView={{
+                      y: 0,
+                      rotateX: 0,
+                      scale: 1,
+                      opacity: 1,
+                    }}
+                    whileHover={{
+                      y: -5,
+                      transition: { duration: 0.22, ease: 'easeOut' },
+                    }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.58,
+                      delay: index * 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand-300 hover:bg-white hover:shadow-[0_0_0_1px_rgba(29,78,216,0.32),0_16px_34px_-10px_rgba(29,78,216,0.16)]"
+                  >
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
+                      <BenefitIcon size={22} />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#0F172A]">{title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{desc}</p>
+                    </div>
+                  </motion.article>
+                ))}
+              </ResponsiveGrid>
+            </div>
 
             {/* SLA Highlight Bar */}
             <div className="mt-10 grid gap-4 rounded-2xl border border-[#d6e4f7] bg-gradient-to-r from-[#eff5ff] to-white p-6 sm:grid-cols-3">

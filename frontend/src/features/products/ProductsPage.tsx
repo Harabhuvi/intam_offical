@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowRight,
@@ -192,7 +193,7 @@ export default function ProductsPage() {
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      <main className="min-h-[70vh] bg-surface-canvas">
+      <main className="min-h-[70vh] overflow-x-hidden bg-surface-canvas">
         {/* ── Compact Full-Width Animated Video Banner ───────────────────── */}
         <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Products' }]}
@@ -207,91 +208,111 @@ export default function ProductsPage() {
         <section
           id="product-catalog"
           aria-label="Product catalog"
-          className="container-custom py-14 pb-16"
+          className="overflow-x-hidden py-14 pb-16"
         >
-          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="section-kicker mb-1">Hardware &amp; Software Solutions</p>
-              <h2 className="text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-[#0F172A]">
-                All Products
-              </h2>
-              {!loading && !error && (
-                <p className="mt-1 text-xs font-medium text-slate-500">
-                  Showing {displayedProducts.length} of {filteredProducts.length}{' '}
-                  {filteredProducts.length === 1 ? 'product' : 'products'}
-                </p>
-              )}
-            </div>
-
-            {searchTerm && (
-              <div className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm sm:self-auto">
-                <span>
-                  Filtered by: <strong className="text-[#0F172A]">&ldquo;{searchTerm}&rdquo;</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchTerm('');
-                    if (typeof window !== 'undefined') {
-                      window.history.replaceState(null, '', '/products');
-                    }
-                  }}
-                  aria-label="Clear search filter"
-                  className="ml-1 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                >
-                  <X size={14} />
-                </button>
+          <div className="container-custom">
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="section-kicker mb-1">Hardware &amp; Software Solutions</p>
+                <h2 className="text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-[#0F172A]">
+                  All Products
+                </h2>
+                {!loading && !error && (
+                  <p className="mt-1 text-xs font-medium text-slate-500">
+                    Showing {displayedProducts.length} of {filteredProducts.length}{' '}
+                    {filteredProducts.length === 1 ? 'product' : 'products'}
+                  </p>
+                )}
               </div>
-            )}
-          </div>
 
-          {loading ? (
-            <PublicLoadingGrid count={6} cols={3} />
-          ) : error ? (
-            <PublicErrorState message={error} onRetry={loadProducts} />
-          ) : filteredProducts.length === 0 ? (
-            <PublicEmptyState
-              title={searchTerm ? 'No matching products' : 'No products available yet'}
-              message={
-                searchTerm
-                  ? `No products matched "${searchTerm}". Try clearing your search or contact our team for custom hardware sourcing.`
-                  : 'Our product catalog is currently being updated. Reach out to our team for datasheets and pricing.'
-              }
-              onReset={searchTerm ? () => setSearchTerm('') : undefined}
-              actionLabel="Request Custom Quote"
-              actionHref="/contact"
-            />
-          ) : (
-            <>
-              <ResponsiveGrid cols={3}>
-                {displayedProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onViewDetails={handleOpenProductDetails}
-                  />
-                ))}
-              </ResponsiveGrid>
-
-              {hasMore && (
-                <div className="mt-10 flex justify-center">
+              {searchTerm && (
+                <div className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm sm:self-auto">
+                  <span>
+                    Filtered by: <strong className="text-[#0F172A]">&ldquo;{searchTerm}&rdquo;</strong>
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white px-6 py-3 text-xs font-extrabold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50"
+                    onClick={() => {
+                      setSearchTerm('');
+                      if (typeof window !== 'undefined') {
+                        window.history.replaceState(null, '', '/products');
+                      }
+                    }}
+                    aria-label="Clear search filter"
+                    className="ml-1 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   >
-                    Load More Products ({filteredProducts.length - visibleCount} remaining)
+                    <X size={14} />
                   </button>
                 </div>
               )}
-            </>
-          )}
+            </div>
+
+            {loading ? (
+              <PublicLoadingGrid count={6} cols={3} />
+            ) : error ? (
+              <PublicErrorState message={error} onRetry={loadProducts} />
+            ) : filteredProducts.length === 0 ? (
+              <PublicEmptyState
+                title={searchTerm ? 'No matching products' : 'No products available yet'}
+                message={
+                  searchTerm
+                    ? `No products matched "${searchTerm}". Try clearing your search or contact our team for custom hardware sourcing.`
+                    : 'Our product catalog is currently being updated. Reach out to our team for datasheets and pricing.'
+                }
+                onReset={searchTerm ? () => setSearchTerm('') : undefined}
+                actionLabel="Request Custom Quote"
+                actionHref="/contact"
+              />
+            ) : (
+              <>
+                <ResponsiveGrid cols={3}>
+                  {displayedProducts.map((product, index) => {
+                    const rowIndex = Math.floor(index / 3);
+                    const colIndex = index % 3;
+                    const fromX = rowIndex % 2 === 0 ? -70 : 70;
+
+                    return (
+                      <motion.div
+                        key={product.id}
+                        initial={{ x: fromX, opacity: 0 }}
+                        whileInView={{ x: 0, opacity: 1 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: 0.58,
+                          delay: colIndex * 0.14,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="flex h-full"
+                      >
+                        <ProductCard
+                          product={product}
+                          onViewDetails={handleOpenProductDetails}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </ResponsiveGrid>
+
+                {hasMore && (
+                  <div className="mt-10 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white px-6 py-3 text-xs font-extrabold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50"
+                    >
+                      Load More Products ({filteredProducts.length - visibleCount} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </section>
 
         {/* ── Problem & Solution Accordion Section ───────────────────────── */}
         <section
           aria-label="Security challenges and solutions"
-          className="border-t border-[#e5ebf4] bg-white py-14 lg:py-18"
+          className="overflow-x-hidden border-t border-slate-200 bg-white py-14 lg:py-18"
         >
           <div className="container-custom grid items-start gap-8 lg:grid-cols-[0.9fr_1.15fr] lg:gap-14">
             <div>
@@ -364,7 +385,7 @@ export default function ProductsPage() {
         {/* ── Core Capabilities Grid ──────────────────────────────────────── */}
         <section
           aria-label="Core product capabilities"
-          className="border-t border-[#e5ebf4] bg-surface-canvas py-14 lg:py-18"
+          className="overflow-x-hidden border-t border-slate-200 bg-surface-canvas py-14 lg:py-18"
         >
           <div className="container-custom">
             <SectionHeader
@@ -374,18 +395,35 @@ export default function ProductsPage() {
             />
 
             <ResponsiveGrid cols={3}>
-              {CORE_CAPABILITIES.map(({ icon: CapIcon, title, desc }) => (
-                <article key={title} className="intam-card flex flex-col items-start gap-2.5 p-6">
-                  <span
-                    aria-hidden="true"
-                    className="grid h-11 w-11 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600"
+              {CORE_CAPABILITIES.map(({ icon: CapIcon, title, desc }, index) => {
+                const rowIndex = Math.floor(index / 3);
+                const colIndex = index % 3;
+                const fromX = rowIndex % 2 === 0 ? -70 : 70;
+
+                return (
+                  <motion.article
+                    key={title}
+                    initial={{ x: fromX, opacity: 0 }}
+                    whileInView={{ x: 0, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.58,
+                      delay: colIndex * 0.14,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="intam-card flex h-full flex-col items-start gap-2.5 p-6"
                   >
-                    <CapIcon size={19} strokeWidth={1.8} />
-                  </span>
-                  <h3 className="mt-1 text-base font-extrabold text-navy-ink">{title}</h3>
-                  <p className="text-sm leading-relaxed text-[#44546d]">{desc}</p>
-                </article>
-              ))}
+                    <span
+                      aria-hidden="true"
+                      className="grid h-11 w-11 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600"
+                    >
+                      <CapIcon size={19} strokeWidth={1.8} />
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-navy-ink">{title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{desc}</p>
+                  </motion.article>
+                );
+              })}
             </ResponsiveGrid>
           </div>
         </section>
