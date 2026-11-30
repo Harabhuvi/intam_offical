@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Calendar, Clock, Tag, User as UserIcon } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -59,7 +60,11 @@ export default function BlogDetailPage() {
             </Link>
 
             {post && (
-              <>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <div className="mb-3 flex flex-wrap items-center gap-3 text-xs font-bold text-brand-200">
                   <span className="rounded-full bg-brand-600 px-3 py-1 text-white">
                     {parsed.category}
@@ -93,7 +98,7 @@ export default function BlogDetailPage() {
                     {post.metaDescription}
                   </p>
                 )}
-              </>
+              </motion.div>
             )}
           </div>
         </section>
@@ -112,7 +117,12 @@ export default function BlogDetailPage() {
               message={error ?? 'The requested article could not be found.'}
             />
           ) : (
-            <article className="overflow-hidden rounded-2xl border border-[#dce6f5] bg-white shadow-card">
+            <motion.article
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden rounded-2xl border border-[#dce6f5] bg-white shadow-card"
+            >
               {resolveImageUrl(parsed.featuredImage) && (
                 <img
                   src={resolveImageUrl(parsed.featuredImage)!}
@@ -158,7 +168,7 @@ export default function BlogDetailPage() {
                   </Link>
                 </div>
               </div>
-            </article>
+            </motion.article>
           )}
         </section>
 

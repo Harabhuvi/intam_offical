@@ -113,27 +113,87 @@ apiClient.interceptors.response.use(
   },
 );
 
+const CACHEABLE_PREFIXES = ['/products', '/services', '/projects', '/pages', '/careers'];
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface CacheEntry {
+  data: unknown;
+  timestamp: number;
+}
+
+const getCache = new Map<string, CacheEntry>();
+const inflightGets = new Map<string, Promise<unknown>>();
+
+function isCacheablePublicGet(url: string, config?: AxiosRequestConfig): boolean {
+  if (typeof window === 'undefined') return false;
+  if (config?.params || config?.headers || config?.responseType) return false;
+  if (window.location?.pathname?.startsWith('/admin')) return false;
+  return CACHEABLE_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}?`) || url.startsWith(`${prefix}/`));
+}
+
+function invalidateResourceCache(url: string): void {
+  const matchedPrefix = CACHEABLE_PREFIXES.find(
+    (prefix) => url === prefix || url.startsWith(`${prefix}?`) || url.startsWith(`${prefix}/`),
+  );
+  if (!matchedPrefix) return;
+
+  for (const key of Array.from(getCache.keys())) {
+    if (key.startsWith(matchedPrefix)) {
+      getCache.delete(key);
+    }
+  }
+}
+
 export async function get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  if (isCacheablePublicGet(url, config)) {
+    const cached = getCache.get(url);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data as T;
+    }
+
+    const inflight = inflightGets.get(url);
+    if (inflight) {
+      return inflight as Promise<T>;
+    }
+
+    const request = apiClient
+      .get<T>(url, config)
+      .then(({ data }) => {
+        getCache.set(url, { data, timestamp: Date.now() });
+        return data;
+      })
+      .finally(() => {
+        inflightGets.delete(url);
+      });
+
+    inflightGets.set(url, request);
+    return request;
+  }
+
   const { data } = await apiClient.get<T>(url, config);
   return data;
 }
 
 export async function post<T>(url: string, body: unknown, config?: AxiosRequestConfig): Promise<T> {
   const { data } = await apiClient.post<T>(url, body, config);
+  invalidateResourceCache(url);
   return data;
 }
 
 export async function patch<T>(url: string, body: unknown, config?: AxiosRequestConfig): Promise<T> {
   const { data } = await apiClient.patch<T>(url, body, config);
+  invalidateResourceCache(url);
   return data;
 }
 
 export async function put<T>(url: string, body: unknown, config?: AxiosRequestConfig): Promise<T> {
   const { data } = await apiClient.put<T>(url, body, config);
+  invalidateResourceCache(url);
   return data;
 }
 
 export async function del<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
   const { data } = await apiClient.delete<T>(url, config);
+  invalidateResourceCache(url);
   return data;
 }

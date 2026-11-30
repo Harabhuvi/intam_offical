@@ -105,6 +105,28 @@ const CAPABILITY_TAGS = [
   'Annual Maintenance Contracts (AMC)',
 ];
 
+const homeHeroVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0.03,
+    },
+  },
+};
+
+const homeHeroItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.38,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
 export default function HomePage() {
   const [services, setServices] = useState<Service[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -191,32 +213,41 @@ export default function HomePage() {
             </div>
 
             <motion.div
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              variants={homeHeroVariants}
+              initial="hidden"
+              animate="visible"
               className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center"
             >
-              <div className="mb-6 inline-flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
+              <motion.div
+                variants={homeHeroItemVariants}
+                className="mb-6 inline-flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]"
+              >
                 <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
                   INTAM SOLUTIONS
                 </span>
                 <span className="text-[0.82rem] font-bold text-[#0F172A]">
                   Electronic Security, Automation &amp; Enterprise Software
                 </span>
-              </div>
+              </motion.div>
 
-              <h1 className="mx-auto mb-5 max-w-[920px] text-[clamp(2.35rem,5.4vw,4.35rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
+              <motion.h1
+                variants={homeHeroItemVariants}
+                className="mx-auto mb-5 max-w-[920px] text-[clamp(2.35rem,5.4vw,4.35rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white"
+              >
                 Engineering Smarter Security &amp;{' '}
                 <span className="text-brand-300">Connected Operations</span>
-              </h1>
+              </motion.h1>
 
-              <p className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-slate-200">
+              <motion.p
+                variants={homeHeroItemVariants}
+                className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-slate-200"
+              >
                 We design, deploy, and maintain integrated surveillance, biometric access control,
                 building automation, and custom software tailored for modern homes, commercial
                 campuses, and industrial facilities.
-              </p>
+              </motion.p>
 
-              <div className="flex flex-wrap justify-center gap-3.5">
+              <motion.div variants={homeHeroItemVariants} className="flex flex-wrap justify-center gap-3.5">
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
@@ -235,15 +266,18 @@ export default function HomePage() {
                 >
                   View Delivered Work
                 </Link>
-              </div>
+              </motion.div>
 
-              <p className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-slate-300">
+              <motion.p
+                variants={homeHeroItemVariants}
+                className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-slate-300"
+              >
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
                 />
                 Trusted turnkey partner for consultation, installation, and lifecycle AMC
-              </p>
+              </motion.p>
             </motion.div>
           </div>
 

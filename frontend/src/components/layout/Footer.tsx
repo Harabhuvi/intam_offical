@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUp, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { pagesService } from '@/services/pages.service';
+import { useHasPersistentShell } from './ShellContext';
 import {
   DEFAULT_FOOTER_CONTENT,
   parseFooterContent,
@@ -17,10 +18,14 @@ const SOLUTIONS_LINKS = [
   { label: 'Delivered Projects', href: '/projects' },
 ];
 
-export function Footer() {
+export function Footer({ persistent = false }: { persistent?: boolean }) {
+  const hasShell = useHasPersistentShell();
+  const shouldSkipRender = hasShell && !persistent;
+
   const [content, setContent] = useState<FooterContentData>(DEFAULT_FOOTER_CONTENT);
 
   useEffect(() => {
+    if (shouldSkipRender) return;
     if (typeof window !== 'undefined') {
       const cached = sessionStorage.getItem('intam_footer_cache');
       if (cached) {
@@ -44,7 +49,11 @@ export function Footer() {
       .catch(() => {
         // Keep default fallback when 'footer' CMS record is not yet seeded
       });
-  }, []);
+  }, [shouldSkipRender]);
+
+  if (shouldSkipRender) {
+    return null;
+  }
 
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {

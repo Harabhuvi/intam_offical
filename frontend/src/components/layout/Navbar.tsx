@@ -2,9 +2,11 @@
 import Link from 'next/link';
 import * as NextNavigation from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Search, ChevronDown, ArrowRight, Box, Wrench } from 'lucide-react';
 import { productsService } from '@/services/products.service';
 import { servicesService } from '@/services/services.service';
+import { useHasPersistentShell } from './ShellContext';
 import type { Product, Service } from '@/types';
 
 interface NavChild {
@@ -52,7 +54,16 @@ function mapServicesToNavChildren(items: Service[]): NavChild[] {
     }));
 }
 
-export function Navbar({ overlay = false }: { overlay?: boolean }) {
+export function Navbar({
+  overlay = false,
+  persistent = false,
+}: {
+  overlay?: boolean;
+  persistent?: boolean;
+}) {
+  const hasShell = useHasPersistentShell();
+  const shouldSkipRender = hasShell && !persistent;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,6 +76,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
   const router = useSafeRouter();
 
   useEffect(() => {
+    if (shouldSkipRender) return;
     if (typeof window !== 'undefined') {
       try {
         const cachedProducts = sessionStorage.getItem('intam_nav_products_cache');
@@ -115,7 +127,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
           // Leave empty if API is unreachable
         });
     }
-  }, []);
+  }, [shouldSkipRender]);
 
   const navLinks: NavItem[] = useMemo(
     () => [
@@ -183,6 +195,10 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  if (shouldSkipRender) {
+    return null;
+  }
+
   return (
     <header
       className={`${
@@ -249,94 +265,117 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
                       <Link
                         href={link.href}
                         aria-current={active ? 'page' : undefined}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.79rem] font-bold tracking-[0.01em] transition-all duration-150 whitespace-nowrap xl:px-3.5 ${
+                        className={`relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.79rem] font-bold tracking-[0.01em] transition-colors duration-150 whitespace-nowrap xl:px-3.5 ${
                           active
-                            ? 'bg-brand-600 text-white shadow-sm'
+                            ? 'text-white'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-brand-600'
                         }`}
                       >
-                        {link.label}
-                        {link.children && (
-                          <ChevronDown
-                            size={13}
-                            className={`ml-0.5 transition-transform duration-150 ${
-                              openDropdown === link.label ? 'rotate-180' : ''
-                            }`}
+                        {active && (
+                          <motion.span
+                            layoutId="navbar-active-indicator"
+                            transition={{
+                              type: 'spring',
+                              stiffness: 380,
+                              damping: 32,
+                              mass: 0.8,
+                            }}
+                            className="absolute inset-0 z-0 rounded-lg bg-brand-600 shadow-sm"
                             aria-hidden="true"
                           />
                         )}
+                        <span className="relative z-10 inline-flex items-center gap-1">
+                          {link.label}
+                          {link.children && (
+                            <ChevronDown
+                              size={13}
+                              className={`ml-0.5 transition-transform duration-150 ${
+                                openDropdown === link.label ? 'rotate-180' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
                       </Link>
 
-                      {link.children && openDropdown === link.label && (
-                        <div className="absolute left-0 top-full z-[200] pt-2">
-                          <div className="w-[350px] rounded-xl border border-slate-200 bg-white p-2 shadow-lg-soft">
-                            <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-1.5">
-                              <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-slate-500">
-                                {link.menuKind === 'products'
-                                  ? 'Catalog Products'
-                                  : 'Engineering Services'}
-                              </span>
-                              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[0.62rem] font-bold text-brand-700">
-                                {link.children.length}{' '}
-                                {link.menuKind === 'products' ? 'Systems' : 'Services'}
-                              </span>
-                            </div>
-
-                            <ul className="max-h-[340px] space-y-0.5 overflow-y-auto">
-                              {link.children.map((child) => (
-                                <li key={child.href + child.label}>
-                                  <Link
-                                    href={child.href}
-                                    onClick={() => {
-                                      setOpenDropdown(null);
-                                      if (typeof window !== 'undefined') {
-                                        window.setTimeout(
-                                          () => window.dispatchEvent(new Event('intam:url-sync')),
-                                          30,
-                                        );
-                                      }
-                                    }}
-                                    className="group/item flex items-start gap-2.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F8FAFC]"
-                                  >
-                                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-brand-600 transition-colors group-hover/item:border-brand-200 group-hover/item:bg-brand-50">
-                                      {link.menuKind === 'products' ? (
-                                        <Box size={14} />
-                                      ) : (
-                                        <Wrench size={14} />
-                                      )}
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                      <span className="block truncate text-[0.81rem] font-bold text-[#0F172A] group-hover/item:text-brand-600">
-                                        {child.label}
-                                      </span>
-                                      {child.desc && (
-                                        <span className="mt-0.5 block line-clamp-1 text-[0.7rem] text-slate-500">
-                                          {child.desc}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-
-                            <div className="mt-1.5 border-t border-slate-100 pt-1.5">
-                              <Link
-                                href={link.href}
-                                onClick={() => setOpenDropdown(null)}
-                                className="flex items-center justify-between rounded-lg bg-[#F8FAFC] px-3 py-2 text-[0.75rem] font-extrabold text-brand-600 transition hover:bg-brand-50 hover:text-brand-700"
-                              >
-                                <span>
+                      <AnimatePresence>
+                        {link.children && openDropdown === link.label && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
+                            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute left-0 top-full z-[200] pt-2"
+                          >
+                            <div className="w-[350px] rounded-xl border border-slate-200 bg-white p-2 shadow-lg-soft">
+                              <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-1.5">
+                                <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-slate-500">
                                   {link.menuKind === 'products'
-                                    ? 'Browse Full Product Catalog'
-                                    : 'View All Engineering Services'}
+                                    ? 'Catalog Products'
+                                    : 'Engineering Services'}
                                 </span>
-                                <ArrowRight size={13} />
-                              </Link>
+                                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[0.62rem] font-bold text-brand-700">
+                                  {link.children.length}{' '}
+                                  {link.menuKind === 'products' ? 'Systems' : 'Services'}
+                                </span>
+                              </div>
+
+                              <ul className="max-h-[340px] space-y-0.5 overflow-y-auto">
+                                {link.children.map((child) => (
+                                  <li key={child.href + child.label}>
+                                    <Link
+                                      href={child.href}
+                                      onClick={() => {
+                                        setOpenDropdown(null);
+                                        if (typeof window !== 'undefined') {
+                                          window.setTimeout(
+                                            () => window.dispatchEvent(new Event('intam:url-sync')),
+                                            30,
+                                          );
+                                        }
+                                      }}
+                                      className="group/item flex items-start gap-2.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F8FAFC]"
+                                    >
+                                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-brand-600 transition-colors group-hover/item:border-brand-200 group-hover/item:bg-brand-50">
+                                        {link.menuKind === 'products' ? (
+                                          <Box size={14} />
+                                        ) : (
+                                          <Wrench size={14} />
+                                        )}
+                                      </span>
+                                      <div className="min-w-0 flex-1">
+                                        <span className="block truncate text-[0.81rem] font-bold text-[#0F172A] group-hover/item:text-brand-600">
+                                          {child.label}
+                                        </span>
+                                        {child.desc && (
+                                          <span className="mt-0.5 block line-clamp-1 text-[0.7rem] text-slate-500">
+                                            {child.desc}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+
+                              <div className="mt-1.5 border-t border-slate-100 pt-1.5">
+                                <Link
+                                  href={link.href}
+                                  onClick={() => setOpenDropdown(null)}
+                                  className="flex items-center justify-between rounded-lg bg-[#F8FAFC] px-3 py-2 text-[0.75rem] font-extrabold text-brand-600 transition hover:bg-brand-50 hover:text-brand-700"
+                                >
+                                  <span>
+                                    {link.menuKind === 'products'
+                                      ? 'Browse Full Product Catalog'
+                                      : 'View All Engineering Services'}
+                                  </span>
+                                  <ArrowRight size={13} />
+                                </Link>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </li>
                   );
                 })}

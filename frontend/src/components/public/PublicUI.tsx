@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { useAnimate, type AnimationPlaybackControls } from 'framer-motion';
+import { motion, useAnimate, type AnimationPlaybackControls } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -223,6 +223,28 @@ export interface HeroSectionProps {
   children?: React.ReactNode;
 }
 
+const heroContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.36,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
 export function HeroSection({
   eyebrow,
   title,
@@ -246,28 +268,48 @@ export function HeroSection({
           hasAside ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] lg:gap-12' : ''
         }`}
       >
-        <div className="min-w-0 max-w-[680px] text-left">
-          {breadcrumbs && <Breadcrumbs items={breadcrumbs} variant="dark" />}
-          <p className="eyebrow-line mb-3.5">{eyebrow}</p>
-          <h1 className="text-[clamp(2.15rem,4.6vw,3.45rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+        <motion.div
+          variants={heroContainerVariants}
+          initial="hidden"
+          animate="visible"
+          className="min-w-0 max-w-[680px] text-left"
+        >
+          {breadcrumbs && (
+            <motion.div variants={heroItemVariants}>
+              <Breadcrumbs items={breadcrumbs} variant="dark" />
+            </motion.div>
+          )}
+          <motion.p variants={heroItemVariants} className="eyebrow-line mb-3.5">
+            {eyebrow}
+          </motion.p>
+          <motion.h1
+            variants={heroItemVariants}
+            className="text-[clamp(2.15rem,4.6vw,3.45rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white"
+          >
             {title}{' '}
             {highlight && <span className="text-brand-300">{highlight}</span>}
-          </h1>
-          <p className="mt-4 max-w-[58ch] text-[1.04rem] leading-[1.75] text-[#c3d2ea]">
+          </motion.h1>
+          <motion.p
+            variants={heroItemVariants}
+            className="mt-4 max-w-[58ch] text-[1.04rem] leading-[1.75] text-[#c3d2ea]"
+          >
             {description}
-          </p>
+          </motion.p>
 
           {badgeText && (
-            <div className="mt-4">
+            <motion.div variants={heroItemVariants} className="mt-4">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold text-brand-200 backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.22)]" />
                 {badgeText}
               </span>
-            </div>
+            </motion.div>
           )}
 
           {(primaryCta || secondaryCta) && (
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <motion.div
+              variants={heroItemVariants}
+              className="mt-7 flex flex-wrap items-center gap-3.5"
+            >
               {primaryCta && (
                 <Link
                   href={primaryCta.href}
@@ -284,12 +326,17 @@ export function HeroSection({
                   {secondaryCta.label}
                 </Link>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
 
         {asideSteps && asideSteps.length > 0 ? (
-          <aside className="w-full max-w-[400px] rounded-[18px] border border-white/18 bg-white/10 p-6 shadow-panel backdrop-blur-md">
+          <motion.aside
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[400px] rounded-[18px] border border-white/18 bg-white/10 p-6 shadow-panel backdrop-blur-md"
+          >
             {asideSubtitle && (
               <span className="text-[0.78rem] font-extrabold uppercase tracking-wider text-brand-300">
                 {asideSubtitle}
@@ -313,7 +360,7 @@ export function HeroSection({
                 </li>
               ))}
             </ul>
-          </aside>
+          </motion.aside>
         ) : (
           children
         )}
@@ -405,28 +452,43 @@ export function AnimatedVideoBanner({
       </div>
 
       {/* Overlay Breadcrumb & Title */}
-      <div className="relative z-10 mx-auto flex min-h-[200px] w-full max-w-7xl flex-col justify-center px-6 py-9 sm:min-h-[228px] sm:py-11">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} variant="dark" />}
+      <motion.div
+        variants={heroContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="relative z-10 mx-auto flex min-h-[200px] w-full max-w-7xl flex-col justify-center px-6 py-9 sm:min-h-[228px] sm:py-11"
+      >
+        {breadcrumbs && (
+          <motion.div variants={heroItemVariants}>
+            <Breadcrumbs items={breadcrumbs} variant="dark" />
+          </motion.div>
+        )}
 
         {eyebrow && (
-          <div className="mb-2 inline-flex items-center gap-2">
+          <motion.div variants={heroItemVariants} className="mb-2 inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_0_3px_rgba(96,165,250,0.22)]" />
             <span className="text-[0.7rem] font-extrabold uppercase tracking-[0.14em] text-brand-300">
               {eyebrow}
             </span>
-          </div>
+          </motion.div>
         )}
 
-        <h1 className="max-w-3xl text-[clamp(1.8rem,3.5vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white">
+        <motion.h1
+          variants={heroItemVariants}
+          className="max-w-3xl text-[clamp(1.8rem,3.5vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white"
+        >
           {title} {highlight && <span className="text-brand-300">{highlight}</span>}
-        </h1>
+        </motion.h1>
 
         {subtitle && (
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-[0.95rem]">
+          <motion.p
+            variants={heroItemVariants}
+            className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-[0.95rem]"
+          >
             {subtitle}
-          </p>
+          </motion.p>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }
