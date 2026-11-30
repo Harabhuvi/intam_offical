@@ -321,6 +321,115 @@ export function HeroSection({
   );
 }
 
+// ── 2b. AnimatedVideoBanner (Compact Full-Width Video Header) ───────────────
+export interface AnimatedVideoBannerProps {
+  title: string;
+  highlight?: string;
+  subtitle?: string;
+  eyebrow?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  videoSrc?: string;
+  posterSrc?: string;
+}
+
+const DEFAULT_AMBIENT_VIDEO =
+  'https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-futuristic-devices-99786-large.mp4';
+
+export function AnimatedVideoBanner({
+  title,
+  highlight,
+  subtitle,
+  eyebrow,
+  breadcrumbs,
+  videoSrc = DEFAULT_AMBIENT_VIDEO,
+  posterSrc,
+}: AnimatedVideoBannerProps) {
+  const [videoFailed, setVideoFailed] = React.useState(false);
+
+  return (
+    <section
+      aria-label={`${title}${highlight ? ` ${highlight}` : ''}`}
+      className="relative w-full overflow-hidden border-b border-slate-800/80 bg-[#0F172A] text-white"
+    >
+      {/* Ambient Background Motion + Autoplay Muted Loop Video */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {/* Animated royal-blue & slate ambient glow mesh */}
+        <div
+          className="animate-ambient-drift absolute -inset-12 opacity-90"
+          style={{
+            background:
+              'radial-gradient(ellipse at 22% 40%, rgba(29, 78, 216, 0.36) 0%, transparent 55%), radial-gradient(ellipse at 80% 60%, rgba(37, 99, 235, 0.24) 0%, transparent 50%)',
+          }}
+        />
+
+        {/* Subtle architectural coordinate grid */}
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.10) 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        />
+
+        {/* Ambient Loop Video */}
+        {!videoFailed && videoSrc && (
+          <video
+            ref={(el) => {
+              if (el) {
+                el.muted = true;
+              }
+            }}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            poster={posterSrc}
+            onError={() => setVideoFailed(true)}
+            className="absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-luminosity"
+          >
+            <source src={videoSrc} type="video/mp4" />
+          </video>
+        )}
+
+        {/* Enterprise contrast scrim */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.80) 55%, rgba(15, 23, 42, 0.90) 100%)',
+          }}
+        />
+      </div>
+
+      {/* Overlay Breadcrumb & Title */}
+      <div className="relative z-10 mx-auto flex min-h-[200px] w-full max-w-7xl flex-col justify-center px-6 py-9 sm:min-h-[228px] sm:py-11">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} variant="dark" />}
+
+        {eyebrow && (
+          <div className="mb-2 inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_0_3px_rgba(96,165,250,0.22)]" />
+            <span className="text-[0.7rem] font-extrabold uppercase tracking-[0.14em] text-brand-300">
+              {eyebrow}
+            </span>
+          </div>
+        )}
+
+        <h1 className="max-w-3xl text-[clamp(1.8rem,3.5vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white">
+          {title} {highlight && <span className="text-brand-300">{highlight}</span>}
+        </h1>
+
+        {subtitle && (
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-[0.95rem]">
+            {subtitle}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ── 3. SectionHeader ────────────────────────────────────────────────────────
 export function SectionHeader({
   kicker,
@@ -341,11 +450,11 @@ export function SectionHeader({
     return (
       <div className="mx-auto mb-10 max-w-[680px] text-center">
         {kicker && <p className="section-kicker mb-2">{kicker}</p>}
-        <h2 className="text-[clamp(1.65rem,3.2vw,2.25rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-navy-heading">
+        <h2 className="text-[clamp(1.65rem,3.1vw,2.2rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#0F172A]">
           {title}
         </h2>
         {description && (
-          <p className="mt-2.5 text-[0.95rem] leading-[1.68] text-[#44546d]">{description}</p>
+          <p className="mt-2.5 text-[0.95rem] leading-[1.68] text-slate-600">{description}</p>
         )}
       </div>
     );
@@ -355,17 +464,17 @@ export function SectionHeader({
     <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="max-w-[660px]">
         {kicker && <p className="section-kicker mb-1.5">{kicker}</p>}
-        <h2 className="text-[clamp(1.65rem,3.2vw,2.25rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-navy-heading">
+        <h2 className="text-[clamp(1.65rem,3.1vw,2.2rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#0F172A]">
           {title}
         </h2>
         {description && (
-          <p className="mt-2 text-[0.95rem] leading-[1.68] text-[#44546d]">{description}</p>
+          <p className="mt-2 text-[0.95rem] leading-[1.68] text-slate-600">{description}</p>
         )}
       </div>
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="inline-flex items-center gap-1.5 text-[0.88rem] font-extrabold text-brand-600 transition hover:text-brand-700 hover:underline whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 text-[0.88rem] font-bold text-brand-600 transition hover:text-brand-700 hover:underline whitespace-nowrap"
         >
           {actionLabel} <ArrowRight size={15} />
         </Link>
@@ -402,18 +511,18 @@ export interface StatItem {
 
 export function StatsSection({ stats }: { stats: StatItem[] }) {
   return (
-    <section className="border-y border-[#e2eaf5] bg-white">
+    <section className="border-y border-slate-200 bg-white">
       <div className="container-custom py-10">
         <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
           {stats.map((s) => (
             <div
               key={s.label}
-              className="rounded-2xl border border-[#e6eef8] bg-gradient-to-b from-[#f9fbff] to-white px-5 py-5 text-center shadow-card transition duration-200 hover:border-brand-200"
+              className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-5 py-5 text-center shadow-card transition duration-200 hover:border-brand-200 hover:bg-white"
             >
               <div className="text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold tracking-tight text-brand-600">
                 {s.value}
               </div>
-              <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.1em] text-[#526078]">
+              <div className="mt-1 text-xs font-bold uppercase tracking-[0.1em] text-slate-600">
                 {s.label}
               </div>
             </div>
@@ -486,20 +595,20 @@ export function ProductCard({
   onViewDetails?: (product: Product) => void;
 }) {
   return (
-    <article className="intam-card group flex flex-col overflow-hidden rounded-[20px]">
+    <article className="intam-card group flex flex-col overflow-hidden rounded-[14px]">
       {/* Card Header */}
-      <div className="flex items-center justify-between border-b border-[#edf2f8] bg-gradient-to-r from-white to-[#f8fbff] px-4 py-2.5 text-[0.6rem] font-extrabold tracking-[0.12em] text-[#65758e]">
+      <div className="flex items-center justify-between border-b border-slate-200/80 bg-[#F8FAFC] px-4 py-2.5 text-[0.6rem] font-extrabold tracking-[0.12em] text-slate-600">
         <span className="inline-flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.12)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
           INTAM HARDWARE &amp; SYSTEMS
         </span>
-        <span className="grid h-7 w-7 place-items-center rounded-[9px] border border-brand-100 bg-brand-50 text-brand-600">
+        <span className="grid h-7 w-7 place-items-center rounded-lg border border-brand-100 bg-brand-50 text-brand-600">
           <ShieldCheck size={14} />
         </span>
       </div>
 
       {/* Product Visual */}
-      <div className="relative grid h-52 w-full place-items-center overflow-hidden bg-gradient-to-br from-[#f4f8fd] to-[#e9f2fc]">
+      <div className="relative grid h-52 w-full place-items-center overflow-hidden bg-slate-100">
         {resolveImageUrl(product.imageUrl) ? (
           <img
             src={resolveImageUrl(product.imageUrl)!}
@@ -507,8 +616,8 @@ export function ProductCard({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-[#6e8ec0]">
-            <span className="grid h-16 w-16 place-items-center rounded-2xl border border-brand-100 bg-white/90 shadow-sm">
+          <div className="flex flex-col items-center gap-2 text-slate-400">
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border border-slate-200 bg-white shadow-sm">
               <Box size={34} strokeWidth={1.4} className="text-brand-600" />
             </span>
             <span className="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-slate-500">
@@ -516,7 +625,7 @@ export function ProductCard({
             </span>
           </div>
         )}
-        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/95 px-2.5 py-1 text-[0.62rem] font-bold text-slate-700 shadow-sm backdrop-blur-md">
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-2.5 py-1 text-[0.62rem] font-bold text-slate-700 shadow-sm backdrop-blur-md">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Available
         </span>
@@ -530,26 +639,26 @@ export function ProductCard({
               Catalog Solution
             </span>
             {product.slug && (
-              <span className="truncate font-mono text-[0.62rem] text-[#8591a2]">
+              <span className="truncate font-mono text-[0.62rem] text-slate-400">
                 {product.slug}
               </span>
             )}
           </div>
 
-          <h3 className="text-[1.08rem] font-extrabold leading-snug tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+          <h3 className="text-[1.06rem] font-extrabold leading-snug tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-brand-600">
             {product.name}
           </h3>
 
           {(product.shortDescription || product.description) && (
-            <p className="mt-2 text-[0.86rem] leading-relaxed text-[#526078] line-clamp-2">
+            <p className="mt-2 text-[0.86rem] leading-relaxed text-slate-600 line-clamp-2">
               {product.shortDescription || product.description}
             </p>
           )}
 
           {Array.isArray(product.features) && product.features.length > 0 && (
-            <ul className="mt-3.5 space-y-1.5 border-t border-[#f0f4fa] pt-3">
+            <ul className="mt-3.5 space-y-1.5 border-t border-slate-100 pt-3">
               {product.features.slice(0, 3).map((feature, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-xs text-[#44546d]">
+                <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
                   <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-brand-600" />
                   <span className="line-clamp-1">{feature}</span>
                 </li>
@@ -558,19 +667,19 @@ export function ProductCard({
           )}
         </div>
 
-        <div className="mt-5 flex items-center gap-2 border-t border-[#eef2f8] pt-3.5">
+        <div className="mt-5 flex items-center gap-2 border-t border-slate-200/80 pt-3.5">
           {onViewDetails && (
             <button
               type="button"
               onClick={() => onViewDetails(product)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d5e0f2] bg-[#f7faff] px-3.5 py-2.5 text-xs font-extrabold text-navy-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
             >
               View Details
             </button>
           )}
           <Link
             href={`/contact?product=${encodeURIComponent(product.slug || product.name)}`}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700"
           >
             Request Quote <ArrowRight size={13} />
           </Link>
@@ -596,31 +705,31 @@ export function ServiceCard({
       <div className="mb-5 flex items-center justify-between">
         <span
           aria-hidden="true"
-          className="grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white"
+          className="grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"
         >
           <RenderServiceIcon icon={service.icon} />
         </span>
-        <span className="rounded-full border border-[#e2eaf5] bg-[#f8fafd] px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-wider text-[#526078]">
+        <span className="rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-slate-600">
           Enterprise Service
         </span>
       </div>
 
-      <h3 className="text-[1.16rem] font-extrabold tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+      <h3 className="text-[1.14rem] font-extrabold tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-brand-600">
         {service.name}
       </h3>
 
       {service.description ? (
-        <p className="mt-2.5 text-[0.93rem] leading-[1.7] text-[#44546d] line-clamp-3">
+        <p className="mt-2.5 text-[0.92rem] leading-[1.7] text-slate-600 line-clamp-3">
           {service.description}
         </p>
       ) : (
-        <p className="mt-2.5 text-[0.93rem] leading-[1.7] text-[#526078]">
+        <p className="mt-2.5 text-[0.92rem] leading-[1.7] text-slate-600">
           End-to-end site consultation, system architecture, deployment, and preventive maintenance
           tailored to your facility.
         </p>
       )}
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#eef2f8] pt-4 mt-5">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-200/80 pt-4 mt-5">
         {onViewDetails ? (
           <button
             type="button"
@@ -640,7 +749,7 @@ export function ServiceCard({
 
         <Link
           href={`/contact?service=${encodeURIComponent(service.slug || service.name)}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#526078] transition hover:text-brand-600"
+          className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 transition hover:text-brand-600"
         >
           Inquire →
         </Link>
@@ -721,7 +830,7 @@ export function ProjectCard({
             {project.technologies.slice(0, 5).map((tech) => (
               <li
                 key={tech}
-                className="rounded-[6px] border border-[#e3eaf6] bg-[#f6f9fe] px-2.5 py-1 text-xs font-semibold text-[#35508a]"
+                className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-slate-700"
               >
                 {tech}
               </li>
@@ -729,7 +838,7 @@ export function ProjectCard({
           </ul>
         )}
 
-        <div className="mt-auto flex items-center justify-between border-t border-[#eef2f8] pt-4 mt-5">
+        <div className="mt-auto flex items-center justify-between border-t border-slate-200/80 pt-4 mt-5">
           {onViewDetails ? (
             <button
               type="button"

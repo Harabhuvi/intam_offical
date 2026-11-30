@@ -23,7 +23,7 @@ import {
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import {
-  Breadcrumbs,
+  AnimatedVideoBanner,
   CTASection,
   ProductCard,
   PublicDetailModal,
@@ -116,6 +116,7 @@ export default function ProductsPage() {
   const [openProblem, setOpenProblem] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [requestedSlug, setRequestedSlug] = useState<string | null>(null);
 
   const loadProducts = () => {
     setLoading(true);
@@ -130,14 +131,6 @@ export default function ProductsPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const q = new URLSearchParams(window.location.search).get('q');
-      if (q) setSearchTerm(q);
-    }
-    loadProducts();
-  }, []);
-
   const handleOpenProductDetails = async (product: Product) => {
     setSelectedProduct(product);
     setDetailLoading(true);
@@ -151,148 +144,64 @@ export default function ProductsPage() {
     }
   };
 
+  useEffect(() => {
+    const syncParamsFromUrl = () => {
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      setSearchTerm(params.get('q') ?? '');
+      setRequestedSlug(params.get('product'));
+    };
+
+    syncParamsFromUrl();
+    loadProducts();
+
+    window.addEventListener('popstate', syncParamsFromUrl);
+    window.addEventListener('intam:url-sync', syncParamsFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncParamsFromUrl);
+      window.removeEventListener('intam:url-sync', syncParamsFromUrl);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!requestedSlug || products.length === 0) return;
+    const match = products.find(
+      (p) => p.slug === requestedSlug || p.id === requestedSlug,
+    );
+    if (match) {
+      handleOpenProductDetails(match);
+      setRequestedSlug(null);
+    }
+  }, [requestedSlug, products]);
+
   const filteredProducts = searchTerm.trim()
     ? products.filter((p) => {
-      const q = searchTerm.toLowerCase();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.shortDescription?.toLowerCase().includes(q) ||
-        p.slug?.toLowerCase().includes(q)
-      );
-    })
+        const q = searchTerm.toLowerCase();
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.shortDescription?.toLowerCase().includes(q) ||
+          p.slug?.toLowerCase().includes(q)
+        );
+      })
     : products;
 
   const displayedProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
-  const featured = products[0];
 
   return (
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
       <main className="min-h-[70vh] bg-surface-canvas">
-        {/* ── Light Sky Enterprise Product Hero ──────────────────────────── */}
-        <section className="light-hero-surface mt-2">
-          <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-12 lg:py-16">
-            <div className="min-w-0 max-w-[660px]">
-              <Breadcrumbs items={[{ label: 'Products' }]} variant="light" />
-              <span className="eyebrow-pill">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.12)]" />
-                INTAM SOLUTIONS · PRODUCT CATALOG
-              </span>
-              <h1 className="mt-3.5 mb-3 text-[clamp(2.25rem,5.2vw,3.85rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#101827]">
-                Security &amp; Automation{' '}
-                <span className="text-brand-600">Product Range</span>
-              </h1>
-              <p className="max-w-[640px] text-[1rem] leading-[1.7] text-[#4d5e78]">
-                Explore dependable electronic security, biometric access, smart building automation,
-                and enterprise software platforms selected for commercial, industrial, and
-                residential facilities.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href="#product-catalog"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand-600 px-5.5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.22)] transition hover:-translate-y-0.5 hover:bg-brand-700"
-                >
-                  Browse Catalog <ArrowDown size={15} />
-                </a>
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#cbd8e9] bg-white/80 px-5.5 py-2.5 text-xs font-extrabold text-[#1e2e48] transition hover:border-brand-300 hover:bg-white"
-                >
-                  Talk to a Specialist <ArrowRight size={15} />
-                </Link>
-              </div>
-
-              <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-[#5b6c85]">
-                <ShieldCheck size={16} className="text-emerald-600" />
-                Genuine multi-brand hardware backed by site planning &amp; AMC support
-              </div>
-            </div>
-
-            {/* Hero Showcase Visual */}
-            <div className="relative flex min-w-0 min-h-[340px] flex-col items-center justify-center gap-4">
-              <div className="pointer-events-none absolute aspect-square w-[min(100%,380px)] rounded-full border border-brand-600/15 shadow-[0_0_0_28px_rgba(255,255,255,0.22),0_0_0_58px_rgba(37,99,235,0.035)]" />
-              <div className="pointer-events-none absolute aspect-square w-[min(78%,300px)] rounded-full border border-dashed border-brand-600/20 opacity-70" />
-
-              {featured ? (
-                <article className="relative z-10 w-[min(100%,350px)] overflow-hidden rounded-[22px] border border-white bg-white/95 shadow-[0_24px_65px_rgba(35,74,132,0.18)]">
-                  <div className="flex items-center justify-between px-4 py-3 text-[0.58rem] font-extrabold tracking-[0.12em] text-[#61718a]">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
-                      FEATURED SOLUTION
-                    </span>
-                    <span className="grid h-[28px] w-[28px] place-items-center rounded-lg border border-brand-100 bg-brand-50 text-brand-600">
-                      <ShieldCheck size={14} />
-                    </span>
-                  </div>
-                  <div className="relative grid h-[190px] place-items-center overflow-hidden bg-gradient-to-br from-[#f3f7fc] to-[#e9f1fc]">
-                    {resolveImageUrl(featured.imageUrl) ? (
-                      <img
-                        src={resolveImageUrl(featured.imageUrl)!}
-                        alt={featured.name}
-                        className="h-full w-full object-contain p-4"
-                      />
-                    ) : (
-                      <Box size={68} strokeWidth={1.25} className="text-brand-500" />
-                    )}
-                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-[#e4ebf4] bg-white/95 px-2.5 py-1 text-[0.6rem] font-bold text-slate-600 shadow-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Available
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <span className="text-[0.61rem] font-extrabold uppercase tracking-[0.1em] text-brand-600">
-                      INTAM CATALOG
-                    </span>
-                    <h2 className="mt-1 mb-2.5 line-clamp-2 text-[0.98rem] font-extrabold leading-snug text-navy-ink">
-                      {featured.name}
-                    </h2>
-                    <div className="flex items-center justify-between border-t border-[#edf1f6] pt-2.5 text-xs font-extrabold text-navy-ink">
-                      <span>Enterprise Ready</span>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenProductDetails(featured)}
-                        className="inline-flex items-center gap-1 text-[0.7rem] font-extrabold text-brand-600 hover:underline"
-                      >
-                        Quick View <ArrowUpRight size={13} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ) : (
-                <div className="relative z-10 grid min-h-[320px] w-[min(100%,340px)] place-items-center gap-3 rounded-[22px] border border-white bg-white/95 p-6 shadow-[0_24px_65px_rgba(35,74,132,0.16)]">
-                  <span className="grid aspect-square w-36 place-items-center rounded-full border border-brand-100 bg-gradient-to-br from-[#f2f7ff] to-[#e6f0ff] text-brand-600">
-                    <Box size={64} strokeWidth={1.25} />
-                  </span>
-                  <span className="text-xs font-bold text-[#53647d]">
-                    Explore the INTAM product catalog
-                  </span>
-                </div>
-              )}
-
-              <div className="relative z-20 hidden w-[min(100%,350px)] items-center justify-between gap-2.5 rounded-[15px] border border-[#dae6f5] bg-white/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(35,74,132,0.12)] sm:flex">
-                <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px] border border-brand-100 bg-brand-50 text-brand-600">
-                  <CircleHelp size={17} />
-                </span>
-                <div className="flex flex-col">
-                  <strong className="text-[0.68rem] text-navy-ink">Need help choosing?</strong>
-                  <small className="text-[0.6rem] leading-tight text-[#758196]">
-                    We match systems to your floor plan &amp; budget.
-                  </small>
-                </div>
-                <Link
-                  href="/contact"
-                  aria-label="Talk to a specialist"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-brand-600 hover:bg-brand-50"
-                >
-                  <ArrowUpRight size={16} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ── Compact Full-Width Animated Video Banner ───────────────────── */}
+        <AnimatedVideoBanner
+          breadcrumbs={[{ label: 'Products' }]}
+          eyebrow="INTAM SOLUTIONS · Product Catalog"
+          title="Enterprise Security &"
+          highlight="Automation Systems"
+          subtitle="Engineered IP surveillance, touchless biometrics, gate automation, fire safety, and industrial PoE++ infrastructure."
+          videoSrc="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-futuristic-devices-99786-large.mp4"
+        />
 
         {/* ── Products Catalog Grid ───────────────────────────────────────── */}
         <section
@@ -303,41 +212,35 @@ export default function ProductsPage() {
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="section-kicker mb-1">Hardware &amp; Software Solutions</p>
-              <h2 className="text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-navy-heading">
+              <h2 className="text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-[#0F172A]">
                 All Products
               </h2>
               {!loading && !error && (
-                <p className="mt-1 text-xs font-medium text-[#64748b]">
+                <p className="mt-1 text-xs font-medium text-slate-500">
                   Showing {displayedProducts.length} of {filteredProducts.length}{' '}
                   {filteredProducts.length === 1 ? 'product' : 'products'}
                 </p>
               )}
             </div>
 
-            {products.length > 0 && (
-              <div className="flex min-h-[44px] w-full max-w-[340px] items-center gap-2 rounded-xl border border-[#d9e3f0] bg-white px-3.5 shadow-sm focus-within:border-brand-500 focus-within:ring-[3px] focus-within:ring-brand-600/10">
-                <Search size={16} className="text-[#8290a4]" />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => {
-                    setSearchTerm(e.target.value);
-                    setVisibleCount(PAGE_SIZE);
+            {searchTerm && (
+              <div className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm sm:self-auto">
+                <span>
+                  Filtered by: <strong className="text-[#0F172A]">&ldquo;{searchTerm}&rdquo;</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    if (typeof window !== 'undefined') {
+                      window.history.replaceState(null, '', '/products');
+                    }
                   }}
-                  placeholder="Search products by name or keyword…"
-                  aria-label="Filter catalog"
-                  className="w-full border-0 bg-transparent text-xs font-medium text-navy-ink placeholder:text-[#98a3b3] focus:outline-none focus:ring-0"
-                />
-                {searchTerm && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm('')}
-                    aria-label="Clear filter"
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
+                  aria-label="Clear search filter"
+                  className="ml-1 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={14} />
+                </button>
               </div>
             )}
           </div>

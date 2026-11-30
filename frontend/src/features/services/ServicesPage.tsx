@@ -14,8 +14,8 @@ import {
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import {
+  AnimatedVideoBanner,
   CTASection,
-  HeroSection,
   PublicDetailModal,
   PublicEmptyState,
   PublicErrorState,
@@ -57,6 +57,7 @@ export default function ServicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [requestedSlug, setRequestedSlug] = useState<string | null>(null);
 
   const loadServices = () => {
     setLoading(true);
@@ -69,10 +70,6 @@ export default function ServicesPage() {
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   };
-
-  useEffect(() => {
-    loadServices();
-  }, []);
 
   const handleViewDetails = async (service: Service) => {
     setSelectedService(service);
@@ -87,26 +84,47 @@ export default function ServicesPage() {
     }
   };
 
+  useEffect(() => {
+    const syncParamsFromUrl = () => {
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      setRequestedSlug(params.get('service'));
+    };
+
+    syncParamsFromUrl();
+    loadServices();
+
+    window.addEventListener('popstate', syncParamsFromUrl);
+    window.addEventListener('intam:url-sync', syncParamsFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncParamsFromUrl);
+      window.removeEventListener('intam:url-sync', syncParamsFromUrl);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!requestedSlug || services.length === 0) return;
+    const match = services.find(
+      (s) => s.slug === requestedSlug || s.id === requestedSlug,
+    );
+    if (match) {
+      handleViewDetails(match);
+      setRequestedSlug(null);
+    }
+  }, [requestedSlug, services]);
+
   return (
     <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
       <main className="min-h-[70vh]">
-        <HeroSection
+        <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Services' }]}
           eyebrow="Services & Annual Maintenance"
           title="End-to-End Engineering"
           highlight="& Lifecycle Support"
-          description="From initial site consultation and system design to turnkey installation, custom software development, and preventive AMC — we support your facility through every stage."
-          primaryCta={{ label: 'Talk to Our Engineers', href: '/contact' }}
-          secondaryCta={{ label: 'Browse Products', href: '/products' }}
-          asideSubtitle="How We Work"
-          asideTitle="Plan for the Whole Site"
-          asideSteps={[
-            { step: '1', label: 'Assess site layout, risks & operational goals' },
-            { step: '2', label: 'Engineer & install interoperable systems' },
-            { step: '3', label: 'Maintain peak uptime with scheduled AMC' },
-          ]}
+          subtitle="Site architecture, certified turnkey installation, custom enterprise software, and 24/7 preventive AMC support."
+          videoSrc="https://assets.mixkit.co/videos/preview/mixkit-network-connection-lines-background-31377-large.mp4"
         />
 
         {/* ── Dynamic Services Grid ──────────────────────────────────────── */}

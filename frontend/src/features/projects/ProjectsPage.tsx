@@ -13,8 +13,8 @@ import {
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import {
+  AnimatedVideoBanner,
   CTASection,
-  HeroSection,
   ProjectCard,
   PublicDetailModal,
   PublicEmptyState,
@@ -99,28 +99,20 @@ export default function ProjectsPage() {
       <Navbar />
 
       <main className="min-h-[70vh]">
-        <HeroSection
+        <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Projects' }]}
           eyebrow="Delivered Portfolio"
           title="Proven Field Deployments"
           highlight="& Case Studies"
-          description="Explore the integrated electronic security, building automation, and enterprise software systems we have scoped, engineered, and delivered across residential, commercial, and industrial sites."
-          primaryCta={{ label: 'Discuss Your Project', href: '/contact' }}
-          secondaryCta={{ label: 'Browse Products', href: '/products' }}
-          asideSubtitle="Project Execution"
-          asideTitle="Structured Site Delivery"
-          asideSteps={[
-            { step: '1', label: 'Site assessment & scope engineering' },
-            { step: '2', label: 'Turnkey installation & integration' },
-            { step: '3', label: 'Commissioning, training & AMC handover' },
-          ]}
+          subtitle="Integrated electronic security, building automation, and enterprise software systems delivered across industrial, commercial, and residential sites."
+          videoSrc="https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-at-night-11-large.mp4"
         />
 
         {/* ── Featured Project Spotlight ─────────────────────────────────── */}
         {!loading && !error && featuredSpotlight && filterMode === 'all' && !searchTerm && (
-          <section className="border-b border-[#e2eaf5] bg-white py-12">
+          <section className="border-b border-slate-200 bg-white py-12">
             <div className="container-custom">
-              <div className="grid items-center gap-8 overflow-hidden rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f6f9ff] to-white p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
+              <div className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
                 <div className="relative h-64 overflow-hidden rounded-xl bg-navy-deep sm:h-72">
                   {resolveImageUrl(featuredSpotlight.imageUrl) ? (
                     <img
@@ -197,56 +189,32 @@ export default function ProjectsPage() {
             description="Every engagement is engineered around site geometry, coverage objectives, and operational workflows."
           />
 
-          {/* Filter & Search Bar */}
+          {/* Filter Pills */}
           {projects.length > 0 && (
-            <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: 'All Projects', value: 'all' },
-                  ...(projects.some((p) => p.isFeatured)
-                    ? [{ label: 'Featured', value: 'featured' }]
-                    : []),
-                  ...topTechs.map((t) => ({ label: t, value: t })),
-                ].map((pill) => {
-                  const active = filterMode === pill.value;
-                  return (
-                    <button
-                      key={pill.value}
-                      type="button"
-                      onClick={() => setFilterMode(pill.value)}
-                      className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
-                        active
-                          ? 'bg-brand-600 text-white shadow-sm'
-                          : 'border border-[#dce6f5] bg-white text-[#526078] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex min-h-[42px] w-full max-w-[320px] items-center gap-2 rounded-xl border border-[#d9e3f0] bg-white px-3.5 shadow-sm focus-within:border-brand-500">
-                <Search size={15} className="text-[#8290a4]" />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search projects or clients…"
-                  aria-label="Search projects"
-                  className="w-full border-0 bg-transparent text-xs font-medium text-navy-ink placeholder:text-[#98a3b3] focus:outline-none focus:ring-0"
-                />
-                {searchTerm && (
+            <div className="mb-8 flex flex-wrap items-center gap-2">
+              {[
+                { label: 'All Projects', value: 'all' },
+                ...(projects.some((p) => p.isFeatured)
+                  ? [{ label: 'Featured', value: 'featured' }]
+                  : []),
+                ...topTechs.map((t) => ({ label: t, value: t })),
+              ].map((pill) => {
+                const active = filterMode === pill.value;
+                return (
                   <button
+                    key={pill.value}
                     type="button"
-                    onClick={() => setSearchTerm('')}
-                    aria-label="Clear search"
-                    className="text-slate-400 hover:text-slate-600"
+                    onClick={() => setFilterMode(pill.value)}
+                    className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'bg-brand-600 text-white shadow-sm'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                    }`}
                   >
-                    <X size={14} />
+                    {pill.label}
                   </button>
-                )}
-              </div>
+                );
+              })}
             </div>
           )}
 

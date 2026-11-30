@@ -183,156 +183,77 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
-              {/* Left Column: Headline & Primary Actions */}
-              <div className="flex min-w-0 flex-col items-start text-left lg:col-span-7">
-                <div className="mb-6 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
-                  <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
-                    INTAM SOLUTIONS
-                  </span>
-                  <span className="text-[0.8rem] font-bold text-navy-ink">
-                    Electronic Security, Automation &amp; Enterprise Software
-                  </span>
-                </div>
-
-                <h1 className="mb-5 max-w-[680px] text-[clamp(2.2rem,4.6vw,3.85rem)] font-extrabold leading-[1.07] tracking-[-0.035em] text-white">
-                  Engineering Smarter Security &amp;{' '}
-                  <span className="text-brand-300">Connected Operations</span>
-                </h1>
-
-                <p className="mb-8 max-w-[610px] text-[clamp(1rem,1.45vw,1.15rem)] font-medium leading-[1.68] text-[#d5e0f1]">
-                  We design, deploy, and maintain integrated surveillance, biometric access control,
-                  building automation, and custom software tailored for modern homes, commercial
-                  campuses, and industrial facilities.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3.5">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
-                  >
-                    Start a Project <ArrowRight size={17} />
-                  </Link>
-                  <Link
-                    href="/products"
-                    className="inline-flex items-center gap-2 rounded-[10px] border border-white/40 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/18"
-                  >
-                    Explore Products <ChevronRight size={17} />
-                  </Link>
-                  <Link
-                    href="/projects"
-                    className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-white/5 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/15"
-                  >
-                    View Delivered Work
-                  </Link>
-                </div>
-
-                <p className="mt-6 inline-flex items-center gap-2.5 text-[0.8rem] font-semibold text-[#b9c8e0]">
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
-                  />
-                  Trusted turnkey partner for consultation, installation, and lifecycle AMC
-                </p>
+            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center">
+              <div className="mb-6 inline-flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
+                <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
+                  INTAM SOLUTIONS
+                </span>
+                <span className="text-[0.82rem] font-bold text-navy-ink">
+                  Electronic Security, Automation &amp; Enterprise Software
+                </span>
               </div>
 
-              {/* Right Column: Constrained Preview Card */}
-              <div className="flex w-full min-w-0 items-center justify-center lg:col-span-5 lg:justify-end">
-                <aside
-                  aria-label="Integrated Site Architecture Preview"
-                  className="w-full max-w-[430px] overflow-hidden rounded-[22px] border border-white/20 bg-white/[0.09] p-6 shadow-panel backdrop-blur-md"
+              <h1 className="mx-auto mb-5 max-w-[920px] text-[clamp(2.35rem,5.4vw,4.35rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
+                Engineering Smarter Security &amp;{' '}
+                <span className="text-brand-300">Connected Operations</span>
+              </h1>
+
+              <p className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-[#d5e0f1]">
+                We design, deploy, and maintain integrated surveillance, biometric access control,
+                building automation, and custom software tailored for modern homes, commercial
+                campuses, and industrial facilities.
+              </p>
+
+              <div className="flex flex-wrap justify-center gap-3.5">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
                 >
-                  <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
-                    <div>
-                      <span className="text-[0.66rem] font-extrabold uppercase tracking-[0.14em] text-brand-300">
-                        CommandHub Architecture
-                      </span>
-                      <h2 className="mt-0.5 text-[1.08rem] font-extrabold tracking-[-0.015em] text-white">
-                        Unified Site Operations
-                      </h2>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[0.68rem] font-extrabold text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      24/7 Active
-                    </span>
-                  </div>
-
-                  <ul className="mt-4 space-y-2.5">
-                    {[
-                      {
-                        icon: ShieldCheck,
-                        label: '4K ColorVu IP Surveillance',
-                        meta: 'AI Perimeter & RAID NVR',
-                      },
-                      {
-                        icon: Lock,
-                        label: 'Touchless Biometric Access',
-                        meta: 'OSDP v2 & Fire Interlock',
-                      },
-                      {
-                        icon: SlidersHorizontal,
-                        label: 'Smart Gate & ANPR Control',
-                        meta: 'UHF RFID & Boom Barriers',
-                      },
-                      {
-                        icon: Network,
-                        label: 'Enterprise Cloud & AMC',
-                        meta: 'PoE++ VLAN & Preventive SLA',
-                      },
-                    ].map(({ icon: ItemIcon, label, meta }) => (
-                      <li
-                        key={label}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-navy-deep/55 px-3.5 py-2.5"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-400/25 bg-brand-500/20 text-brand-300">
-                            <ItemIcon size={17} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-[0.82rem] font-bold text-white">{label}</p>
-                            <p className="truncate text-[0.7rem] text-[#b8c7df]">{meta}</p>
-                          </div>
-                        </div>
-                        <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-white/12 pt-3.5 text-xs">
-                    <span className="font-semibold text-[#c5d4ea]">
-                      Single-point engineering &amp; SLA
-                    </span>
-                    <Link
-                      href="/services"
-                      className="inline-flex items-center gap-1 font-extrabold text-brand-300 transition hover:text-white"
-                    >
-                      Explore Scope <ArrowRight size={13} />
-                    </Link>
-                  </div>
-                </aside>
+                  Start a Project <ArrowRight size={17} />
+                </Link>
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-white/40 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/18"
+                >
+                  Explore Products <ChevronRight size={17} />
+                </Link>
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-white/5 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/15"
+                >
+                  View Delivered Work
+                </Link>
               </div>
+
+              <p className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-[#b9c8e0]">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
+                />
+                Trusted turnkey partner for consultation, installation, and lifecycle AMC
+              </p>
             </div>
           </div>
 
           {/* 5-Column Core Pillar Strip */}
-          <div className="relative z-10 border-t border-[#e2eaf5] bg-gradient-to-b from-[#f7faff] to-[#f1f6fd]">
+          <div className="relative z-10 border-t border-slate-200 bg-[#F8FAFC]">
             <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-3.5 px-6 py-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4 lg:py-9">
               {HERO_FEATURES.map(({ icon: FeatureIcon, title, desc }) => (
                 <div
                   key={title}
-                  className="flex h-full min-h-[148px] flex-col items-start gap-3 rounded-[17px] border border-[#e2eaf5] bg-white p-5 shadow-feature transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-feature-hover"
+                  className="flex h-full min-h-[148px] flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-feature transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-feature-hover"
                 >
                   <span
                     aria-hidden="true"
-                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[12px] border border-brand-100 bg-surface-sky text-brand-600"
+                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600"
                   >
                     <FeatureIcon size={19} strokeWidth={1.8} />
                   </span>
                   <div className="flex flex-1 flex-col gap-1">
-                    <p className="text-[0.86rem] font-extrabold leading-[1.3] tracking-[-0.015em] text-navy-ink">
+                    <p className="text-[0.86rem] font-extrabold leading-[1.3] tracking-[-0.015em] text-[#0F172A]">
                       {title}
                     </p>
-                    <p className="text-[0.75rem] leading-[1.52] text-[#526078]">{desc}</p>
+                    <p className="text-[0.75rem] leading-[1.52] text-slate-600">{desc}</p>
                   </div>
                 </div>
               ))}
@@ -343,14 +264,14 @@ export default function HomePage() {
         {/* ── 2. Stats Bar & Company Introduction ────────────────────────── */}
         <StatsSection stats={STATS} />
 
-        <section className="border-b border-[#e2eaf5] bg-white py-14 lg:py-16">
+        <section className="border-b border-slate-200 bg-white py-14 lg:py-16">
           <div className="container-custom grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
               <p className="section-kicker mb-2">About INTAM SOLUTIONS</p>
-              <h2 className="text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-navy-heading">
+              <h2 className="text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#0F172A]">
                 Practical Engineering Built Around Real-World Sites
               </h2>
-              <p className="mt-3.5 text-[0.98rem] leading-[1.75] text-[#44546d]">
+              <p className="mt-3.5 text-[0.98rem] leading-[1.75] text-slate-600">
                 INTAM SOLUTIONS bridges physical site protection and modern digital engineering.
                 Instead of selling isolated hardware boxes, we evaluate your floor plan, security
                 risks, network backbone, and operational workflows to deliver unified systems that
@@ -365,7 +286,7 @@ export default function HomePage() {
                 ].map((point) => (
                   <li
                     key={point}
-                    className="flex items-center gap-2 text-sm font-semibold text-navy-ink"
+                    className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
                   >
                     <CheckCircle2 size={16} className="shrink-0 text-brand-600" />
                     <span>{point}</span>
@@ -375,14 +296,14 @@ export default function HomePage() {
               <div className="mt-6">
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-1.5 text-sm font-extrabold text-brand-600 transition hover:text-brand-700 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 transition hover:text-brand-700 hover:underline"
                 >
                   Learn more about our company <ArrowRight size={15} />
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-[20px] border border-[#dce6f5] bg-gradient-to-br from-[#f6f9ff] to-white p-7 shadow-card">
+            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-7 shadow-card">
               <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-600">
                 Core Capabilities &amp; Technologies
               </p>

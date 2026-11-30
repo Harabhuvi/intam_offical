@@ -14,9 +14,9 @@ import {
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import {
+  AnimatedVideoBanner,
   BlogCard,
   CTASection,
-  HeroSection,
   parsePublicBlogContent,
   PublicLoadingGrid,
   resolveImageUrl,
@@ -97,21 +97,20 @@ export default function BlogPage() {
       <Navbar />
 
       <main className="min-h-[70vh]">
-        <HeroSection
+        <AnimatedVideoBanner
           breadcrumbs={[{ label: 'Blogs' }]}
           eyebrow="Insights & Engineering Guides"
           title="INTAM Technical"
           highlight="Journal & Blog"
-          description="Practical guides, site security planning checklists, smart automation architectures, and software engineering insights from the INTAM SOLUTIONS team."
-          primaryCta={{ label: 'Speak With an Engineer', href: '/contact' }}
-          secondaryCta={{ label: 'Explore Services', href: '/services' }}
+          subtitle="Practical checklists, site security planning standards, smart automation architectures, and software engineering insights."
+          videoSrc="https://assets.mixkit.co/videos/preview/mixkit-futuristic-hud-interface-screen-31637-large.mp4"
         />
 
         {/* ── Featured Article Spotlight ─────────────────────────────────── */}
         {!loading && featuredArticle && featuredParsed && (
-          <section className="border-b border-[#e2eaf5] bg-white py-12">
+          <section className="border-b border-slate-200 bg-white py-12">
             <div className="container-custom">
-              <article className="grid items-center gap-8 overflow-hidden rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f6f9ff] to-white p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
+              <article className="grid items-center gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-card lg:grid-cols-[1.05fr_1fr] lg:p-8">
                 <Link
                   href={`/blog/${featuredArticle.slug}`}
                   className="relative block h-64 overflow-hidden rounded-xl bg-navy-deep sm:h-72"
@@ -219,57 +218,33 @@ export default function BlogPage() {
                   description="Browse articles by engineering discipline or search specific security and automation topics."
                 />
 
-                {/* Category & Search Bar */}
-                <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                  <div className="flex flex-wrap gap-2">
+                {/* Category Filter Pills */}
+                <div className="mb-8 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCategory('all')}
+                    className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                      selectedCategory === 'all'
+                        ? 'bg-brand-600 text-white shadow-sm'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                    }`}
+                  >
+                    All Topics ({pages.length})
+                  </button>
+                  {categories.map((cat) => (
                     <button
+                      key={cat}
                       type="button"
-                      onClick={() => setCategory('all')}
-                      className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
-                        selectedCategory === 'all'
+                      onClick={() => setCategory(cat)}
+                      className={`rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                        selectedCategory === cat
                           ? 'bg-brand-600 text-white shadow-sm'
-                          : 'border border-[#dce6f5] bg-white text-[#526078] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
                       }`}
                     >
-                      All Topics ({pages.length})
+                      {cat}
                     </button>
-                    {categories.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategory(cat)}
-                        className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
-                          selectedCategory === cat
-                            ? 'bg-brand-600 text-white shadow-sm'
-                            : 'border border-[#dce6f5] bg-white text-[#526078] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex min-h-[42px] w-full max-w-[320px] items-center gap-2 rounded-xl border border-[#d9e3f0] bg-white px-3.5 shadow-sm focus-within:border-brand-500">
-                    <Search size={15} className="text-[#8290a4]" />
-                    <input
-                      type="search"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Search articles…"
-                      aria-label="Search blog articles"
-                      className="w-full border-0 bg-transparent text-xs font-medium text-navy-ink placeholder:text-[#98a3b3] focus:outline-none focus:ring-0"
-                    />
-                    {searchTerm && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchTerm('')}
-                        aria-label="Clear search"
-                        className="text-slate-400 hover:text-slate-600"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
+                  ))}
                 </div>
 
                 {filteredPages.length === 0 ? (

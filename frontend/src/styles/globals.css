@@ -4,65 +4,65 @@
 
 @layer base {
   :root {
-    /* Core Reference Design Tokens */
+    /* Core Enterprise B2B Slate & Royal Blue Design Tokens */
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
+    --primary: 224 76% 48%;
     --primary-foreground: 0 0% 100%;
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 214 32% 95%;
+    --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
     --accent: 214 100% 97%;
-    --accent-foreground: 221 83% 45%;
-    --border: 214 32% 88%;
-    --input: 214 32% 88%;
-    --ring: 221 83% 53%;
+    --accent-foreground: 224 76% 48%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 224 76% 48%;
 
     /* Palette HEX Tokens */
-    --blue:        #2563eb;
-    --blue-dark:   #1d4ed8;
-    --blue-bright: #3b82f6;
+    --blue:        #1d4ed8;
+    --blue-dark:   #1e40af;
+    --blue-bright: #2563eb;
     --blue-sky:    #60a5fa;
     --blue-light:  #eff6ff;
-    --ip-sky:      #eaf2ff;
-    --navy:        #1a1a2e;
-    --ip-navy:     #0b1730;
-    --ip-navy-2:   #12284f;
-    --ip-ink:      #0f1b33;
-    --ip-heading:  #101b30;
-    --ip-text:     #44546d;
-    --ip-line:     #dde5f1;
-    --ip-bg:       #f5f7fb;
+    --ip-sky:      #eff6ff;
+    --navy:        #0f172a;
+    --ip-navy:     #0f172a;
+    --ip-navy-2:   #1e293b;
+    --ip-ink:      #0f172a;
+    --ip-heading:  #0f172a;
+    --ip-text:     #475569;
+    --ip-line:     #e2e8f0;
+    --ip-bg:       #f8fafc;
     --white:       #ffffff;
-    --gray-50:     #f9fafb;
-    --gray-100:    #f3f4f6;
-    --gray-200:    #e5e7eb;
-    --gray-400:    #9ca3af;
-    --gray-600:    #6b7280;
-    --gray-800:    #374151;
+    --gray-50:     #f8fafc;
+    --gray-100:    #f1f5f9;
+    --gray-200:    #e2e8f0;
+    --gray-400:    #94a3b8;
+    --gray-600:    #475569;
+    --gray-800:    #1e293b;
     --green:       #25d366;
 
     /* Footer Tokens */
-    --ft-ink:          #0b1118;
-    --ft-panel:        #111a25;
-    --ft-line:         #223044;
-    --ft-text:         #c5cfdb;
-    --ft-muted:        #8795a8;
-    --ft-white:        #f4f7fb;
+    --ft-ink:          #0f172a;
+    --ft-panel:        #1e293b;
+    --ft-line:         #334155;
+    --ft-text:         #cbd5e1;
+    --ft-muted:        #94a3b8;
+    --ft-white:        #f8fafc;
     --ft-accent:       #3b82f6;
-    --ft-action:       #2563eb;
-    --ft-action-hover: #1d4ed8;
+    --ft-action:       #1d4ed8;
+    --ft-action-hover: #1e40af;
     --ft-focus:        #93c5fd;
 
     /* Elevation, Radius & Motion Tokens */
-    --radius:     8px;
-    --shadow-sm:  0 2px 8px rgba(0, 0, 0, 0.08);
-    --shadow-md:  0 4px 16px rgba(0, 0, 0, 0.12);
-    --shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.16);
-    --transition: 0.22s ease;
+    --radius:     10px;
+    --shadow-sm:  0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md:  0 4px 14px -2px rgba(15, 23, 42, 0.08);
+    --shadow-lg:  0 14px 30px -6px rgba(15, 23, 42, 0.12);
+    --transition: 0.2s ease;
   }
 
   html {
@@ -121,8 +121,8 @@
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(ellipse at 85% 30%, rgba(59, 130, 246, 0.35), transparent 50%),
-      linear-gradient(135deg, #0b1730 0%, #12284f 55%, #17386f 100%);
+      radial-gradient(ellipse at 82% 28%, rgba(29, 78, 216, 0.34), transparent 52%),
+      linear-gradient(135deg, #0f172a 0%, #172554 60%, #1e3a8a 100%);
     color: #ffffff;
   }
   .info-hero-surface::before {
@@ -132,26 +132,26 @@
     z-index: 1;
     pointer-events: none;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: 44px 44px;
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
     mask-image: linear-gradient(90deg, #000 0%, transparent 85%);
   }
 
   .light-hero-surface {
     position: relative;
     overflow: hidden;
-    color: #101827;
+    color: #0f172a;
     background:
-      radial-gradient(ellipse at 84% 45%, rgba(96, 165, 250, 0.18), transparent 42%),
-      linear-gradient(112deg, #f3f8ff 0%, #eef5ff 52%, #dcebff 100%);
+      radial-gradient(ellipse at 84% 45%, rgba(29, 78, 216, 0.10), transparent 45%),
+      linear-gradient(112deg, #f8fafc 0%, #f1f5f9 55%, #eff6ff 100%);
   }
   .light-hero-surface::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgba(37, 99, 235, 0.13) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(29, 78, 216, 0.11) 1px, transparent 1px);
     background-size: 32px 32px;
     mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 74%);
   }
@@ -162,51 +162,52 @@
     align-items: center;
     gap: 0.7rem;
     color: #93c5fd;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .eyebrow-line::before {
     content: '';
-    width: 32px;
+    width: 28px;
     height: 2px;
     border-radius: 2px;
-    background: #60a5fa;
+    background: #3b82f6;
   }
 
   .eyebrow-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.42rem 0.75rem;
-    border: 1px solid #cfe0f8;
+    padding: 0.38rem 0.75rem;
+    border: 1px solid #dbeafe;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.78);
-    color: #2563eb;
-    font-size: 0.69rem;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .section-kicker {
-    color: #2563eb;
+    color: #1d4ed8;
     font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
-  /* Reference Info Card with animated top accent bar */
+  /* Enterprise B2B Card with subtle elevation & royal-blue top accent */
   .intam-card {
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid #dde5f1;
-    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
     background: #ffffff;
-    box-shadow: 0 4px 16px rgba(23, 43, 77, 0.035);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.025);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
   .intam-card::before {
@@ -216,15 +217,15 @@
     top: 0;
     width: 100%;
     height: 3px;
-    background: #2563eb;
+    background: #1d4ed8;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.25s ease;
   }
   .intam-card:hover {
-    transform: translateY(-3px);
-    border-color: #b9cff3;
-    box-shadow: 0 16px 36px rgba(15, 31, 61, 0.1);
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.10), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
   }
   .intam-card:hover::before {
     transform: scaleX(1);
@@ -234,7 +235,7 @@
   .info-band-surface {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(120deg, #0b1730, #17305c);
+    background: linear-gradient(125deg, #0f172a 0%, #172554 65%, #1e3a8a 100%);
     color: #ffffff;
   }
   .info-band-surface::after {
@@ -355,4 +356,20 @@
 
 .animate-footer-pulse {
   animation: footerPulse 2.4s ease-out infinite;
+}
+
+@keyframes ambientDrift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+}
+
+.animate-ambient-drift {
+  animation: ambientDrift 14s ease-in-out infinite;
 }
