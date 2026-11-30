@@ -28,6 +28,6 @@
     "src/**/*.spec.ts",
     "src/**/*.e2e-spec.ts",
     "src/database/scripts/create-test-db.ts",
-    "src/database/scripts/seed-admin.ts"
+    "src/database/scripts/reset-admin-password.ts"
   ]
 }

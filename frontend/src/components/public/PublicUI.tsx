@@ -1,0 +1,1084 @@
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Box,
+  Briefcase,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Code2,
+  Cpu,
+  FileText,
+  FolderKanban,
+  Globe,
+  Layers,
+  MapPin,
+  Network,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  User as UserIcon,
+  Wrench,
+  AlertCircle,
+} from 'lucide-react';
+import type { Product, Service, Project, CareerPost, Page } from '@/types';
+
+// ── Safe Image URL Validator (prevents 404s on placeholder strings like "string") ──
+export function resolveImageUrl(url?: string | null): string | null {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('data:image/')
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
+// ── Shared Icon Resolver ────────────────────────────────────────────────────
+const ICON_MAP: Record<string, React.ComponentType<{ size?: number | string; className?: string }>> = {
+  ShieldCheck,
+  Cpu,
+  Wrench,
+  Network,
+  Building2,
+  Code2,
+  Layers,
+  Globe,
+  Box,
+  Sparkles,
+  FolderKanban,
+  Briefcase,
+  FileText,
+};
+
+export function RenderServiceIcon({
+  icon,
+  className = 'h-6 w-6',
+}: {
+  icon?: string;
+  className?: string;
+}) {
+  if (!icon) {
+    return <ShieldCheck size={22} className={className} />;
+  }
+  const MatchedIcon = ICON_MAP[icon.trim()];
+  if (MatchedIcon) {
+    return <MatchedIcon size={22} className={className} />;
+  }
+  return <span className="text-2xl leading-none">{icon}</span>;
+}
+
+// ── Blog Content Parser (shared between public Blog views & cards) ──────────
+export interface PublicBlogContent {
+  body: string;
+  excerpt: string;
+  category: string;
+  tags: string[];
+  featuredImage: string;
+  author: string;
+  readTime: string;
+}
+
+export function parsePublicBlogContent(
+  rawContent?: string,
+  fallbackMetaDescription?: string,
+): PublicBlogContent {
+  if (!rawContent) {
+    return {
+      body: '',
+      excerpt: fallbackMetaDescription ?? '',
+      category: 'Engineering & Security',
+      tags: [],
+      featuredImage: '',
+      author: 'INTAM Engineering Team',
+      readTime: '4 min read',
+    };
+  }
+  try {
+    const parsed = JSON.parse(rawContent);
+    if (parsed && typeof parsed === 'object') {
+      const body = typeof parsed.body === 'string' ? parsed.body : '';
+      return {
+        body,
+        excerpt:
+          typeof parsed.excerpt === 'string' && parsed.excerpt.trim()
+            ? parsed.excerpt
+            : fallbackMetaDescription || body.slice(0, 180),
+        category:
+          typeof parsed.category === 'string' && parsed.category.trim()
+            ? parsed.category
+            : 'Engineering & Security',
+        tags: Array.isArray(parsed.tags) ? parsed.tags.map(String) : [],
+        featuredImage:
+          typeof parsed.featuredImage === 'string'
+            ? parsed.featuredImage
+            : typeof parsed.imageUrl === 'string'
+              ? parsed.imageUrl
+              : '',
+        author:
+          typeof parsed.author === 'string' && parsed.author.trim()
+            ? parsed.author
+            : 'INTAM Engineering Team',
+        readTime:
+          typeof parsed.readTime === 'string' && parsed.readTime.trim()
+            ? parsed.readTime
+            : '5 min read',
+      };
+    }
+  } catch {
+    // Plain text content fallback
+  }
+  return {
+    body: rawContent,
+    excerpt: fallbackMetaDescription || rawContent.slice(0, 180),
+    category: 'Engineering & Security',
+    tags: [],
+    featuredImage: '',
+    author: 'INTAM Engineering Team',
+    readTime: '4 min read',
+  };
+}
+
+// ── 1. Breadcrumbs ──────────────────────────────────────────────────────────
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export function Breadcrumbs({
+  items,
+  variant = 'dark',
+}: {
+  items: BreadcrumbItem[];
+  variant?: 'dark' | 'light';
+}) {
+  const textBase =
+    variant === 'dark'
+      ? 'text-brand-200/80 hover:text-white'
+      : 'text-[#53647d] hover:text-brand-600';
+  const activeColor = variant === 'dark' ? 'text-white font-bold' : 'text-navy-ink font-bold';
+  const sepColor = variant === 'dark' ? 'text-white/35' : 'text-slate-400';
+
+  return (
+    <nav aria-label="Breadcrumb" className="mb-4">
+      <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+        <li>
+          <Link href="/" className={`transition-colors ${textBase}`}>
+            Home
+          </Link>
+        </li>
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
+              <ChevronRight size={13} className={sepColor} aria-hidden="true" />
+              {item.href && !isLast ? (
+                <Link href={item.href} className={`transition-colors ${textBase}`}>
+                  {item.label}
+                </Link>
+              ) : (
+                <span className={activeColor} aria-current={isLast ? 'page' : undefined}>
+                  {item.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+// ── 2. HeroSection ──────────────────────────────────────────────────────────
+export interface HeroStep {
+  step: string;
+  label: string;
+}
+
+export interface HeroSectionProps {
+  eyebrow: string;
+  title: string;
+  highlight?: string;
+  description: string;
+  breadcrumbs?: BreadcrumbItem[];
+  primaryCta?: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+  badgeText?: string;
+  asideTitle?: string;
+  asideSubtitle?: string;
+  asideSteps?: HeroStep[];
+  children?: React.ReactNode;
+}
+
+export function HeroSection({
+  eyebrow,
+  title,
+  highlight,
+  description,
+  breadcrumbs,
+  primaryCta,
+  secondaryCta,
+  badgeText,
+  asideTitle,
+  asideSubtitle,
+  asideSteps,
+  children,
+}: HeroSectionProps) {
+  const hasAside = Boolean((asideSteps && asideSteps.length > 0) || children);
+
+  return (
+    <section className="info-hero-surface mt-2">
+      <div
+        className={`container-custom relative z-10 grid items-center gap-10 py-14 lg:py-20 ${
+          hasAside ? 'lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16' : ''
+        }`}
+      >
+        <div className="max-w-[680px] text-left">
+          {breadcrumbs && <Breadcrumbs items={breadcrumbs} variant="dark" />}
+          <p className="eyebrow-line mb-3.5">{eyebrow}</p>
+          <h1 className="text-[clamp(2.15rem,4.6vw,3.45rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+            {title}{' '}
+            {highlight && <span className="text-brand-300">{highlight}</span>}
+          </h1>
+          <p className="mt-4 max-w-[58ch] text-[1.04rem] leading-[1.75] text-[#c3d2ea]">
+            {description}
+          </p>
+
+          {badgeText && (
+            <div className="mt-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold text-brand-200 backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.22)]" />
+                {badgeText}
+              </span>
+            </div>
+          )}
+
+          {(primaryCta || secondaryCta) && (
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              {primaryCta && (
+                <Link
+                  href={primaryCta.href}
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-[0.94rem] font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700"
+                >
+                  {primaryCta.label} <ArrowRight size={16} />
+                </Link>
+              )}
+              {secondaryCta && (
+                <Link
+                  href={secondaryCta.href}
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/35 bg-white/5 px-5.5 py-3.5 text-[0.94rem] font-bold text-white backdrop-blur-sm transition duration-200 hover:border-white/65 hover:bg-white/12"
+                >
+                  {secondaryCta.label}
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+
+        {asideSteps && asideSteps.length > 0 ? (
+          <aside className="w-full max-w-[400px] rounded-[18px] border border-white/18 bg-white/10 p-6 shadow-panel backdrop-blur-md">
+            {asideSubtitle && (
+              <span className="text-[0.78rem] font-extrabold uppercase tracking-wider text-brand-300">
+                {asideSubtitle}
+              </span>
+            )}
+            {asideTitle && (
+              <h2 className="mt-1.5 mb-5 text-[1.3rem] font-bold tracking-[-0.015em] text-white">
+                {asideTitle}
+              </h2>
+            )}
+            <ul className="relative grid gap-4">
+              {asideSteps.map((item) => (
+                <li
+                  key={item.step}
+                  className="relative flex items-center gap-3.5 text-[0.93rem] font-semibold text-[#e6eefb]"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-extrabold text-white shadow-[0_0_0_5px_rgba(37,99,235,0.28)]">
+                    {item.step}
+                  </span>
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : (
+          children
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── 3. SectionHeader ────────────────────────────────────────────────────────
+export function SectionHeader({
+  kicker,
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  align = 'left',
+}: {
+  kicker?: string;
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  align?: 'left' | 'center';
+}) {
+  if (align === 'center') {
+    return (
+      <div className="mx-auto mb-10 max-w-[680px] text-center">
+        {kicker && <p className="section-kicker mb-2">{kicker}</p>}
+        <h2 className="text-[clamp(1.65rem,3.2vw,2.25rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-navy-heading">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-2.5 text-[0.95rem] leading-[1.68] text-[#44546d]">{description}</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="max-w-[660px]">
+        {kicker && <p className="section-kicker mb-1.5">{kicker}</p>}
+        <h2 className="text-[clamp(1.65rem,3.2vw,2.25rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-navy-heading">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-2 text-[0.95rem] leading-[1.68] text-[#44546d]">{description}</p>
+        )}
+      </div>
+      {actionLabel && actionHref && (
+        <Link
+          href={actionHref}
+          className="inline-flex items-center gap-1.5 text-[0.88rem] font-extrabold text-brand-600 transition hover:text-brand-700 hover:underline whitespace-nowrap"
+        >
+          {actionLabel} <ArrowRight size={15} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// ── 4. ResponsiveGrid ───────────────────────────────────────────────────────
+export function ResponsiveGrid({
+  cols = 3,
+  children,
+  className = '',
+}: {
+  cols?: 2 | 3 | 4;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const colClass =
+    cols === 2
+      ? 'grid-cols-1 md:grid-cols-2'
+      : cols === 4
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+
+  return <div className={`grid gap-6 ${colClass} ${className}`}>{children}</div>;
+}
+
+// ── 5. StatsSection ─────────────────────────────────────────────────────────
+export interface StatItem {
+  label: string;
+  value: string;
+}
+
+export function StatsSection({ stats }: { stats: StatItem[] }) {
+  return (
+    <section className="border-y border-[#e2eaf5] bg-white">
+      <div className="container-custom py-10">
+        <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="rounded-2xl border border-[#e6eef8] bg-gradient-to-b from-[#f9fbff] to-white px-5 py-5 text-center shadow-card transition duration-200 hover:border-brand-200"
+            >
+              <div className="text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold tracking-tight text-brand-600">
+                {s.value}
+              </div>
+              <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.1em] text-[#526078]">
+                {s.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── 6. CTASection ───────────────────────────────────────────────────────────
+export function CTASection({
+  eyebrow = 'One coordinated engineering plan',
+  title,
+  description,
+  primaryLabel = 'Get in Touch',
+  primaryHref = '/contact',
+  secondaryLabel,
+  secondaryHref,
+  id,
+}: {
+  eyebrow?: string;
+  title: string;
+  description: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  id?: string;
+}) {
+  return (
+    <section id={id} className="info-band-surface py-14 lg:py-16">
+      <div className="container-custom relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div className="max-w-[640px]">
+          <p className="mb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-300">
+            {eyebrow}
+          </p>
+          <h2 className="text-[clamp(1.65rem,3vw,2.25rem)] font-extrabold leading-[1.18] tracking-[-0.025em] text-white">
+            {title}
+          </h2>
+          <p className="mt-2.5 text-[0.98rem] leading-relaxed text-[#c4d3ea]">{description}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+          <Link
+            href={primaryHref}
+            className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
+          >
+            {primaryLabel} <ArrowRight size={15} />
+          </Link>
+          {secondaryLabel && secondaryHref && (
+            <Link
+              href={secondaryHref}
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] border-2 border-white/75 bg-transparent px-6 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-white/12"
+            >
+              {secondaryLabel}
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── 7. ProductCard ──────────────────────────────────────────────────────────
+export function ProductCard({
+  product,
+  onViewDetails,
+}: {
+  product: Product;
+  onViewDetails?: (product: Product) => void;
+}) {
+  return (
+    <article className="intam-card group flex flex-col overflow-hidden rounded-[20px]">
+      {/* Card Header */}
+      <div className="flex items-center justify-between border-b border-[#edf2f8] bg-gradient-to-r from-white to-[#f8fbff] px-4 py-2.5 text-[0.6rem] font-extrabold tracking-[0.12em] text-[#65758e]">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.12)]" />
+          INTAM HARDWARE &amp; SYSTEMS
+        </span>
+        <span className="grid h-7 w-7 place-items-center rounded-[9px] border border-brand-100 bg-brand-50 text-brand-600">
+          <ShieldCheck size={14} />
+        </span>
+      </div>
+
+      {/* Product Visual */}
+      <div className="relative grid h-52 w-full place-items-center overflow-hidden bg-gradient-to-br from-[#f4f8fd] to-[#e9f2fc]">
+        {resolveImageUrl(product.imageUrl) ? (
+          <img
+            src={resolveImageUrl(product.imageUrl)!}
+            alt={product.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-2 text-[#6e8ec0]">
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border border-brand-100 bg-white/90 shadow-sm">
+              <Box size={34} strokeWidth={1.4} className="text-brand-600" />
+            </span>
+            <span className="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+              Enterprise Grade
+            </span>
+          </div>
+        )}
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/95 px-2.5 py-1 text-[0.62rem] font-bold text-slate-700 shadow-sm backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Available
+        </span>
+      </div>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col justify-between p-5">
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-brand-700">
+              Catalog Solution
+            </span>
+            {product.slug && (
+              <span className="truncate font-mono text-[0.62rem] text-[#8591a2]">
+                {product.slug}
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-[1.08rem] font-extrabold leading-snug tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+            {product.name}
+          </h3>
+
+          {(product.shortDescription || product.description) && (
+            <p className="mt-2 text-[0.86rem] leading-relaxed text-[#526078] line-clamp-2">
+              {product.shortDescription || product.description}
+            </p>
+          )}
+
+          {Array.isArray(product.features) && product.features.length > 0 && (
+            <ul className="mt-3.5 space-y-1.5 border-t border-[#f0f4fa] pt-3">
+              {product.features.slice(0, 3).map((feature, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-xs text-[#44546d]">
+                  <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-brand-600" />
+                  <span className="line-clamp-1">{feature}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="mt-5 flex items-center gap-2 border-t border-[#eef2f8] pt-3.5">
+          {onViewDetails && (
+            <button
+              type="button"
+              onClick={() => onViewDetails(product)}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d5e0f2] bg-[#f7faff] px-3.5 py-2.5 text-xs font-extrabold text-navy-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            >
+              View Details
+            </button>
+          )}
+          <Link
+            href={`/contact?product=${encodeURIComponent(product.slug || product.name)}`}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700"
+          >
+            Request Quote <ArrowRight size={13} />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ── 8. ServiceCard ──────────────────────────────────────────────────────────
+export function ServiceCard({
+  service,
+  onViewDetails,
+}: {
+  service: Service;
+  onViewDetails?: (service: Service) => void;
+}) {
+  return (
+    <article
+      id={service.slug || undefined}
+      className="intam-card group flex min-h-[250px] flex-col p-7"
+    >
+      <div className="mb-5 flex items-center justify-between">
+        <span
+          aria-hidden="true"
+          className="grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white"
+        >
+          <RenderServiceIcon icon={service.icon} />
+        </span>
+        <span className="rounded-full border border-[#e2eaf5] bg-[#f8fafd] px-2.5 py-1 text-[0.62rem] font-extrabold uppercase tracking-wider text-[#526078]">
+          Enterprise Service
+        </span>
+      </div>
+
+      <h3 className="text-[1.16rem] font-extrabold tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+        {service.name}
+      </h3>
+
+      {service.description ? (
+        <p className="mt-2.5 text-[0.93rem] leading-[1.7] text-[#44546d] line-clamp-3">
+          {service.description}
+        </p>
+      ) : (
+        <p className="mt-2.5 text-[0.93rem] leading-[1.7] text-[#526078]">
+          End-to-end site consultation, system architecture, deployment, and preventive maintenance
+          tailored to your facility.
+        </p>
+      )}
+
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#eef2f8] pt-4 mt-5">
+        {onViewDetails ? (
+          <button
+            type="button"
+            onClick={() => onViewDetails(service)}
+            className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition hover:text-brand-700"
+          >
+            Service Scope <ArrowUpRight size={14} />
+          </button>
+        ) : (
+          <Link
+            href={`/services#${service.slug || ''}`}
+            className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-600 group-hover:text-brand-700"
+          >
+            Explore Service <ArrowRight size={13} />
+          </Link>
+        )}
+
+        <Link
+          href={`/contact?service=${encodeURIComponent(service.slug || service.name)}`}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#526078] transition hover:text-brand-600"
+        >
+          Inquire →
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+// ── 9. ProjectCard ──────────────────────────────────────────────────────────
+export function ProjectCard({
+  project,
+  onViewDetails,
+}: {
+  project: Project;
+  onViewDetails?: (project: Project) => void;
+}) {
+  return (
+    <article className="intam-card group flex flex-col overflow-hidden">
+      {/* Thumbnail */}
+      <div className="relative h-52 overflow-hidden bg-navy-deep">
+        {resolveImageUrl(project.imageUrl) ? (
+          <img
+            src={resolveImageUrl(project.imageUrl)!}
+            alt={project.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-[#0f1f3d] via-[#152c55] to-[#1d4ed8] text-white">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10 text-brand-200 backdrop-blur-sm">
+              <FolderKanban size={26} />
+            </span>
+            <small className="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-brand-200">
+              INTEGRATED DEPLOYMENT
+            </small>
+          </div>
+        )}
+        {project.isFeatured && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-wider text-white shadow-sm">
+            <Sparkles size={11} /> Featured
+          </span>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="flex flex-1 flex-col p-6">
+        {project.client && (
+          <p className="mb-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.1em] text-brand-600">
+            {project.client}
+          </p>
+        )}
+
+        <h3 className="text-[1.12rem] font-extrabold tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+          {project.title}
+        </h3>
+
+        {project.description && (
+          <p className="mt-2 text-sm leading-relaxed text-[#44546d] line-clamp-3">
+            {project.description}
+          </p>
+        )}
+
+        {Array.isArray(project.technologies) && project.technologies.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 5).map((tech) => (
+              <li
+                key={tech}
+                className="rounded-[6px] border border-[#e3eaf6] bg-[#f6f9fe] px-2.5 py-1 text-xs font-semibold text-[#35508a]"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto flex items-center justify-between border-t border-[#eef2f8] pt-4 mt-5">
+          {onViewDetails ? (
+            <button
+              type="button"
+              onClick={() => onViewDetails(project)}
+              className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition hover:text-brand-700"
+            >
+              Case Study Details <ArrowUpRight size={14} />
+            </button>
+          ) : (
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition hover:text-brand-700"
+            >
+              View Case Study <ArrowRight size={13} />
+            </Link>
+          )}
+
+          {project.startDate && (
+            <span className="text-[0.72rem] font-medium text-slate-400">
+              {String(project.startDate).slice(0, 4)}
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ── 10. CareerCard ──────────────────────────────────────────────────────────
+export function CareerCard({
+  career,
+  onViewDetails,
+}: {
+  career: CareerPost;
+  onViewDetails?: (career: CareerPost) => void;
+}) {
+  const typeBadgeStyles: Record<string, string> = {
+    'full-time': 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    'part-time': 'border-amber-200 bg-amber-50 text-amber-800',
+    contract:    'border-brand-200 bg-brand-50 text-brand-700',
+    remote:      'border-sky-200 bg-sky-50 text-sky-800',
+  };
+
+  return (
+    <article className="intam-card p-6 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {career.department && (
+              <span className="rounded-md bg-brand-50 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-wider text-brand-700">
+                {career.department}
+              </span>
+            )}
+            <span
+              className={`rounded-full border px-3 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-wider ${
+                typeBadgeStyles[career.type] ?? 'border-slate-200 bg-slate-100 text-slate-700'
+              }`}
+            >
+              {career.type.replace('-', ' ')}
+            </span>
+            {career.isRemote && (
+              <span className="rounded-full border border-brand-200 bg-[#f0f6ff] px-2.5 py-0.5 text-[0.68rem] font-bold text-brand-700">
+                Remote Friendly
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-xl font-extrabold tracking-[-0.015em] text-navy-ink">
+            {career.title}
+          </h3>
+
+          <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs font-semibold text-[#526078]">
+            {career.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={13} className="text-brand-600" />
+                {career.location}
+              </span>
+            )}
+            {career.salary && (
+              <span className="inline-flex items-center gap-1 font-bold text-navy-ink">
+                Compensation: {career.salary}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {onViewDetails && (
+            <button
+              type="button"
+              onClick={() => onViewDetails(career)}
+              className="inline-flex items-center justify-center rounded-lg border border-[#d5e0f2] bg-[#f7faff] px-4 py-2.5 text-xs font-extrabold text-navy-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            >
+              View Role
+            </button>
+          )}
+          <Link
+            href={`/contact?subject=${encodeURIComponent(`Job Application: ${career.title}`)}`}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-5 py-2.5 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-brand-700"
+          >
+            Apply Now <ArrowRight size={13} />
+          </Link>
+        </div>
+      </div>
+
+      {career.description && (
+        <p className="mt-4 text-sm leading-relaxed text-[#44546d] line-clamp-3">
+          {career.description}
+        </p>
+      )}
+
+      {Array.isArray(career.requirements) && career.requirements.length > 0 && (
+        <div className="mt-4 border-t border-[#eef2f8] pt-3.5">
+          <p className="mb-2 text-[0.68rem] font-extrabold uppercase tracking-wider text-[#64748b]">
+            Key Qualifications &amp; Skills
+          </p>
+          <ul className="flex flex-wrap gap-1.5">
+            {career.requirements.slice(0, 6).map((req, idx) => (
+              <li
+                key={idx}
+                className="rounded-[6px] border border-[#e3eaf6] bg-[#f6f9fe] px-2.5 py-1 text-xs font-semibold text-[#35508a]"
+              >
+                {req}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </article>
+  );
+}
+
+// ── 11. BlogCard ────────────────────────────────────────────────────────────
+export function BlogCard({ page }: { page: Page }) {
+  const parsed = parsePublicBlogContent(page.content, page.metaDescription);
+  const publishedDate = page.publishedAt
+    ? new Date(page.publishedAt).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
+
+  return (
+    <article className="intam-card group flex flex-col overflow-hidden">
+      {/* Thumbnail */}
+      <Link
+        href={`/blog/${page.slug}`}
+        className="relative block h-52 overflow-hidden bg-navy-deep"
+      >
+        {resolveImageUrl(parsed.featuredImage) ? (
+          <img
+            src={resolveImageUrl(parsed.featuredImage)!}
+            alt={page.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0b1730] via-[#132a52] to-[#1e40af] text-white">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10 text-brand-200">
+              <FileText size={26} />
+            </span>
+            <span className="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-brand-200">
+              INTAM TECHNICAL INSIGHTS
+            </span>
+          </div>
+        )}
+        <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-wider text-brand-700 shadow-sm backdrop-blur-sm">
+          {parsed.category}
+        </span>
+      </Link>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col p-6">
+        <div className="mb-2.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#64748b]">
+          {publishedDate && (
+            <time className="inline-flex items-center gap-1">
+              <Calendar size={12} className="text-brand-600" />
+              {publishedDate}
+            </time>
+          )}
+          <span className="inline-flex items-center gap-1">
+            <Clock size={12} className="text-brand-600" />
+            {parsed.readTime}
+          </span>
+        </div>
+
+        <h2 className="mb-2 text-[1.14rem] font-extrabold leading-snug tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600 line-clamp-2">
+          <Link href={`/blog/${page.slug}`}>{page.title}</Link>
+        </h2>
+
+        {parsed.excerpt && (
+          <p className="text-sm leading-relaxed text-[#44546d] line-clamp-3">{parsed.excerpt}</p>
+        )}
+
+        {parsed.tags.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {parsed.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 rounded-md border border-[#e3eaf6] bg-[#f6f9fe] px-2 py-0.5 text-[0.68rem] font-semibold text-[#35508a]"
+              >
+                <Tag size={10} />
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-auto flex items-center justify-between border-t border-[#eef2f8] pt-4 mt-5">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526078]">
+            <UserIcon size={12} className="text-brand-600" />
+            {parsed.author}
+          </span>
+          <Link
+            href={`/blog/${page.slug}`}
+            className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition group-hover:text-brand-700"
+          >
+            Read More <ArrowRight size={13} />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ── 12. EmptyState, LoadingState & ErrorState ───────────────────────────────
+export function PublicEmptyState({
+  title,
+  message,
+  actionLabel,
+  actionHref,
+  onReset,
+}: {
+  title?: string;
+  message: string;
+  actionLabel?: string;
+  actionHref?: string;
+  onReset?: () => void;
+}) {
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-dashed border-[#c3d3ea] bg-white px-6 py-14 text-center shadow-card">
+      <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-brand-100 bg-surface-sky text-brand-600">
+        <Search size={24} strokeWidth={1.6} />
+      </span>
+      {title && <h3 className="mb-1.5 text-lg font-extrabold text-navy-ink">{title}</h3>}
+      <p className="max-w-md text-sm leading-relaxed text-[#44546d]">{message}</p>
+      {onReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 text-xs font-extrabold text-brand-700 transition hover:bg-brand-100"
+        >
+          Reset Filters
+        </button>
+      )}
+      {actionLabel && actionHref && (
+        <Link
+          href={actionHref}
+          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700"
+        >
+          {actionLabel} <ArrowRight size={13} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export function PublicLoadingGrid({
+  count = 6,
+  cols = 3,
+}: {
+  count?: number;
+  cols?: 2 | 3 | 4;
+}) {
+  return (
+    <ResponsiveGrid cols={cols}>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="intam-card animate-pulse overflow-hidden">
+          <div className="h-48 bg-slate-200/80" />
+          <div className="space-y-3 p-6">
+            <div className="h-4 w-24 rounded bg-slate-200" />
+            <div className="h-5 w-3/4 rounded bg-slate-200" />
+            <div className="h-3.5 w-full rounded bg-slate-100" />
+            <div className="h-3.5 w-2/3 rounded bg-slate-100" />
+          </div>
+        </div>
+      ))}
+    </ResponsiveGrid>
+  );
+}
+
+export function PublicErrorState({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-white p-10 text-center shadow-card">
+      <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-red-50 text-red-600">
+        <AlertCircle size={24} />
+      </span>
+      <h3 className="text-base font-extrabold text-navy-ink">Unable to load content</h3>
+      <p className="mt-1.5 text-sm text-[#526078]">{message}</p>
+      <button
+        type="button"
+        onClick={() => (onRetry ? onRetry() : window.location.reload())}
+        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700"
+      >
+        <RefreshCw size={14} /> Retry
+      </button>
+    </div>
+  );
+}
+
+// ── 13. PublicDetailModal ───────────────────────────────────────────────────
+export function PublicDetailModal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0b1730]/65 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#dce6f5] bg-white shadow-panel"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#e8eef7] bg-white/95 px-6 py-4 backdrop-blur-md">
+          <div>
+            {subtitle && (
+              <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-brand-600">
+                {subtitle}
+              </p>
+            )}
+            <h3 className="mt-0.5 text-lg font-extrabold text-navy-ink">{title}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="rounded-lg border border-[#e2eaf5] bg-[#f8fafd] px-3 py-1.5 text-xs font-bold text-[#526078] transition hover:border-brand-300 hover:text-brand-600"
+          >
+            Close ✕
+          </button>
+        </div>
+        <div className="p-6">{children}</div>
+      </div>
+    </div>
+  );
+}

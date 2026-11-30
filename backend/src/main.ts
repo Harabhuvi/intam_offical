@@ -56,8 +56,11 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
+  // ── Graceful shutdown for Cloud Run SIGTERM / SIGINT ──────────────────────
+  app.enableShutdownHooks();
+
   // ── Swagger / OpenAPI documentation ────────────────────────────────────────
-  if (config.get('NODE_ENV') !== 'production') {
+  if (config.get('NODE_ENV') !== 'production' || config.get('ENABLE_SWAGGER') === 'true') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('INTAM SOLUTIONS API')
       .setDescription(
@@ -88,11 +91,11 @@ async function bootstrap() {
     SwaggerModule.setup('docs', app, document, {
       swaggerOptions: { persistAuthorization: true },
     });
-    logger.log(`Swagger available at http://localhost:${port}/docs`);
+    logger.log(`Swagger available at /docs`);
   }
 
-  await app.listen(port);
-  logger.log(`Application running on http://localhost:${port}/${prefix}`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`Application listening on 0.0.0.0:${port}/${prefix}`);
 }
 
 bootstrap();

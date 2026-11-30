@@ -97,4 +97,11 @@ export class ProductsService extends AbstractCrudService<
     entity.publish();   // Encapsulation: state change via domain method
     return this.repository.save(entity);
   }
+
+  async unpublish(id: string): Promise<ProductEntity> {
+    const entity = await this.repository.findOneBy({ id });
+    if (!entity) throw new NotFoundException('Product not found');
+    entity.unpublish();
+    return this.repository.save(entity);
+  }
 }

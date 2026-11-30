@@ -1,121 +1,251 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Cpu,
+  Headset,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import {
+  CTASection,
+  HeroSection,
+  PublicDetailModal,
+  PublicEmptyState,
+  PublicErrorState,
+  PublicLoadingGrid,
+  RenderServiceIcon,
+  ResponsiveGrid,
+  SectionHeader,
+  ServiceCard,
+} from '@/components/public';
 import { servicesService } from '@/services/services.service';
 import type { Service, PaginatedResponse } from '@/types';
 
-/**
- * ServicesPage — Module 4: Services
- * Fetches services from the backend and renders them in a grid.
- */
+const DELIVERY_BENEFITS = [
+  {
+    icon: ClipboardCheck,
+    title: 'Site Survey & System Architecture',
+    desc: 'Every engagement begins with an on-site or blueprint evaluation of camera angles, entry choke points, cable pathways, and power budgets.',
+  },
+  {
+    icon: Wrench,
+    title: 'Certified Turnkey Installation',
+    desc: 'Neat conduit work, labeled Cat6/fiber terminations, rack dressing, NVR storage tuning, and rigorous acceptance testing.',
+  },
+  {
+    icon: Cpu,
+    title: 'Software & Cloud Integration',
+    desc: 'Mobile alerting, centralized multi-site dashboards, attendance ERP sync, and custom web portals engineered in-house.',
+  },
+  {
+    icon: Headset,
+    title: 'Preventive AMC & Rapid SLA',
+    desc: 'Scheduled health audits, firmware hardening, lens cleaning, and priority technician dispatch to keep uptime high.',
+  },
+];
+
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState<string | null>(null);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [detailLoading, setDetailLoading]     = useState(false);
 
-  useEffect(() => {
-    servicesService.getAll(1, 20)
-      .then((res: PaginatedResponse<Service>) => setServices(res.data))
+  const loadServices = () => {
+    setLoading(true);
+    setError(null);
+    servicesService
+      .getAll(1, 30)
+      .then((res: PaginatedResponse<Service>) => {
+        setServices(Array.isArray(res) ? res : res.data ?? []);
+      })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadServices();
   }, []);
 
-  if (loading) return <PageSkeleton />;
-  if (error)   return <ErrorBanner message={error} />;
+  const handleViewDetails = async (service: Service) => {
+    setSelectedService(service);
+    setDetailLoading(true);
+    try {
+      const full = await servicesService.getById(service.id);
+      setSelectedService(full);
+    } catch {
+      // keep list projection fallback
+    } finally {
+      setDetailLoading(false);
+    }
+  };
 
   return (
-    <main className="min-h-screen bg-white">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-brand-900 to-brand-700 py-20 text-white">
-        <div className="mx-auto max-w-6xl px-4 text-center">
-          <h1 className="text-4xl font-bold md:text-5xl">Our Services</h1>
-          <p className="mt-4 text-lg text-brand-100">
-            End-to-end technology solutions that drive your business forward.
-          </p>
-        </div>
-      </section>
+    <div className="min-h-screen bg-surface-canvas text-navy-ink">
+      <Navbar />
 
-      {/* Services Grid */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        {services.length === 0 ? (
-          <EmptyState message="No services available yet. Check back soon." />
-        ) : (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
+      <main className="min-h-[70vh]">
+        <HeroSection
+          breadcrumbs={[{ label: 'Services' }]}
+          eyebrow="Services & Annual Maintenance"
+          title="End-to-End Engineering"
+          highlight="& Lifecycle Support"
+          description="From initial site consultation and system design to turnkey installation, custom software development, and preventive AMC — we support your facility through every stage."
+          primaryCta={{ label: 'Talk to Our Engineers', href: '/contact' }}
+          secondaryCta={{ label: 'Browse Products', href: '/products' }}
+          asideSubtitle="How We Work"
+          asideTitle="Plan for the Whole Site"
+          asideSteps={[
+            { step: '1', label: 'Assess site layout, risks & operational goals' },
+            { step: '2', label: 'Engineer & install interoperable systems' },
+            { step: '3', label: 'Maintain peak uptime with scheduled AMC' },
+          ]}
+        />
+
+        {/* ── Dynamic Services Grid ──────────────────────────────────────── */}
+        <section id="consultation" className="container-custom py-16">
+          <SectionHeader
+            kicker="Our Service Portfolio"
+            title="Specialized Services for Every Stage"
+            description="Service scope, engineering deliverables, and maintenance schedules are tailored around your building infrastructure and operational priorities."
+          />
+
+          {loading ? (
+            <PublicLoadingGrid count={6} cols={3} />
+          ) : error ? (
+            <PublicErrorState message={error} onRetry={loadServices} />
+          ) : services.length === 0 ? (
+            <PublicEmptyState
+              title="No services published yet"
+              message="Our engineering service catalog is being updated. Contact us directly to discuss security installation, automation, or custom software."
+              actionLabel="Speak With Our Team"
+              actionHref="/contact"
+            />
+          ) : (
+            <ResponsiveGrid cols={3}>
+              {services.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  onViewDetails={handleViewDetails}
+                />
+              ))}
+            </ResponsiveGrid>
+          )}
+        </section>
+
+        {/* ── Service Capabilities & Benefits ────────────────────────────── */}
+        <section className="border-t border-[#e2eaf5] bg-white py-16">
+          <div className="container-custom">
+            <SectionHeader
+              kicker="Why Clients Partner With Us"
+              title="Disciplined Delivery & Measurable Reliability"
+              description="Every deployment follows structured engineering standards so your security and automation systems remain dependable years after handover."
+            />
+
+            <ResponsiveGrid cols={2}>
+              {DELIVERY_BENEFITS.map(({ icon: BenefitIcon, title, desc }) => (
+                <article
+                  key={title}
+                  className="flex items-start gap-4 rounded-2xl border border-[#e2eaf5] bg-[#f8fafd] p-6 transition hover:border-brand-200 hover:bg-white hover:shadow-card"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-brand-600">
+                    <BenefitIcon size={22} />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-extrabold text-navy-ink">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#44546d]">{desc}</p>
+                  </div>
+                </article>
+              ))}
+            </ResponsiveGrid>
+
+            {/* SLA Highlight Bar */}
+            <div className="mt-10 grid gap-4 rounded-2xl border border-[#d6e4f7] bg-gradient-to-r from-[#eff5ff] to-white p-6 sm:grid-cols-3">
+              {[
+                { icon: ShieldCheck, label: 'OEM-Certified Hardware & Tooling' },
+                { icon: Clock, label: 'Scheduled Preventive Health Audits' },
+                { icon: CheckCircle2, label: 'Transparent Documentation & Handover' },
+              ].map(({ icon: ItemIcon, label }) => (
+                <div key={label} className="flex items-center gap-3 text-sm font-bold text-navy-ink">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-600 shadow-sm">
+                    <ItemIcon size={18} />
+                  </span>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── AMC & Consultation CTA ─────────────────────────────────────── */}
+        <CTASection
+          id="amc"
+          eyebrow="Annual Maintenance & Turnkey Support"
+          title="Need Installation or an Annual Maintenance Contract (AMC)?"
+          description="Ask about a tailored plan for quarterly inspections, preventive health checks, and priority support for existing or new security infrastructure."
+          primaryLabel="Request Service Proposal"
+          primaryHref="/contact"
+          secondaryLabel="View Past Projects"
+          secondaryHref="/projects"
+        />
+      </main>
+
+      {/* ── Service Detail Modal ─────────────────────────────────────────── */}
+      <PublicDetailModal
+        open={Boolean(selectedService)}
+        onClose={() => setSelectedService(null)}
+        title={selectedService?.name ?? ''}
+        subtitle="INTAM SOLUTIONS · Engineering Service Scope"
+      >
+        {selectedService && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#e3ecf8] bg-[#f7faff] p-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm">
+                <RenderServiceIcon icon={selectedService.icon} />
+              </span>
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-brand-600">
+                  Turnkey Engineering Service
+                </p>
+                <p className="text-sm font-bold text-navy-ink">{selectedService.name}</p>
+              </div>
+            </div>
+
+            {detailLoading ? (
+              <div className="space-y-2 animate-pulse">
+                <div className="h-3.5 w-full rounded bg-slate-200" />
+                <div className="h-3.5 w-4/5 rounded bg-slate-200" />
+              </div>
+            ) : (
+              <p className="whitespace-pre-line text-sm leading-relaxed text-[#44546d]">
+                {selectedService.description ||
+                  'Contact our engineering team for a customized scope of work, site assessment schedule, and SLA options.'}
+              </p>
+            )}
+
+            <div className="flex justify-end border-t border-[#eef2f8] pt-4">
+              <Link
+                href={`/contact?service=${encodeURIComponent(
+                  selectedService.slug || selectedService.name,
+                )}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-700"
+              >
+                Schedule Consultation <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
         )}
-      </section>
+      </PublicDetailModal>
 
-      {/* CTA */}
-      <section className="bg-brand-50 py-16">
-        <div className="mx-auto max-w-2xl px-4 text-center">
-          <h2 className="text-3xl font-bold text-brand-900">Ready to get started?</h2>
-          <p className="mt-3 text-gray-600">
-            Contact us today and let&apos;s discuss how we can help your business.
-          </p>
-          <a
-            href="/contact"
-            className="mt-6 inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700 transition-colors"
-          >
-            Get in Touch
-          </a>
-        </div>
-      </section>
-    </main>
-  );
-}
-
-function ServiceCard({ service }: { service: Service }) {
-  return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
-      {service.icon && (
-        <div className="mb-4 text-4xl">{service.icon}</div>
-      )}
-      <h3 className="text-xl font-semibold text-gray-900">{service.name}</h3>
-      {service.description && (
-        <p className="mt-2 text-gray-600 text-sm leading-relaxed line-clamp-4">
-          {service.description}
-        </p>
-      )}
-      <a
-        href={`/contact?service=${service.slug}`}
-        className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline"
-      >
-        Learn more →
-      </a>
+      <Footer />
     </div>
-  );
-}
-
-function PageSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-16">
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-48 animate-pulse rounded-2xl bg-gray-100" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ErrorBanner({ message }: { message: string }) {
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-16 text-center">
-      <p className="text-red-600">Failed to load services: {message}</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="mt-4 rounded-lg bg-brand-600 px-6 py-2 text-white hover:bg-brand-700"
-      >
-        Retry
-      </button>
-    </div>
-  );
-}
-
-function EmptyState({ message }: { message: string }) {
-  return (
-    <div className="py-20 text-center text-gray-500">{message}</div>
   );
 }

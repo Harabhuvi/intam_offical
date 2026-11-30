@@ -92,4 +92,11 @@ export class ProjectsService extends AbstractCrudService<
     entity.publish();
     return this.repository.save(entity);
   }
+
+  async unpublish(id: string): Promise<ProjectEntity> {
+    const entity = await this.repository.findOneBy({ id });
+    if (!entity) throw new NotFoundException('Project not found');
+    entity.unpublish();
+    return this.repository.save(entity);
+  }
 }

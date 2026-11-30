@@ -1,65 +1,328 @@
 'use client';
 import Link from 'next/link';
+import * as NextNavigation from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { Menu, X, Search, ChevronDown, ArrowRight } from 'lucide-react';
 
-const navLinks = [
-  { label: 'Home',     href: '/' },
-  { label: 'About',    href: '/about' },
-  { label: 'Services', href: '/services' },
-  { label: 'Products', href: '/products' },
+interface NavChild {
+  label: string;
+  href: string;
+  desc?: string;
+}
+
+interface NavItem {
+  label: string;
+  href: string;
+  children?: NavChild[];
+}
+
+const navLinks: NavItem[] = [
+  { label: 'Home', href: '/' },
+  {
+    label: 'Products',
+    href: '/products',
+    children: [
+      {
+        label: 'All Products Catalog',
+        href: '/products',
+        desc: 'Complete security & automation range',
+      },
+      {
+        label: 'Security & Surveillance',
+        href: '/products?q=security',
+        desc: 'IP cameras, NVRs & access control',
+      },
+      {
+        label: 'Smart Automation',
+        href: '/products?q=automation',
+        desc: 'Intelligent building & gate systems',
+      },
+    ],
+  },
+  {
+    label: 'Services',
+    href: '/services',
+    children: [
+      {
+        label: 'All Engineering Services',
+        href: '/services',
+        desc: 'End-to-end site engineering & deployment',
+      },
+      {
+        label: 'Consultation & System Design',
+        href: '/services#consultation',
+        desc: 'Site survey & architecture planning',
+      },
+      {
+        label: 'Installation & AMC Support',
+        href: '/services#amc',
+        desc: 'Preventive maintenance & SLA coverage',
+      },
+    ],
+  },
   { label: 'Projects', href: '/projects' },
-  { label: 'Careers',  href: '/careers' },
-  { label: 'Contact',  href: '/contact' },
+  { label: 'Careers', href: '/careers' },
+  { label: 'Blogs', href: '/blog' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 
-export function Navbar() {
-  const [open, setOpen] = useState(false);
+const useSafePathname: () => string =
+  typeof NextNavigation.usePathname === 'function'
+    ? NextNavigation.usePathname
+    : () => '';
+
+const useSafeRouter: () => ReturnType<typeof NextNavigation.useRouter> | null =
+  typeof NextNavigation.useRouter === 'function'
+    ? NextNavigation.useRouter
+    : () => null;
+
+export function Navbar({ overlay = false }: { overlay?: boolean }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const pathname = useSafePathname();
+  const router = useSafeRouter();
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed && router) {
+      router.push(`/products?q=${encodeURIComponent(trimmed)}`);
+      setSearchQuery('');
+      setMenuOpen(false);
+    }
+  };
+
+  const isActive = (href: string) => {
+    if (!pathname) return false;
+    if (href === '/') return pathname === '/';
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-gray-200">
-      <nav className="container-custom flex h-16 items-center justify-between">
-        <Link href="/" className="text-xl font-bold text-brand-700">
-          INTAM<span className="text-brand-500">SOLUTIONS</span>
-        </Link>
-
-        {/* Desktop */}
-        <ul className="hidden md:flex gap-6">
-          {navLinks.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className="text-sm font-medium text-gray-600 hover:text-brand-600 transition">
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <Button size="sm" className="hidden md:inline-flex" asChild>
-          <Link href="/contact">Get in Touch</Link>
-        </Button>
-
-        {/* Mobile toggle */}
-        <button className="md:hidden" onClick={() => setOpen(!open)}>
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </nav>
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="md:hidden bg-white border-t border-gray-200 px-4 pb-4">
-          {navLinks.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-600"
+    <header
+      className={
+        overlay
+          ? 'fixed inset-x-0 top-0 z-50 bg-transparent pt-2'
+          : 'sticky top-0 z-50 bg-transparent pt-2 pb-1'
+      }
+    >
+      <div className="mx-auto flex w-[calc(100%-1.5rem)] max-w-[1360px] flex-col rounded-[22px] border border-white/90 bg-white/90 px-4 py-2.5 shadow-shell backdrop-blur-xl sm:w-[calc(100%-2rem)] md:px-6">
+        <div className="flex w-full items-center justify-between gap-3">
+          {/* ── Brand Logo & Tagline ────────────────────────────────────── */}
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+            <svg
+              className="h-[42px] w-[42px] transition-transform duration-200 group-hover:scale-[1.03] md:h-[46px] md:w-[46px]"
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              {l.label}
+              <rect width="48" height="48" rx="11" fill="#1e3a8a" />
+              <path
+                d="M24 8L10 14v10c0 8.4 5.9 16.3 14 18 8.1-1.7 14-9.6 14-18V14L24 8z"
+                fill="#3b82f6"
+              />
+              <path
+                d="M20 24l3 3 6-6"
+                stroke="white"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="flex flex-col leading-[1.08]">
+              <span className="text-[1.1rem] font-extrabold tracking-[2.4px] text-[#101b30] md:text-[1.22rem]">
+                INTAM
+              </span>
+              <span className="text-[0.58rem] font-extrabold uppercase tracking-[1.2px] text-brand-600">
+                SOLUTIONS
+              </span>
+              <span className="mt-[2px] hidden text-[0.56rem] font-medium text-[#526078] xs:block">
+                Smart Security. Intelligent Automation.
+              </span>
+            </div>
+          </Link>
+
+          {/* ── Desktop Navigation Links ────────────────────────────────── */}
+          <nav
+            className="hidden flex-1 items-center justify-center nav:flex"
+            aria-label="Main navigation"
+          >
+            <ul className="flex items-center gap-1">
+              {navLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <li
+                    key={link.href}
+                    className="relative"
+                    onMouseEnter={() => link.children && setOpenDropdown(link.label)}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    <Link
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.78rem] font-bold tracking-[0.02em] transition-all duration-150 whitespace-nowrap ${
+                        active
+                          ? 'bg-brand-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]'
+                          : 'text-[#3f4e66] hover:bg-brand-50 hover:text-brand-600'
+                      }`}
+                    >
+                      {link.label}
+                      {link.children && (
+                        <ChevronDown
+                          size={13}
+                          className={`ml-0.5 transition-transform duration-150 ${
+                            openDropdown === link.label ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </Link>
+
+                    {link.children && openDropdown === link.label && (
+                      <div className="absolute left-0 top-full z-[200] pt-2">
+                        <ul className="min-w-[250px] rounded-2xl border border-[#dfe8f6] bg-white p-2 shadow-lg-soft">
+                          {link.children.map((child) => (
+                            <li key={child.href}>
+                              <Link
+                                href={child.href}
+                                onClick={() => setOpenDropdown(null)}
+                                className="flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-brand-50"
+                              >
+                                <span className="text-[0.82rem] font-bold text-navy-ink">
+                                  {child.label}
+                                </span>
+                                {child.desc && (
+                                  <span className="mt-0.5 text-[0.7rem] text-[#64748b]">
+                                    {child.desc}
+                                  </span>
+                                )}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* ── Right Actions (Search, Primary CTA, Mobile Toggle) ──────── */}
+          <div className="flex items-center gap-2.5">
+            {/* Desktop Product Search */}
+            <div className="hidden sm:block">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="flex w-[178px] items-center overflow-hidden rounded-full border border-[#dfe8f5] bg-[#f7faff] transition focus-within:border-brand-600 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand-600/10"
+              >
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search products…"
+                  aria-label="Search products"
+                  className="min-w-0 flex-1 border-none bg-transparent px-3 py-1.5 text-[0.79rem] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                />
+                <button
+                  type="submit"
+                  aria-label="Search"
+                  className="shrink-0 px-2.5 py-1.5 text-gray-500 transition hover:text-brand-600"
+                >
+                  <Search size={15} strokeWidth={2.1} />
+                </button>
+              </form>
+            </div>
+
+            {/* Desktop Get in Touch CTA */}
+            <Link
+              href="/contact"
+              className="hidden items-center justify-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-[0.76rem] font-extrabold text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-brand-700 whitespace-nowrap nav:inline-flex"
+            >
+              Get in Touch <ArrowRight size={13} />
             </Link>
-          ))}
+
+            {/* Mobile Hamburger Toggle */}
+            <button
+              type="button"
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="inline-flex items-center justify-center rounded-xl border border-[#dfe8f5] bg-white px-2.5 py-2 text-navy-ink transition hover:bg-brand-50 hover:text-brand-600 nav:hidden"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
-      )}
+
+        {/* ── Mobile Menu Drawer ────────────────────────────────────────── */}
+        {menuOpen && (
+          <nav
+            className="mt-3 border-t border-[#e5edf8] bg-white/95 pt-3 pb-3 nav:hidden"
+            aria-label="Mobile navigation"
+          >
+            {/* Mobile Search */}
+            <div className="pb-3 sm:hidden">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="flex w-full items-center overflow-hidden rounded-full border border-[#dfe8f5] bg-[#f7faff] focus-within:border-brand-600 focus-within:bg-white"
+              >
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search products…"
+                  aria-label="Search products mobile"
+                  className="min-w-0 flex-1 border-none bg-transparent px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit search"
+                  className="shrink-0 px-3 py-2 text-gray-500 hover:text-brand-600"
+                >
+                  <Search size={17} strokeWidth={2} />
+                </button>
+              </form>
+            </div>
+
+            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {navLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[0.88rem] font-bold transition-colors ${
+                        active
+                          ? 'bg-brand-600 text-white'
+                          : 'text-navy-ink hover:bg-brand-50 hover:text-brand-600'
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <ArrowRight size={14} className={active ? 'text-white' : 'text-slate-400'} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-3 pt-2 border-t border-[#eef2f8]">
+              <Link
+                href="/contact"
+                onClick={() => setMenuOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm-soft transition hover:bg-brand-700"
+              >
+                Get in Touch <ArrowRight size={15} />
+              </Link>
+            </div>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }

@@ -90,4 +90,11 @@ export class PagesService extends AbstractCrudService<
     entity.publish();
     return this.repository.save(entity);
   }
+
+  async unpublish(id: string): Promise<PageEntity> {
+    const entity = await this.repository.findOneBy({ id });
+    if (!entity) throw new NotFoundException('Page not found');
+    entity.unpublish();
+    return this.repository.save(entity);
+  }
 }

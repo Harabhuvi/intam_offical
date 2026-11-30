@@ -51,6 +51,12 @@ export class ProductsController {
     return this.productsService.publish(id);
   }
 
+  @Auth('admin', 'editor') @Post(':id/unpublish') @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Unpublish a product back to draft (admin/editor)' })
+  unpublish(@Param('id', ParseUUIDPipe) id: string) {
+    return this.productsService.unpublish(id);
+  }
+
   @Auth('admin') @Delete(':id') @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete product (admin)' })
   remove(@Param('id', ParseUUIDPipe) id: string) {

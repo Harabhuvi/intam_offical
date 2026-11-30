@@ -102,6 +102,9 @@ export function useAuth() {
   const login = useCallback(async (credentials: LoginCredentials): Promise<User> => {
     const { tokens, user: loggedInUser } = await authService.login(credentials);
     localStorage.setItem('accessToken', tokens.accessToken);
+    if (tokens.refreshToken) {
+      localStorage.setItem('refreshToken', tokens.refreshToken);
+    }
     // Pre-populate cache so the next useAuth mount is an instant O(1) hit
     setCachedProfile(tokens.accessToken, loggedInUser);
     setUser(loggedInUser);
@@ -113,10 +116,15 @@ export function useAuth() {
       ? localStorage.getItem('accessToken')
       : null;
 
-    await authService.logout();
+    try {
+      await authService.logout();
+    } catch {
+      // Proceed with local cleanup even if backend token was already expired
+    }
 
     if (token) clearProfileCache(token);
     localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
     setUser(null);
   }, []);
 

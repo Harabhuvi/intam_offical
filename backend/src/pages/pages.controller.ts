@@ -40,6 +40,10 @@ export class PagesController {
   @ApiOperation({ summary: 'Publish CMS page (admin/editor)' })
   publish(@Param('id', ParseUUIDPipe) id: string) { return this.pagesService.publish(id); }
 
+  @Auth('admin', 'editor') @Post(':id/unpublish') @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Unpublish CMS page back to draft (admin/editor)' })
+  unpublish(@Param('id', ParseUUIDPipe) id: string) { return this.pagesService.unpublish(id); }
+
   @Auth('admin') @Delete(':id') @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete CMS page (admin)' })
   remove(@Param('id', ParseUUIDPipe) id: string) { return this.pagesService.remove(id); }

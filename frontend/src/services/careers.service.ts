@@ -1,13 +1,19 @@
-import { get, post, patch } from './api';
+import { get, post, patch, del } from './api';
 import type { CareerPost, PaginatedResponse } from '@/types';
+
+function buildQuery(page = 1, limit = 10, search?: string, status?: string): string {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search?.trim()) params.set('search', search.trim());
+  if (status && status !== 'all') params.set('status', status);
+  return params.toString();
+}
 
 /**
  * careersService — Module 8: Careers
- * Updated with pagination params and all endpoints.
  */
 export const careersService = {
-  getAll: (page = 1, limit = 10) =>
-    get<PaginatedResponse<CareerPost>>(`/careers?page=${page}&limit=${limit}`),
+  getAll: (page = 1, limit = 10, search?: string, status?: string) =>
+    get<PaginatedResponse<CareerPost>>(`/careers?${buildQuery(page, limit, search, status)}`),
 
   getOpen: () =>
     get<CareerPost[]>('/careers/open'),
@@ -26,4 +32,7 @@ export const careersService = {
 
   reopen: (id: string) =>
     post<CareerPost>(`/careers/${id}/reopen`, {}),
+
+  delete: (id: string) =>
+    del<void>(`/careers/${id}`),
 };

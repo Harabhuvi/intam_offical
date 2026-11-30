@@ -1,9 +1,11 @@
 # ── Build stage ───────────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 WORKDIR /app
-# Install all deps (including devDependencies needed for tsc/nest build)
+
+# Install all dependencies (including devDependencies needed for tsc/nest build)
 COPY package*.json ./
 RUN npm ci
+
 COPY . .
 RUN npm run build
 
@@ -13,25 +15,27 @@ WORKDIR /app
 
 # Security: run as non-root user
 RUN addgroup --system --gid 1001 nodejs \
- && adduser  --system --uid 1001 nestjs
+ && adduser  --system --uid 1001 nestjs \
+ && mkdir -p /tmp/uploads \
+ && chown -R nestjs:nodejs /tmp/uploads
 
 ENV NODE_ENV=production
+ENV PORT=4000
 
-# Copy compiled output and production-only node_modules
-COPY --from=builder /app/dist         ./dist
+# Copy compiled output and package manifests
+COPY --from=builder /app/dist          ./dist
 COPY --from=builder /app/package*.json ./
-# Install only production dependencies — reduces image size and attack surface
-RUN npm ci --omit=dev && npm cache clean --force
 
-# Change ownership to non-root user
-RUN chown -R nestjs:nodejs /app
+# Install only production dependencies — reduces image size and attack surface
+RUN npm ci --omit=dev && npm cache clean --force \
+ && chown -R nestjs:nodejs /app
+
 USER nestjs
 
 EXPOSE 4000
 
-# Cloud Run health check: readiness probe hits /api/v1/health/ready
-# Docker-level HEALTHCHECK for local compose and GKE compatibility
+# Docker-level HEALTHCHECK supporting dynamic Cloud Run PORT
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://localhost:4000/api/v1/health/ready || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT:-4000}/api/v1/health/ready" || exit 1
 
 CMD ["node", "dist/main"]

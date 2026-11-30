@@ -31,8 +31,8 @@ const isTest       = process.env.NODE_ENV === 'test';
 // In production, credentials arrive via Secret Manager / Cloud Run env injection;
 // no .env file is present on the container image.
 const required = isProduction
-  ? ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET', 'JWT_REFRESH_SECRET']
-  : ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD'];
+  ? ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET', 'JWT_REFRESH_SECRET']
+  : ['DB_HOST', 'DB_USER', 'DB_PASSWORD'];
 const missing  = required.filter((k) => !process.env[k]);
 if (missing.length) {
   throw new Error(
@@ -69,37 +69,31 @@ const resolvedDbName = (() => {
 })();
 
 // ── DataSource options ────────────────────────────────────────────────────────
+const isUnixSocket = (process.env.DB_HOST ?? '').startsWith('/');
+
 export const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
 
   // Connection
   host:     process.env.DB_HOST,
-  port:     parseInt(process.env.DB_PORT!, 10),
+  port:     parseInt(process.env.DB_PORT ?? '5432', 10),
   database: resolvedDbName,
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
 
-  // SSL — required for managed cloud databases (GCP Cloud SQL, Neon, Supabase)
-  // For Cloud SQL with Unix socket (recommended in Cloud Run), set DB_HOST to
-  // the socket path: /cloudsql/<PROJECT>:<REGION>:<INSTANCE>
-  ssl: process.env.DB_SSL === 'true'
+  // SSL — required for TCP managed cloud databases, MUST be false for Cloud SQL Unix sockets
+  ssl: !isUnixSocket && process.env.DB_SSL === 'true'
     ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
     : false,
 
   // Connection pool
-  // Cloud Run: each container instance handles one concurrent request by default.
-  // DB_POOL_MAX should match the max Cloud SQL connections / number of instances.
-  // A safe default for Cloud Run: max=5, min=1 (conservative; tune per workload).
-  // For high-traffic: increase max and set Cloud SQL max_connections accordingly.
   extra: {
-    max:                     parseInt(process.env.DB_POOL_MAX ?? (isProduction ? '5' : '20'), 10),
+    max:                     parseInt(process.env.DB_POOL_MAX ?? (isProduction ? '4' : '20'), 10),
     min:                     parseInt(process.env.DB_POOL_MIN ?? '1', 10),
     idleTimeoutMillis:       parseInt(process.env.DB_IDLE_TIMEOUT ?? '30000', 10),
     connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT ?? '5000', 10),
-    // statement_timeout: abort any query running longer than N ms (DoS protection)
-    // Set in the PostgreSQL session via pg's options parameter
-    options:                 process.env.DB_STATEMENT_TIMEOUT
-      ? `-c statement_timeout=${process.env.DB_STATEMENT_TIMEOUT}`
+    statement_timeout:       process.env.DB_STATEMENT_TIMEOUT
+      ? parseInt(process.env.DB_STATEMENT_TIMEOUT, 10)
       : undefined,
   },
 

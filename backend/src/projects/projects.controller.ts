@@ -49,6 +49,10 @@ export class ProjectsController {
   @ApiOperation({ summary: 'Publish project (admin/editor)' })
   publish(@Param('id', ParseUUIDPipe) id: string) { return this.projectsService.publish(id); }
 
+  @Auth('admin', 'editor') @Post(':id/unpublish') @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Unpublish project back to draft (admin/editor)' })
+  unpublish(@Param('id', ParseUUIDPipe) id: string) { return this.projectsService.unpublish(id); }
+
   @Auth('admin') @Delete(':id') @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete project (admin)' })
   remove(@Param('id', ParseUUIDPipe) id: string) { return this.projectsService.remove(id); }

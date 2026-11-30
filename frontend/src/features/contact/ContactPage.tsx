@@ -3,11 +3,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState } from 'react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { enquiriesService } from '@/services/enquiries.service';
 import { Button, Input } from '@/components/ui';
 
 /**
  * ContactPage — Module 7: Enquiries (public submission form)
+ * Styled after the reference ContactPage.css design system.
  */
 const schema = z.object({
   name:        z.string().min(2, 'Name is required'),
@@ -20,8 +23,38 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+const CONTACT_CARDS = [
+  {
+    icon: '📞',
+    title: 'Call Us',
+    value: '+91 98450 12345',
+    href: 'tel:+919845012345',
+    note: 'Mon – Sat, 9 AM – 6 PM',
+  },
+  {
+    icon: '✉️',
+    title: 'Email Us',
+    value: 'info@intamsolutions.com',
+    href: 'mailto:info@intamsolutions.com',
+    note: 'We reply within 24 hours',
+  },
+  {
+    icon: '💬',
+    title: 'WhatsApp',
+    value: 'Chat on WhatsApp',
+    href: 'https://wa.me/919845012345',
+    note: 'Quick technical responses',
+  },
+  {
+    icon: '📍',
+    title: 'Visit Us',
+    value: 'Coimbatore, Tamil Nadu, India',
+    note: 'Site visits available on request',
+  },
+];
+
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted]     = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -43,139 +76,192 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-teal-900 to-teal-700 py-20 text-white">
-        <div className="mx-auto max-w-6xl px-4 text-center">
-          <h1 className="text-4xl font-bold md:text-5xl">Get in Touch</h1>
-          <p className="mt-4 text-teal-100 text-lg">
-            Have a project in mind? We&apos;d love to hear from you.
-          </p>
-        </div>
-      </section>
+    <div className="min-h-screen bg-[linear-gradient(180deg,#f3f7fd_0,#f8fafc_420px,#f8fafc_100%)]">
+      <Navbar />
 
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <div className="grid gap-12 lg:grid-cols-2">
-          {/* Contact Info */}
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">Contact Information</h2>
-            <p className="mt-4 text-gray-600 leading-relaxed">
-              Whether you&apos;re looking to build a new product, improve existing systems,
-              or explore a partnership, our team is ready to help.
+      <main className="section-padding relative overflow-hidden">
+        <div className="container-custom">
+          {/* ── Reference Contact Header ───────────────────────────────────── */}
+          <div className="mx-auto mb-11 max-w-[760px] text-center">
+            <p className="section-kicker mb-2.5">Direct Engineering &amp; Sales Support</p>
+            <h1 className="text-[clamp(2rem,5vw,3.3rem)] font-extrabold leading-[1.08] tracking-[-0.05em] text-[#101b30]">
+              Get in Touch
+            </h1>
+            <p className="mx-auto mt-3.5 max-w-[600px] text-[clamp(0.9rem,2vw,1rem)] leading-[1.7] text-[#64748b]">
+              Have a question or need a custom security, automation, or software solution? Send us a
+              message and our team will get back to you within 24 hours.
             </p>
-            <div className="mt-8 space-y-4">
-              <ContactInfo icon="📧" label="Email" value="hello@intamsolutions.com" />
-              <ContactInfo icon="📞" label="Phone" value="+91 XXX XXX XXXX" />
-              <ContactInfo icon="📍" label="Location" value="India" />
-            </div>
           </div>
 
-          {/* Contact Form */}
-          <div className="rounded-2xl bg-white p-8 shadow-sm border border-gray-100">
-            {submitted ? (
-              <SuccessMessage onReset={() => setSubmitted(false)} />
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <Input
-                    label="Full Name *"
-                    error={errors.name?.message}
-                    {...register('name')}
-                  />
-                  <Input
-                    label="Email *"
-                    type="email"
-                    error={errors.email?.message}
-                    {...register('email')}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <Input
-                    label="Phone"
-                    type="tel"
-                    error={errors.phone?.message}
-                    {...register('phone')}
-                  />
-                  <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                      Service Interest
-                    </label>
-                    <select
-                      {...register('serviceType')}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    >
-                      <option value="">Select a service</option>
-                      <option value="web-development">Web Development</option>
-                      <option value="mobile-development">Mobile Development</option>
-                      <option value="cloud-services">Cloud Services</option>
-                      <option value="ui-ux-design">UI/UX Design</option>
-                      <option value="consulting">IT Consulting</option>
-                      <option value="other">Other</option>
-                    </select>
+          {/* ── 2-Column Reference Grid (Info Cards + Form Card) ───────────── */}
+          <div className="mx-auto grid max-w-[1080px] items-start gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+            {/* Left: 2x2 Info Cards */}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="col-span-full px-1 pb-1">
+                <span className="text-[0.64rem] font-extrabold uppercase tracking-[0.14em] text-brand-600">
+                  CONTACT CHANNELS
+                </span>
+                <h2 className="mt-1 text-[1.15rem] font-extrabold tracking-[-0.025em] text-[#142039]">
+                  Contact Information
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#748198]">
+                  Reach out directly for site assessments, product quotes, or enterprise consultations.
+                </p>
+              </div>
+
+              {CONTACT_CARDS.map((card) => (
+                <div
+                  key={card.title}
+                  className="flex min-w-0 items-start gap-3 rounded-[14px] border border-[#e2e8f0] bg-white/90 p-4 shadow-[0_5px_16px_rgba(15,23,42,0.035)] transition hover:-translate-y-0.5 hover:border-[#c8d9f5] hover:shadow-[0_10px_24px_rgba(15,23,42,0.07)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] border border-brand-100 bg-brand-50 text-[1.08rem]"
+                  >
+                    {card.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="mb-1 text-xs font-extrabold text-[#142039]">{card.title}</h3>
+                    {card.href ? (
+                      <a
+                        href={card.href}
+                        className="mb-1 block break-words text-xs font-bold leading-snug text-brand-600 hover:underline"
+                      >
+                        {card.value}
+                      </a>
+                    ) : (
+                      <p className="mb-1 text-xs font-bold leading-snug text-brand-600">
+                        {card.value}
+                      </p>
+                    )}
+                    <p className="text-[0.68rem] leading-snug text-[#8995a7]">{card.note}</p>
                   </div>
                 </div>
-                <Input
-                  label="Subject *"
-                  error={errors.subject?.message}
-                  {...register('subject')}
-                />
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Message *
-                  </label>
-                  <textarea
-                    rows={5}
-                    {...register('message')}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
-                    placeholder="Tell us about your project..."
+              ))}
+            </div>
+
+            {/* Right: Contact Form Card */}
+            <div className="rounded-[18px] border border-[#e2e8f0] bg-white p-6 shadow-[0_16px_42px_rgba(15,23,42,0.07)] sm:p-7">
+              <div className="mb-5">
+                <span className="text-[0.64rem] font-extrabold uppercase tracking-[0.14em] text-brand-600">
+                  ENQUIRY FORM
+                </span>
+                <h2 className="mt-1 text-[clamp(1.2rem,2vw,1.5rem)] font-extrabold leading-[1.2] tracking-[-0.035em] text-[#142039]">
+                  Send Us a Message
+                </h2>
+              </div>
+
+              {submitted ? (
+                <SuccessMessage onReset={() => setSubmitted(false)} />
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <Input
+                      label="Full Name *"
+                      placeholder="Your name"
+                      error={errors.name?.message}
+                      {...register('name')}
+                    />
+                    <Input
+                      label="Email *"
+                      type="email"
+                      placeholder="you@example.com"
+                      error={errors.email?.message}
+                      {...register('email')}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <Input
+                      label="Phone"
+                      type="tel"
+                      placeholder="+91 98450 12345"
+                      error={errors.phone?.message}
+                      {...register('phone')}
+                    />
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="serviceType"
+                        className="text-xs font-bold tracking-tight text-[#344258]"
+                      >
+                        Service Interest
+                      </label>
+                      <select
+                        id="serviceType"
+                        {...register('serviceType')}
+                        className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-[3px] focus:ring-brand-600/10"
+                      >
+                        <option value="">Select a service</option>
+                        <option value="security-surveillance">Security &amp; Surveillance</option>
+                        <option value="smart-automation">Smart Automation</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="cloud-services">Cloud Services</option>
+                        <option value="amc-support">Installation &amp; AMC</option>
+                        <option value="consulting">IT Consulting</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <Input
+                    label="Subject *"
+                    placeholder="Project or site requirement"
+                    error={errors.subject?.message}
+                    {...register('subject')}
                   />
-                  {errors.message && (
-                    <p className="mt-1 text-xs text-red-600">{errors.message.message}</p>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="message"
+                      className="text-xs font-bold tracking-tight text-[#344258]"
+                    >
+                      Message *
+                    </label>
+                    <textarea
+                      id="message"
+                      rows={5}
+                      {...register('message')}
+                      className="min-h-[130px] w-full resize-y rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-sm text-gray-900 outline-none placeholder:text-[#a0aaba] transition focus:border-brand-500 focus:bg-white focus:ring-[3px] focus:ring-brand-600/10"
+                      placeholder="Tell us about your project or site requirements…"
+                    />
+                    {errors.message && (
+                      <p className="text-xs font-medium text-red-600">{errors.message.message}</p>
+                    )}
+                  </div>
+
+                  {serverError && (
+                    <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      {serverError}
+                    </p>
                   )}
-                </div>
 
-                {serverError && (
-                  <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{serverError}</p>
-                )}
-
-                <Button type="submit" loading={isSubmitting} className="w-full">
-                  Send Message
-                </Button>
-              </form>
-            )}
+                  <Button type="submit" loading={isSubmitting} className="mt-1 w-full sm:w-auto sm:min-w-[185px]">
+                    Send Message →
+                  </Button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </main>
-  );
-}
+      </main>
 
-function ContactInfo({ icon, label, value }: { icon: string; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-3 text-gray-700">
-      <span className="text-2xl">{icon}</span>
-      <div>
-        <p className="text-xs text-gray-500 uppercase tracking-wide">{label}</p>
-        <p className="font-medium">{value}</p>
-      </div>
+      <Footer />
     </div>
   );
 }
 
 function SuccessMessage({ onReset }: { onReset: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="mb-4 text-5xl">✅</div>
-      <h3 className="text-xl font-bold text-gray-900">Message Sent!</h3>
-      <p className="mt-2 text-gray-600">
-        Thank you for reaching out. We&apos;ll get back to you within 24 hours.
+    <div className="flex flex-col items-center justify-center py-10 text-center">
+      <div className="mb-3 text-4xl">✅</div>
+      <h3 className="text-xl font-extrabold text-[#142039]">Message Sent!</h3>
+      <p className="mt-1.5 mb-5 max-w-sm text-sm leading-relaxed text-[#64748b]">
+        Thank you for reaching out. Our team will get back to you within 24 hours.
       </p>
-      <button
-        onClick={onReset}
-        className="mt-6 rounded-lg bg-brand-600 px-6 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-      >
+      <Button type="button" onClick={onReset}>
         Send Another Message
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,169 +1,225 @@
 'use client';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Compass, Eye, ShieldCheck } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-
-// ── Team values ─────────────────────────────────────────────────────────────
-const VALUES = [
-  {
-    icon: '🎯',
-    title: 'Mission-Driven',
-    description:
-      'Every line of code we write is in service of our clients\' goals — not our own technical preferences.',
-  },
-  {
-    icon: '🏗️',
-    title: 'Built to Scale',
-    description:
-      'We architect solutions that grow with your business, using proven enterprise patterns from day one.',
-  },
-  {
-    icon: '🤝',
-    title: 'Partnership Mindset',
-    description:
-      'We embed as an extension of your team — transparent, collaborative, and genuinely invested in outcomes.',
-  },
-  {
-    icon: '🔬',
-    title: 'Engineering Excellence',
-    description:
-      'Rigorous code review, automated testing, and clean architecture are non-negotiables on every project.',
-  },
-];
-
-// ── Team members (static — can be fetched from CMS if needed) ───────────────
-const TEAM = [
-  { name: 'Mohammed Irfan', role: 'Founder & Lead Architect', initials: 'MI' },
-  { name: 'Thouseef Ahmed', role: 'Full-Stack Engineer', initials: 'TA' },
-  { name: 'Aneesa Fathima', role: 'UI/UX Designer', initials: 'AF' },
-  { name: 'Nabil Rahman', role: 'DevOps Engineer', initials: 'NR' },
-];
-
-// ── Tech stack ───────────────────────────────────────────────────────────────
-const TECH = [
-  'Next.js', 'React', 'TypeScript', 'NestJS', 'Node.js',
-  'PostgreSQL', 'Redis', 'Docker', 'AWS', 'Tailwind CSS',
-];
+import {
+  CTASection,
+  HeroSection,
+  ResponsiveGrid,
+  SectionHeader,
+  StatsSection,
+} from '@/components/public';
+import { pagesService } from '@/services/pages.service';
+import {
+  DEFAULT_ABOUT_CONTENT,
+  parseAboutContent,
+  type AboutContentData,
+} from '@/features/admin/AdminAboutPage';
 
 export default function AboutPage() {
+  const [content, setContent] = useState<AboutContentData>(DEFAULT_ABOUT_CONTENT);
+
+  useEffect(() => {
+    pagesService
+      .getAll(1, 50)
+      .then(async (res) => {
+        const list = Array.isArray(res) ? res : res?.data ?? [];
+        const aboutMeta = list.find((p) => p.slug === 'about' && p.status === 'published');
+        if (!aboutMeta) return;
+        const fullPage = await pagesService.getById(aboutMeta.id);
+        if (fullPage?.content) {
+          setContent(parseAboutContent(fullPage.content));
+        }
+      })
+      .catch(() => {
+        // Fallback to default About Us content when not yet edited in /admin/about
+      });
+  }, []);
+
   return (
-    <>
+    <div className="min-h-screen bg-surface-canvas text-navy-ink">
       <Navbar />
 
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-gray-900 to-brand-900 py-20 text-white">
-        <div className="container-custom text-center">
-          <span className="mb-4 inline-block rounded-full bg-brand-700/60 px-4 py-1.5 text-sm font-medium text-brand-200 ring-1 ring-brand-600/50">
-            About INTAM SOLUTIONS
-          </span>
-          <h1 className="mb-4 text-4xl font-bold lg:text-5xl">
-            Enterprise Software,{' '}
-            <span className="text-brand-300">Human-Centred</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg text-gray-300 leading-relaxed">
-            We are a team of engineers and designers who believe great software changes businesses.
-            Since 2019, we have partnered with organisations across the GCC to build systems that last.
-          </p>
-        </div>
-      </section>
+      <main className="min-h-[70vh]">
+        {/* ── 1. Enterprise Company Hero ─────────────────────────────────── */}
+        <HeroSection
+          breadcrumbs={[{ label: 'About' }]}
+          eyebrow={content.eyebrow}
+          title={content.heading}
+          highlight={content.highlight}
+          description={content.introduction}
+          primaryCta={{ label: 'Talk to Our Team', href: '/contact' }}
+          secondaryCta={{ label: 'Explore Products', href: '/products' }}
+          asideSubtitle="How We Work"
+          asideTitle="Plan for the Whole Site"
+          asideSteps={[
+            { step: '1', label: 'Understand the space & security risks' },
+            { step: '2', label: 'Match & integrate dependable systems' },
+            { step: '3', label: 'Support performance through the lifecycle' },
+          ]}
+        />
 
-      {/* ── Our Story ────────────────────────────────────────────────────── */}
-      <section className="bg-white py-20">
-        <div className="container-custom">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="mb-6 text-3xl font-bold text-gray-900">Our Story</h2>
-            <div className="space-y-4 text-gray-600 leading-relaxed">
-              <p>
-                INTAM SOLUTIONS was founded with a single belief: that high-quality software should not
-                be the exclusive privilege of large corporations. We started as a small consulting team
-                helping local businesses digitise their operations, and have since grown into a full-service
-                software development house.
-              </p>
-              <p>
-                Today our team of engineers, designers, and product strategists delivers everything from
-                custom web applications and mobile platforms to AI-powered automation systems and
-                enterprise integrations.
-              </p>
-              <p>
-                We work with clients ranging from early-stage startups to established enterprises —
-                always with the same commitment to quality, transparency, and long-term partnership.
-              </p>
+        {/* ── 2. Company Highlights Strip ────────────────────────────────── */}
+        <StatsSection
+          stats={[
+            { label: 'Core Engineering Domains', value: `${Math.max(content.values.length, 4)}` },
+            { label: 'Integrated Technologies', value: `${Math.max(content.techStack.length, 6)}+` },
+            { label: 'Leadership & Specialists', value: `${Math.max(content.team.length, 4)}+` },
+            { label: 'Lifecycle AMC Coverage', value: '24/7' },
+          ]}
+        />
+
+        {/* ── 3. Company Story, Mission & Vision ─────────────────────────── */}
+        <section className="border-b border-[#e2eaf5] bg-white py-16">
+          <div className="container-custom grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+            <div>
+              <p className="section-kicker mb-2">Company Overview</p>
+              <h2 className="mb-4 text-[clamp(1.65rem,3.1vw,2.25rem)] font-extrabold leading-[1.16] tracking-[-0.03em] text-navy-heading">
+                {content.storyTitle}
+              </h2>
+              <div className="space-y-4 text-[0.98rem] leading-[1.78] text-[#44546d]">
+                <p>{content.storyParagraph1}</p>
+                <p>{content.storyParagraph2}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              {content.mission && (
+                <article className="rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f5f9ff] to-white p-6 shadow-card">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-white">
+                      <Compass size={19} />
+                    </span>
+                    <h3 className="text-base font-extrabold uppercase tracking-wider text-navy-ink">
+                      Our Mission
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#44546d]">{content.mission}</p>
+                </article>
+              )}
+
+              {content.vision && (
+                <article className="rounded-2xl border border-[#d6e4f7] bg-gradient-to-br from-[#f5f9ff] to-white p-6 shadow-card">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-mid text-brand-300">
+                      <Eye size={19} />
+                    </span>
+                    <h3 className="text-base font-extrabold uppercase tracking-wider text-navy-ink">
+                      Our Vision
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#44546d]">{content.vision}</p>
+                </article>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Values ───────────────────────────────────────────────────────── */}
-      <section className="bg-gray-50 py-20">
-        <div className="container-custom">
-          <h2 className="mb-12 text-center text-3xl font-bold text-gray-900">What We Stand For</h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map((v) => (
-              <div
-                key={v.title}
-                className="rounded-xl bg-white p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-              >
-                <div className="mb-3 text-3xl">{v.icon}</div>
-                <h3 className="mb-2 font-semibold text-gray-900">{v.title}</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">{v.description}</p>
-              </div>
+        {/* ── 4. Core Values & Guiding Principles ────────────────────────── */}
+        <section className="container-custom py-16">
+          <SectionHeader
+            kicker="Core Values"
+            title="Clear Planning. Dependable Systems."
+            description="From the first site conversation to ongoing maintenance and software scaling, these principles guide how we engineer every solution."
+          />
+
+          <ResponsiveGrid cols={4}>
+            {content.values.map((v) => (
+              <article key={v.title} className="intam-card min-h-[250px] p-6">
+                <span
+                  aria-hidden="true"
+                  className="mb-4 grid h-12 w-12 place-items-center rounded-xl border border-brand-100 bg-surface-sky text-xl font-bold text-brand-700"
+                >
+                  {v.icon || <ShieldCheck size={20} />}
+                </span>
+                <h3 className="text-[1.12rem] font-extrabold tracking-[-0.012em] text-navy-ink">
+                  {v.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.7] text-[#44546d]">{v.description}</p>
+                {v.tags && v.tags.length > 0 && (
+                  <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                    {v.tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-[6px] border border-[#e3eaf6] bg-[#f6f9fe] px-2.5 py-1 text-xs font-semibold text-[#35508a]"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
             ))}
-          </div>
-        </div>
-      </section>
+          </ResponsiveGrid>
+        </section>
 
-      {/* ── Team ─────────────────────────────────────────────────────────── */}
-      <section className="bg-white py-20">
-        <div className="container-custom">
-          <h2 className="mb-12 text-center text-3xl font-bold text-gray-900">Meet the Team</h2>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((member) => (
-              <div key={member.name} className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-brand-700 text-xl font-bold shadow-sm">
-                  {member.initials}
+        {/* ── 5. Capabilities & Leadership Team ──────────────────────────── */}
+        <section className="border-t border-[#e2eaf5] bg-white py-16">
+          <div className="container-custom grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <div>
+              <p className="section-kicker mb-2">Technical Capabilities</p>
+              <h2 className="mb-3 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-navy-heading">
+                Domains &amp; Technologies We Deliver
+              </h2>
+              <p className="mb-5 text-sm leading-relaxed text-[#44546d]">
+                Our multidisciplinary team combines field electronic security engineering with
+                full-stack cloud and IoT software development:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {content.techStack.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-lg border border-[#dbe6f6] bg-[#f6f9fe] px-3.5 py-2 text-xs font-bold text-[#2b4475]"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {Array.isArray(content.team) && content.team.length > 0 && (
+              <div>
+                <p className="section-kicker mb-2">Leadership &amp; Specialists</p>
+                <h2 className="mb-4 text-[clamp(1.5rem,2.8vw,2rem)] font-extrabold tracking-[-0.025em] text-navy-heading">
+                  The Team Behind INTAM SOLUTIONS
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {content.team.map((member) => (
+                    <div
+                      key={member.name}
+                      className="flex items-center gap-3.5 rounded-2xl border border-[#e2eaf5] bg-[#f8fafd] p-4 transition hover:border-brand-200 hover:bg-white hover:shadow-card"
+                    >
+                      <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-base font-extrabold text-white shadow-sm">
+                        {member.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <strong className="block truncate text-sm font-extrabold text-navy-ink">
+                          {member.name}
+                        </strong>
+                        <small className="text-xs font-medium text-[#526078]">{member.role}</small>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <h3 className="font-semibold text-gray-900">{member.name}</h3>
-                <p className="text-sm text-gray-500 mt-0.5">{member.role}</p>
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Tech Stack ───────────────────────────────────────────────────── */}
-      <section className="bg-gray-50 py-16">
-        <div className="container-custom text-center">
-          <h2 className="mb-8 text-2xl font-bold text-gray-900">Our Technology Stack</h2>
-          <div className="flex flex-wrap justify-center gap-3">
-            {TECH.map((t) => (
-              <span
-                key={t}
-                className="rounded-full bg-white px-5 py-2 text-sm font-medium text-gray-700 shadow-sm border border-gray-200 hover:border-brand-300 transition-colors"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
-      <section className="bg-brand-800 py-16 text-white">
-        <div className="container-custom text-center">
-          <h2 className="mb-4 text-3xl font-bold">Work With Us</h2>
-          <p className="mb-8 text-brand-200 max-w-xl mx-auto">
-            Have a project in mind? We'd love to hear about it. Let's build something remarkable together.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-block rounded-xl bg-white px-8 py-3.5 text-sm font-semibold text-brand-900 hover:bg-brand-50 transition-colors shadow-lg"
-          >
-            Start a Conversation
-          </Link>
-        </div>
-      </section>
+        {/* ── 6. Contact CTA ─────────────────────────────────────────────── */}
+        <CTASection
+          eyebrow="Let’s Talk About Your Site"
+          title="Start With an Engineering Conversation"
+          description="Tell us about your security, automation, or software goals and our team will recommend a clear, practical path forward."
+          primaryLabel="Contact Our Team"
+          primaryHref="/contact"
+          secondaryLabel="View Open Careers"
+          secondaryHref="/careers"
+        />
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

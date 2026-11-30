@@ -11,9 +11,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, helperText, id, ...props }, ref) => {
     const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
+          <label
+            htmlFor={inputId}
+            className="text-xs font-bold tracking-tight text-[#344258]"
+          >
             {label}
           </label>
         )}
@@ -21,14 +24,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           ref={ref}
           className={cn(
-            'rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm',
-            'focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500',
-            error && 'border-red-500 focus:border-red-500 focus:ring-red-500',
+            'w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-sm text-gray-900 shadow-sm outline-none',
+            'placeholder:text-[#a0aaba] transition-all duration-150',
+            'focus:border-brand-500 focus:bg-white focus:ring-[3px] focus:ring-brand-600/10',
+            error && 'border-red-500 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15',
             className,
           )}
           {...props}
         />
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs font-medium text-red-600">{error}</p>}
         {helperText && !error && <p className="text-xs text-gray-500">{helperText}</p>}
       </div>
     );

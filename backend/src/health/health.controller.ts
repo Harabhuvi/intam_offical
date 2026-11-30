@@ -38,13 +38,12 @@ export class HealthController {
   @Get()
   @Public()
   @HealthCheck()
-  @ApiOperation({ summary: 'Full health check (app + DB + memory + disk)' })
+  @ApiOperation({ summary: 'Full health check (app + DB + memory)' })
   check() {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.memory.checkHeap('memory_heap', 300 * 1024 * 1024),   // 300 MB
       () => this.memory.checkRSS('memory_rss',   512 * 1024 * 1024),   // 512 MB
-      () => this.disk.checkStorage('disk', { thresholdPercent: 0.9, path: '/' }),
     ]);
   }
 

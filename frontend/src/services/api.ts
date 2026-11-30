@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
+import axios, { type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 
 /**
  * API Client — Module 1: Authentication prerequisite
@@ -6,12 +6,8 @@ import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
  * Base URL includes /api/v1 prefix to match NestJS global prefix.
  * Interceptors:
  *   - Request:  Attach JWT from localStorage
- *   - Response: Handle 401 → redirect to login; unwrap { success, data } envelope
- *
- * The backend ResponseInterceptor wraps all responses in:
- *   { success: true, data: T, timestamp: string }
- *
- * We unwrap here so all service callers receive T directly.
+ *   - Response: Unwrap { success, data } envelope; on 401 attempt automatic
+ *               refresh token rotation once before redirecting to /admin or /login.
  */
 const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000') + '/api/v1';
 
@@ -34,26 +30,80 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+interface RetryableConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+let refreshPromise: Promise<string | null> | null = null;
+
+async function tryRefreshAccessToken(): Promise<string | null> {
+  if (typeof window === 'undefined') return null;
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) return null;
+
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${BASE_URL}/auth/refresh`, { refreshToken }, { timeout: 10_000 })
+      .then((res) => {
+        const payload = res.data && 'data' in res.data ? res.data.data : res.data;
+        const newAccess: string | undefined = payload?.accessToken;
+        const newRefresh: string | undefined = payload?.refreshToken;
+        if (newAccess) {
+          localStorage.setItem('accessToken', newAccess);
+          if (newRefresh) localStorage.setItem('refreshToken', newRefresh);
+          return newAccess;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
 // ── Response interceptor: unwrap envelope + handle auth errors ───────────────
 apiClient.interceptors.response.use(
   (response) => {
-    // Backend wraps all responses: { success: true, data: T, timestamp }
-    // Unwrap to return T directly so callers never see the envelope.
     if (response.data && 'data' in response.data) {
       response.data = response.data.data;
     }
     return response;
   },
   async (error) => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
-      // Clear stale token and redirect to login
+    const originalConfig = error.config as RetryableConfig | undefined;
+    const isAuthEndpoint =
+      originalConfig?.url?.includes('/auth/login') ||
+      originalConfig?.url?.includes('/auth/refresh');
+
+    if (
+      error.response?.status === 401 &&
+      typeof window !== 'undefined' &&
+      originalConfig &&
+      !originalConfig._retry &&
+      !isAuthEndpoint
+    ) {
+      originalConfig._retry = true;
+      const newAccessToken = await tryRefreshAccessToken();
+      if (newAccessToken) {
+        originalConfig.headers.Authorization = `Bearer ${newAccessToken}`;
+        return apiClient(originalConfig);
+      }
+
+      // Refresh failed or unavailable: clear credentials and redirect
       localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       sessionStorage.clear();
-      if (!window.location.pathname.includes('/login')) {
+      const path = window.location.pathname;
+      if (path.startsWith('/admin') && path !== '/admin') {
+        window.location.href = '/admin';
+      } else if (!path.includes('/login') && path !== '/admin') {
         window.location.href = '/login';
       }
     }
-    // Unwrap validation errors for nicer UX
+
     const message =
       error.response?.data?.message ||
       error.response?.data?.error ||

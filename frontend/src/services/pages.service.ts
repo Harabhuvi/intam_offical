@@ -1,12 +1,19 @@
 import { get, post, patch, del } from './api';
 import type { Page, PaginatedResponse } from '@/types';
 
+function buildQuery(page = 1, limit = 10, search?: string, status?: string): string {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search?.trim()) params.set('search', search.trim());
+  if (status && status !== 'all') params.set('status', status);
+  return params.toString();
+}
+
 /**
- * pagesService — Module 3: Pages / CMS
+ * pagesService — Module 3: Pages / CMS (Blogs, About Us, Footer content)
  */
 export const pagesService = {
-  getAll: (page = 1, limit = 10) =>
-    get<PaginatedResponse<Page>>(`/pages?page=${page}&limit=${limit}`),
+  getAll: (page = 1, limit = 10, search?: string, status?: string) =>
+    get<PaginatedResponse<Page>>(`/pages?${buildQuery(page, limit, search, status)}`),
 
   getBySlug: (slug: string) =>
     get<Page>(`/pages/slug/${slug}`),
@@ -22,6 +29,9 @@ export const pagesService = {
 
   publish: (id: string) =>
     post<Page>(`/pages/${id}/publish`, {}),
+
+  unpublish: (id: string) =>
+    post<Page>(`/pages/${id}/unpublish`, {}),
 
   delete: (id: string) =>
     del<void>(`/pages/${id}`),

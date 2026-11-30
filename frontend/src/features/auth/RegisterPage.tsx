@@ -7,18 +7,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth.service';
 
-/**
- * RegisterPage — Module 2: Users (Registration)
- *
- * OOP: Encapsulation — form state managed locally; auth tokens stored in
- *   localStorage only after a successful API response.
- * DSA: N/A — single-record write.
- * Validation: zod schema (client) + NestJS ValidationPipe (server).
- *
- * On success: tokens → localStorage, redirect to dashboard or home.
- * On failure: displays server error message beneath the submit button.
- */
-
 const schema = z
   .object({
     firstName:       z.string().min(1, 'First name is required').max(50),
@@ -48,22 +36,21 @@ function InputField({
   registration: ReturnType<ReturnType<typeof useForm<FormData>>['register']>;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="block text-[0.82rem] font-semibold text-gray-700">
         {label}
       </label>
       <input
         id={id}
         type={type}
-        className={`w-full rounded-lg border px-4 py-2.5 text-sm text-gray-900 outline-none
-          transition-colors placeholder:text-gray-400
-          ${error
+        className={`w-full rounded-DEFAULT border-[1.5px] px-3.5 py-2.5 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 ${
+          error
             ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-200'
-            : 'border-gray-300 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100'
-          }`}
+            : 'border-gray-300 bg-white focus:border-brand-600 focus:ring-[3px] focus:ring-brand-600/12'
+        }`}
         {...registration}
       />
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-0.5 text-xs font-medium text-red-600">{error}</p>}
     </div>
   );
 }
@@ -88,7 +75,6 @@ export default function RegisterPage() {
         password:  data.password,
       });
 
-      // Persist tokens — useAuth hook reads from localStorage on next mount
       if (typeof window !== 'undefined') {
         localStorage.setItem('accessToken', tokens.accessToken);
         if (tokens.refreshToken) {
@@ -96,7 +82,6 @@ export default function RegisterPage() {
         }
       }
 
-      // Redirect admin to dashboard, regular user to home
       router.push(user.role === 'admin' ? '/admin' : '/');
     } catch (err: unknown) {
       const msg =
@@ -107,21 +92,47 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* ── Card ───────────────────────────────────────────────────── */}
-        <div className="rounded-2xl bg-white px-8 py-10 shadow-lg border border-gray-100">
-          {/* Logo / brand */}
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white font-bold text-lg shadow">
-              IS
+    <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#0f172a_0%,#1e3a8a_100%)] px-4 py-12">
+      <div className="w-full max-w-[440px]">
+        <div className="rounded-2xl bg-white px-7 py-9 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:px-9">
+          {/* Reference Brand Header */}
+          <Link href="/" className="mb-6 flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-brand-50">
+              <svg
+                className="h-8 w-8"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <rect width="48" height="48" rx="10" fill="#1e3a8a" />
+                <path
+                  d="M24 8L10 14v10c0 8.4 5.9 16.3 14 18 8.1-1.7 14-9.6 14-18V14L24 8z"
+                  fill="#3b82f6"
+                />
+                <path
+                  d="M20 24l3 3 6-6"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Create Account</h1>
-            <p className="mt-1 text-sm text-gray-500">Join INTAM SOLUTIONS</p>
-          </div>
+            <div>
+              <p className="text-[0.88rem] font-extrabold tracking-[1px] text-navy">
+                INTAM SOLUTIONS
+              </p>
+              <p className="text-[0.7rem] text-gray-500">
+                Smart Security. Intelligent Automation.
+              </p>
+            </div>
+          </Link>
+
+          <h1 className="mb-1 text-[1.4rem] font-extrabold text-gray-900">Create Account</h1>
+          <p className="mb-6 text-[0.82rem] text-gray-500">Join the INTAM SOLUTIONS platform</p>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-            {/* Name row */}
             <div className="grid grid-cols-2 gap-3">
               <InputField
                 label="First Name"
@@ -161,9 +172,8 @@ export default function RegisterPage() {
               registration={register('confirmPassword')}
             />
 
-            {/* Server-side error */}
             {serverError && (
-              <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-DEFAULT border border-red-300 bg-red-50 px-3.5 py-2.5 text-[0.83rem] text-red-700">
                 {serverError}
               </div>
             )}
@@ -171,34 +181,21 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white
-                hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
-                disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              className="mt-1 flex min-h-[48px] w-full items-center justify-center rounded-DEFAULT bg-brand-600 px-4 py-3 text-[0.95rem] font-bold text-white transition hover:-translate-y-[1px] hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {isSubmitting ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
-                  </svg>
-                  Creating Account…
-                </span>
-              ) : (
-                'Create Account'
-              )}
+              {isSubmitting ? 'Creating Account…' : 'Create Account'}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-gray-500">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">
+            <Link href="/login" className="font-bold text-brand-600 hover:underline">
               Sign In
             </Link>
           </p>
         </div>
 
-        {/* Footer note */}
-        <p className="mt-4 text-center text-xs text-gray-400">
+        <p className="mt-4 text-center text-xs text-slate-300">
           By creating an account you agree to our Terms of Service and Privacy Policy.
         </p>
       </div>

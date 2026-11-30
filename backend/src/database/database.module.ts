@@ -25,9 +25,9 @@ import { dataSourceOptions } from './data-source';
         // Runtime overrides from NestJS ConfigService
         // (ConfigService reads .env through NestJS ConfigModule, same values)
         password:    config.get<string>('app.database.password'),
-        logging:     config.get<boolean>('app.database.logging', true)
-          ? (config.get<string>('app.nodeEnv') === 'production' ? ['error', 'warn'] : true)
-          : false,
+        logging:     config.get<string>('app.nodeEnv') === 'production'
+          ? ['error', 'warn']
+          : config.get<boolean>('app.database.logging', true),
         synchronize: config.get<boolean>('app.database.sync', false)
                      && config.get<string>('app.nodeEnv') !== 'production',
 
