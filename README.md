@@ -2,6 +2,8 @@
 
 # LIVE -> https://intam-offical.vercel.app
 
+# pdf (Complete Look) -> https://drive.google.com/file/d/1nsemsfRkxalI7vSYM5A4__6djelRxtpn/view?usp=drive_link
+
 A production-grade full-stack web platform for **INTAM SOLUTIONS**, built with
 Next.js (frontend) and NestJS (backend).
 
