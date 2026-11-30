@@ -25,7 +25,7 @@ import {
   PublicLoadingGrid,
   ResponsiveGrid,
   SectionHeader,
-  ServiceCard,
+  ServiceCurvedArchCarousel,
   StatsSection,
 } from '@/components/public';
 import { servicesService } from '@/services/services.service';
@@ -393,7 +393,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 3. Featured Services (Scale-Up & Elevation Bloom) ──────────── */}
+        {/* ── 3. Featured Services (Interactive Curved Arch Carousel) ────── */}
         <section className="section-padding overflow-x-hidden bg-surface-canvas">
           <div className="container-custom">
             <SectionHeader
@@ -411,24 +411,7 @@ export default function HomePage() {
                 No services listed yet.
               </div>
             ) : (
-              <ResponsiveGrid cols={3}>
-                {services.map((s, idx) => (
-                  <motion.div
-                    key={s.id}
-                    initial={{ scale: 0.92, y: 28, opacity: 0 }}
-                    whileInView={{ scale: 1, y: 0, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{
-                      duration: 0.52,
-                      delay: (idx % 3) * 0.11,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="flex h-full"
-                  >
-                    <ServiceCard service={s} />
-                  </motion.div>
-                ))}
-              </ResponsiveGrid>
+              <ServiceCurvedArchCarousel services={services} />
             )}
           </div>
         </section>
