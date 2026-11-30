@@ -47,10 +47,23 @@ async function bootstrap() {
     }),
   );
 
-  // ── CORS ───────────────────────────────────────────────────────────────────
-  const origins = config.get<string>('ALLOWED_ORIGINS', 'http://localhost:3000');
+  // ── CORS (supports exact origins and safe subdomain wildcards like https://intam-offical-*.vercel.app) ──
+  const rawOrigins = config
+    .get<string>('ALLOWED_ORIGINS', 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const compiledOrigins: (string | RegExp)[] = rawOrigins.map((pattern) => {
+    if (!pattern.includes('*')) return pattern;
+    const escaped = pattern
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*/g, '[a-zA-Z0-9-]+');
+    return new RegExp(`^${escaped}$`);
+  });
+
   app.enableCors({
-    origin: origins.split(',').map((o) => o.trim()),
+    origin: compiledOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

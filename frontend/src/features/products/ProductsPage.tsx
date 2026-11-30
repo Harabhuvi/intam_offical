@@ -212,7 +212,7 @@ export default function ProductsPage() {
             </div>
 
             {/* Hero Showcase Visual */}
-            <div className="relative grid min-h-[340px] place-items-center">
+            <div className="relative flex min-h-[340px] flex-col items-center justify-center gap-4">
               <div className="pointer-events-none absolute aspect-square w-[min(100%,380px)] rounded-full border border-brand-600/15 shadow-[0_0_0_28px_rgba(255,255,255,0.22),0_0_0_58px_rgba(37,99,235,0.035)]" />
               <div className="pointer-events-none absolute aspect-square w-[min(78%,300px)] rounded-full border border-dashed border-brand-600/20 opacity-70" />
 
@@ -272,7 +272,7 @@ export default function ProductsPage() {
                 </div>
               )}
 
-              <div className="absolute right-0 bottom-2 z-20 hidden max-w-[290px] items-center gap-2.5 rounded-[15px] border border-[#dae6f5] bg-white/95 px-3 py-2.5 shadow-[0_12px_30px_rgba(35,74,132,0.12)] sm:flex">
+              <div className="relative z-20 hidden w-[min(100%,350px)] items-center justify-between gap-2.5 rounded-[15px] border border-[#dae6f5] bg-white/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(35,74,132,0.12)] sm:flex">
                 <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px] border border-brand-100 bg-brand-50 text-brand-600">
                   <CircleHelp size={17} />
                 </span>

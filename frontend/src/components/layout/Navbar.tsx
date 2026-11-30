@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import * as NextNavigation from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X, Search, ChevronDown, ArrowRight } from 'lucide-react';
 
 interface NavChild {
@@ -64,7 +64,6 @@ const navLinks: NavItem[] = [
   { label: 'Careers', href: '/careers' },
   { label: 'Blogs', href: '/blog' },
   { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
 ];
 
 const useSafePathname: () => string =
@@ -81,9 +80,35 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const lastScrollY = useRef(0);
 
   const pathname = useSafePathname();
   const router = useSafeRouter();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    lastScrollY.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY.current;
+
+      if (currentY <= 36) {
+        setHiddenOnScroll(false);
+      } else if (delta > 6 && !menuOpen) {
+        setHiddenOnScroll(true);
+        setOpenDropdown(null);
+      } else if (delta < -6) {
+        setHiddenOnScroll(false);
+      }
+
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [menuOpen]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,11 +128,13 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <header
-      className={
+      className={`${
         overlay
           ? 'fixed inset-x-0 top-0 z-50 bg-transparent pt-2'
           : 'sticky top-0 z-50 bg-transparent pt-2 pb-1'
-      }
+      } transition-all duration-300 ease-out ${
+        hiddenOnScroll ? '-translate-y-[120%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+      }`}
     >
       <div className="mx-auto flex w-[calc(100%-1.5rem)] max-w-[1360px] flex-col rounded-[22px] border border-white/90 bg-white/90 px-4 py-2.5 shadow-shell backdrop-blur-xl sm:w-[calc(100%-2rem)] md:px-6">
         <div className="flex w-full items-center justify-between gap-3">
