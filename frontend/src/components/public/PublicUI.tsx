@@ -9,6 +9,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Code2,
@@ -240,11 +241,11 @@ export function HeroSection({
   return (
     <section className="info-hero-surface mt-2">
       <div
-        className={`container-custom relative z-10 grid items-center gap-10 py-14 lg:py-20 ${
-          hasAside ? 'lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16' : ''
+        className={`relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-14 lg:py-20 ${
+          hasAside ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] lg:gap-12' : ''
         }`}
       >
-        <div className="max-w-[680px] text-left">
+        <div className="min-w-0 max-w-[680px] text-left">
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} variant="dark" />}
           <p className="eyebrow-line mb-3.5">{eyebrow}</p>
           <h1 className="text-[clamp(2.15rem,4.6vw,3.45rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -648,16 +649,26 @@ export function ServiceCard({
   );
 }
 
-// ── 9. ProjectCard ──────────────────────────────────────────────────────────
+// ── 9. ProjectCard & ProjectCoverflowCarousel ───────────────────────────────
 export function ProjectCard({
   project,
   onViewDetails,
+  isActive = false,
+  className = '',
 }: {
   project: Project;
   onViewDetails?: (project: Project) => void;
+  isActive?: boolean;
+  className?: string;
 }) {
   return (
-    <article className="intam-card group flex flex-col overflow-hidden">
+    <article
+      className={`intam-card group flex flex-col overflow-hidden ${
+        isActive
+          ? 'border-brand-300/90 shadow-[0_26px_58px_rgba(15,27,51,0.18)] ring-1 ring-brand-500/15 before:scale-x-100'
+          : ''
+      } ${className}`}
+    >
       {/* Thumbnail */}
       <div className="relative h-52 overflow-hidden bg-navy-deep">
         {resolveImageUrl(project.imageUrl) ? (
@@ -691,7 +702,11 @@ export function ProjectCard({
           </p>
         )}
 
-        <h3 className="text-[1.12rem] font-extrabold tracking-[-0.015em] text-navy-ink transition-colors group-hover:text-brand-600">
+        <h3
+          className={`text-[1.12rem] font-extrabold tracking-[-0.015em] transition-colors group-hover:text-brand-600 ${
+            isActive ? 'text-brand-600' : 'text-navy-ink'
+          }`}
+        >
           {project.title}
         </h3>
 
@@ -740,6 +755,292 @@ export function ProjectCard({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * Overlapping Stacked Carousel (Coverflow / 3D Depth Slider) for Project Cards.
+ *
+ * - Center card sits at full scale & foreground z-index with elevated shadow.
+ * - Neighboring left/right cards overlap behind the center card with 3D Y-axis
+ *   perspective rotation, scale depth, and click-to-center navigation.
+ * - Supports circular wrap-around, keyboard arrows, touch/pointer swipe, and
+ *   hover-paused auto-rotation.
+ */
+export function ProjectCoverflowCarousel({
+  projects,
+  onViewDetails,
+  autoPlayMs = 5500,
+}: {
+  projects: Project[];
+  onViewDetails?: (project: Project) => void;
+  autoPlayMs?: number;
+}) {
+  const count = projects.length;
+  const [activeIndex, setActiveIndex] = React.useState<number>(() => (count >= 3 ? 1 : 0));
+  const [isPaused, setIsPaused] = React.useState(false);
+  const pointerStartX = React.useRef<number | null>(null);
+  const didInitCenter = React.useRef(count >= 3);
+
+  React.useEffect(() => {
+    if (count >= 3 && !didInitCenter.current) {
+      didInitCenter.current = true;
+      setActiveIndex(1);
+    } else if (count > 0 && activeIndex >= count) {
+      setActiveIndex(0);
+    }
+  }, [count, activeIndex]);
+
+  const safeActive = count > 0 ? ((activeIndex % count) + count) % count : 0;
+
+  const goNext = React.useCallback(() => {
+    if (count <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % count);
+  }, [count]);
+
+  const goPrev = React.useCallback(() => {
+    if (count <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  }, [count]);
+
+  React.useEffect(() => {
+    if (count <= 1 || isPaused || autoPlayMs <= 0) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(goNext, autoPlayMs);
+    return () => window.clearInterval(timer);
+  }, [count, isPaused, autoPlayMs, goNext]);
+
+  if (count === 0) return null;
+
+  const getCircularOffset = (index: number): number => {
+    if (count === 1) return 0;
+    if (count === 2) {
+      if (index === safeActive) return 0;
+      return index > safeActive ? 1 : -1;
+    }
+    let diff = (index - safeActive) % count;
+    if (diff < 0) diff += count;
+    if (diff > Math.floor(count / 2)) {
+      diff -= count;
+    }
+    return diff;
+  };
+
+  const getSlideStyle = (offset: number): React.CSSProperties => {
+    if (offset === 0) {
+      return {
+        transform: 'translate3d(0, 0, 0) scale(1) rotateY(0deg)',
+        zIndex: 30,
+        opacity: 1,
+        filter: 'none',
+      };
+    }
+    if (offset === -1) {
+      return {
+        transform:
+          'translate3d(calc(var(--cf-offset-1) * -1), 10px, -95px) scale(0.87) rotateY(var(--cf-rot-1))',
+        zIndex: 20,
+        opacity: 0.84,
+        filter: 'brightness(0.97)',
+      };
+    }
+    if (offset === 1) {
+      return {
+        transform:
+          'translate3d(var(--cf-offset-1), 10px, -95px) scale(0.87) rotateY(calc(var(--cf-rot-1) * -1))',
+        zIndex: 20,
+        opacity: 0.84,
+        filter: 'brightness(0.97)',
+      };
+    }
+    if (offset === -2) {
+      return {
+        transform:
+          'translate3d(calc(var(--cf-offset-2) * -1), 20px, -190px) scale(0.75) rotateY(var(--cf-rot-2))',
+        zIndex: 10,
+        opacity: 0.45,
+        filter: 'brightness(0.94)',
+      };
+    }
+    if (offset === 2) {
+      return {
+        transform:
+          'translate3d(var(--cf-offset-2), 20px, -190px) scale(0.75) rotateY(calc(var(--cf-rot-2) * -1))',
+        zIndex: 10,
+        opacity: 0.45,
+        filter: 'brightness(0.94)',
+      };
+    }
+    return {
+      transform: `translate3d(${offset < 0 ? '-120%' : '120%'}, 24px, -260px) scale(0.66)`,
+      zIndex: 1,
+      opacity: 0,
+      pointerEvents: 'none',
+    };
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null) return;
+    const deltaX = e.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(deltaX) >= 42) {
+      if (deltaX < 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+  };
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured Projects Coverflow Carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
+      className="relative select-none outline-none"
+    >
+      {/* 3D Overlapping Stage */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        className="coverflow-stage relative overflow-hidden py-4 sm:py-6"
+      >
+        {/* Floating Side Arrow Controls (Desktop/Tablet) */}
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous project"
+              className="absolute left-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#d6e3f5] bg-white/95 text-navy-ink shadow-[0_10px_28px_rgba(15,27,51,0.12)] backdrop-blur-md transition duration-200 hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 md:grid lg:left-3"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next project"
+              className="absolute right-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#d6e3f5] bg-white/95 text-navy-ink shadow-[0_10px_28px_rgba(15,27,51,0.12)] backdrop-blur-md transition duration-200 hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 md:grid lg:right-3"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
+
+        {/* Stacked Single-Cell Grid Deck */}
+        <div className="relative z-10 grid place-items-center">
+          {projects.map((project, idx) => {
+            const offset = getCircularOffset(idx);
+            const isCenter = offset === 0;
+            const isVisibleNeighbor = Math.abs(offset) <= 2;
+
+            return (
+              <div
+                key={project.id}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${idx + 1} of ${count}: ${project.title}`}
+                aria-hidden={!isVisibleNeighbor}
+                style={getSlideStyle(offset)}
+                onClick={
+                  !isCenter && isVisibleNeighbor
+                    ? (e) => {
+                        e.preventDefault();
+                        setActiveIndex(idx);
+                      }
+                    : undefined
+                }
+                className={`coverflow-slide flex h-full w-[84vw] max-w-[380px] self-stretch sm:max-w-[410px] lg:max-w-[430px] ${
+                  !isCenter && isVisibleNeighbor ? 'cursor-pointer' : ''
+                }`}
+              >
+                <ProjectCard
+                  project={project}
+                  onViewDetails={onViewDetails}
+                  isActive={isCenter}
+                  className={`w-full ${
+                    !isCenter
+                      ? 'pointer-events-none border-[#d8e3f2] shadow-[0_14px_34px_rgba(15,27,51,0.09)] hover:translate-y-0'
+                      : ''
+                  }`}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom Controls: Prev / Pill Indicators / Counter / Next */}
+      {count > 1 && (
+        <div className="mt-5 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous slide"
+            className="grid h-9 w-9 place-items-center rounded-full border border-[#d6e3f5] bg-white text-navy-ink shadow-sm transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 md:hidden"
+          >
+            <ChevronLeft size={17} />
+          </button>
+
+          <div className="flex items-center gap-2 rounded-full border border-[#dce6f5] bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-sm">
+            {projects.map((p, idx) => {
+              const active = idx === safeActive;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`Show project: ${p.title}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    active
+                      ? 'w-8 bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.16)]'
+                      : 'w-2.5 bg-[#c5d4ea] hover:bg-brand-400'
+                  }`}
+                />
+              );
+            })}
+            <span className="ml-1.5 border-l border-[#e2eaf5] pl-2.5 text-[0.72rem] font-extrabold tabular-nums tracking-wider text-[#526078]">
+              {String(safeActive + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next slide"
+            className="grid h-9 w-9 place-items-center rounded-full border border-[#d6e3f5] bg-white text-navy-ink shadow-sm transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 md:hidden"
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

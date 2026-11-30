@@ -22,7 +22,7 @@ import {
   BlogCard,
   CTASection,
   ProductCard,
-  ProjectCard,
+  ProjectCoverflowCarousel,
   PublicLoadingGrid,
   ResponsiveGrid,
   SectionHeader,
@@ -163,8 +163,8 @@ export default function HomePage() {
 
       <main>
         {/* ── 1. Enterprise Hero Section ─────────────────────────────────── */}
-        <section className="w-full bg-surface-hero" aria-label="INTAM SOLUTIONS Hero">
-          <div className="relative flex min-h-[600px] flex-col items-center justify-center overflow-hidden bg-navy-deep pt-16 pb-20 text-white lg:min-h-[660px]">
+        <section className="w-full overflow-x-clip bg-surface-hero" aria-label="INTAM SOLUTIONS Hero">
+          <div className="relative flex min-h-[600px] items-center overflow-hidden bg-navy-deep py-16 text-white lg:min-h-[640px] lg:py-20">
             {/* Subtle architectural grid & ambient radial lighting */}
             <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
               <div
@@ -178,70 +178,149 @@ export default function HomePage() {
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11, 23, 48, 0.82) 0%, rgba(11, 23, 48, 0.62) 48%, rgba(11, 23, 48, 0.92) 100%), radial-gradient(ellipse at 50% 35%, rgba(37, 99, 235, 0.32), transparent 68%)',
+                    'linear-gradient(180deg, rgba(11, 23, 48, 0.84) 0%, rgba(11, 23, 48, 0.66) 48%, rgba(11, 23, 48, 0.93) 100%), radial-gradient(ellipse at 35% 35%, rgba(37, 99, 235, 0.32), transparent 68%)',
                 }}
               />
             </div>
 
-            <div className="container-custom relative z-10 flex max-w-[1120px] flex-col items-center text-center">
-              <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
-                <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
-                  INTAM SOLUTIONS
-                </span>
-                <span className="text-[0.82rem] font-bold text-navy-ink">
-                  Electronic Security, Automation &amp; Enterprise Software
-                </span>
+            <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
+              {/* Left Column: Headline & Primary Actions */}
+              <div className="flex min-w-0 flex-col items-start text-left lg:col-span-7">
+                <div className="mb-6 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/25 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.25)]">
+                  <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] text-white">
+                    INTAM SOLUTIONS
+                  </span>
+                  <span className="text-[0.8rem] font-bold text-navy-ink">
+                    Electronic Security, Automation &amp; Enterprise Software
+                  </span>
+                </div>
+
+                <h1 className="mb-5 max-w-[680px] text-[clamp(2.2rem,4.6vw,3.85rem)] font-extrabold leading-[1.07] tracking-[-0.035em] text-white">
+                  Engineering Smarter Security &amp;{' '}
+                  <span className="text-brand-300">Connected Operations</span>
+                </h1>
+
+                <p className="mb-8 max-w-[610px] text-[clamp(1rem,1.45vw,1.15rem)] font-medium leading-[1.68] text-[#d5e0f1]">
+                  We design, deploy, and maintain integrated surveillance, biometric access control,
+                  building automation, and custom software tailored for modern homes, commercial
+                  campuses, and industrial facilities.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
+                  >
+                    Start a Project <ArrowRight size={17} />
+                  </Link>
+                  <Link
+                    href="/products"
+                    className="inline-flex items-center gap-2 rounded-[10px] border border-white/40 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/18"
+                  >
+                    Explore Products <ChevronRight size={17} />
+                  </Link>
+                  <Link
+                    href="/projects"
+                    className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-white/5 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/15"
+                  >
+                    View Delivered Work
+                  </Link>
+                </div>
+
+                <p className="mt-6 inline-flex items-center gap-2.5 text-[0.8rem] font-semibold text-[#b9c8e0]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
+                  />
+                  Trusted turnkey partner for consultation, installation, and lifecycle AMC
+                </p>
               </div>
 
-              <h1 className="mx-auto mb-5 max-w-[920px] text-[clamp(2.35rem,5.6vw,4.5rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
-                Engineering Smarter Security &amp;{' '}
-                <span className="text-brand-300">Connected Operations</span>
-              </h1>
+              {/* Right Column: Constrained Preview Card */}
+              <div className="flex w-full min-w-0 items-center justify-center lg:col-span-5 lg:justify-end">
+                <aside
+                  aria-label="Integrated Site Architecture Preview"
+                  className="w-full max-w-[430px] overflow-hidden rounded-[22px] border border-white/20 bg-white/[0.09] p-6 shadow-panel backdrop-blur-md"
+                >
+                  <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
+                    <div>
+                      <span className="text-[0.66rem] font-extrabold uppercase tracking-[0.14em] text-brand-300">
+                        CommandHub Architecture
+                      </span>
+                      <h2 className="mt-0.5 text-[1.08rem] font-extrabold tracking-[-0.015em] text-white">
+                        Unified Site Operations
+                      </h2>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[0.68rem] font-extrabold text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      24/7 Active
+                    </span>
+                  </div>
 
-              <p className="mx-auto mb-8 max-w-[690px] text-[clamp(1rem,1.6vw,1.2rem)] font-medium leading-[1.68] text-[#d5e0f1]">
-                We design, deploy, and maintain integrated surveillance, biometric access control,
-                building automation, and custom software tailored for modern homes, commercial
-                campuses, and industrial facilities.
-              </p>
+                  <ul className="mt-4 space-y-2.5">
+                    {[
+                      {
+                        icon: ShieldCheck,
+                        label: '4K ColorVu IP Surveillance',
+                        meta: 'AI Perimeter & RAID NVR',
+                      },
+                      {
+                        icon: Lock,
+                        label: 'Touchless Biometric Access',
+                        meta: 'OSDP v2 & Fire Interlock',
+                      },
+                      {
+                        icon: SlidersHorizontal,
+                        label: 'Smart Gate & ANPR Control',
+                        meta: 'UHF RFID & Boom Barriers',
+                      },
+                      {
+                        icon: Network,
+                        label: 'Enterprise Cloud & AMC',
+                        meta: 'PoE++ VLAN & Preventive SLA',
+                      },
+                    ].map(({ icon: ItemIcon, label, meta }) => (
+                      <li
+                        key={label}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-navy-deep/55 px-3.5 py-2.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-400/25 bg-brand-500/20 text-brand-300">
+                            <ItemIcon size={17} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-[0.82rem] font-bold text-white">{label}</p>
+                            <p className="truncate text-[0.7rem] text-[#b8c7df]">{meta}</p>
+                          </div>
+                        </div>
+                        <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
+                      </li>
+                    ))}
+                  </ul>
 
-              <div className="flex flex-wrap justify-center gap-3.5">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-6 py-3.5 text-base font-bold text-white shadow-cta transition duration-200 hover:-translate-y-0.5 hover:bg-brand-500"
-                >
-                  Start a Project <ArrowRight size={17} />
-                </Link>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 rounded-[10px] border border-white/40 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/18"
-                >
-                  Explore Products <ChevronRight size={17} />
-                </Link>
-                <Link
-                  href="/projects"
-                  className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-white/5 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/15"
-                >
-                  View Delivered Work
-                </Link>
+                  <div className="mt-4 flex items-center justify-between border-t border-white/12 pt-3.5 text-xs">
+                    <span className="font-semibold text-[#c5d4ea]">
+                      Single-point engineering &amp; SLA
+                    </span>
+                    <Link
+                      href="/services"
+                      className="inline-flex items-center gap-1 font-extrabold text-brand-300 transition hover:text-white"
+                    >
+                      Explore Scope <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </aside>
               </div>
-
-              <p className="mt-6 inline-flex items-center justify-center gap-2.5 text-[0.8rem] font-semibold text-[#b9c8e0]">
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
-                />
-                Trusted turnkey partner for consultation, installation, and lifecycle AMC
-              </p>
             </div>
           </div>
 
           {/* 5-Column Core Pillar Strip */}
           <div className="relative z-10 border-t border-[#e2eaf5] bg-gradient-to-b from-[#f7faff] to-[#f1f6fd]">
-            <div className="container-custom grid grid-cols-1 gap-3.5 py-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4 lg:py-9">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-3.5 px-6 py-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4 lg:py-9">
               {HERO_FEATURES.map(({ icon: FeatureIcon, title, desc }) => (
                 <div
                   key={title}
-                  className="flex min-h-[140px] flex-col items-start gap-3 rounded-[17px] border border-[#e2eaf5] bg-white p-4.5 shadow-feature transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-feature-hover"
+                  className="flex h-full min-h-[148px] flex-col items-start gap-3 rounded-[17px] border border-[#e2eaf5] bg-white p-5 shadow-feature transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-feature-hover"
                 >
                   <span
                     aria-hidden="true"
@@ -414,11 +493,7 @@ export default function HomePage() {
                 No featured projects yet.
               </div>
             ) : (
-              <ResponsiveGrid cols={3}>
-                {projects.map((p) => (
-                  <ProjectCard key={p.id} project={p} />
-                ))}
-              </ResponsiveGrid>
+              <ProjectCoverflowCarousel projects={projects} />
             )}
           </div>
         </section>

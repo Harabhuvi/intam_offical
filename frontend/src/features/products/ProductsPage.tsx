@@ -173,8 +173,8 @@ export default function ProductsPage() {
       <main className="min-h-[70vh] bg-surface-canvas">
         {/* ── Light Sky Enterprise Product Hero ──────────────────────────── */}
         <section className="light-hero-surface mt-2">
-          <div className="container-custom relative z-10 grid items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.78fr)] lg:gap-16 lg:py-18">
-            <div className="max-w-[660px]">
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-12 lg:py-16">
+            <div className="min-w-0 max-w-[660px]">
               <Breadcrumbs items={[{ label: 'Products' }]} variant="light" />
               <span className="eyebrow-pill">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.12)]" />
@@ -212,7 +212,7 @@ export default function ProductsPage() {
             </div>
 
             {/* Hero Showcase Visual */}
-            <div className="relative flex min-h-[340px] flex-col items-center justify-center gap-4">
+            <div className="relative flex min-w-0 min-h-[340px] flex-col items-center justify-center gap-4">
               <div className="pointer-events-none absolute aspect-square w-[min(100%,380px)] rounded-full border border-brand-600/15 shadow-[0_0_0_28px_rgba(255,255,255,0.22),0_0_0_58px_rgba(37,99,235,0.035)]" />
               <div className="pointer-events-none absolute aspect-square w-[min(78%,300px)] rounded-full border border-dashed border-brand-600/20 opacity-70" />
 

@@ -279,6 +279,66 @@
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
   }
+
+  /* 3D Overlapping Stacked / Coverflow Carousel */
+  .coverflow-stage {
+    --cf-offset-1: 22%;
+    --cf-offset-2: 38%;
+    --cf-rot-1: 8deg;
+    --cf-rot-2: 14deg;
+    position: relative;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+  }
+  @media (min-width: 640px) {
+    .coverflow-stage {
+      --cf-offset-1: 50%;
+      --cf-offset-2: 82%;
+      --cf-rot-1: 13deg;
+      --cf-rot-2: 20deg;
+    }
+  }
+  @media (min-width: 1024px) {
+    .coverflow-stage {
+      --cf-offset-1: 68%;
+      --cf-offset-2: 108%;
+      --cf-rot-1: 16deg;
+      --cf-rot-2: 24deg;
+    }
+  }
+  .coverflow-stage::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(560px, 85%);
+    height: 78%;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(37, 99, 235, 0.11) 0%,
+      rgba(59, 130, 246, 0.04) 48%,
+      transparent 74%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .coverflow-slide {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    transition:
+      transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms ease,
+      filter 420ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .coverflow-slide {
+      transition: opacity 200ms ease;
+    }
+  }
 }
 
 @keyframes footerPulse {

@@ -136,155 +136,156 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
         hiddenOnScroll ? '-translate-y-[120%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}
     >
-      <div className="mx-auto flex w-[calc(100%-1.5rem)] max-w-[1360px] flex-col rounded-[22px] border border-white/90 bg-white/90 px-4 py-2.5 shadow-shell backdrop-blur-xl sm:w-[calc(100%-2rem)] md:px-6">
-        <div className="flex w-full items-center justify-between gap-3">
-          {/* ── Brand Logo & Tagline ────────────────────────────────────── */}
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <svg
-              className="h-[42px] w-[42px] transition-transform duration-200 group-hover:scale-[1.03] md:h-[46px] md:w-[46px]"
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <rect width="48" height="48" rx="11" fill="#1e3a8a" />
-              <path
-                d="M24 8L10 14v10c0 8.4 5.9 16.3 14 18 8.1-1.7 14-9.6 14-18V14L24 8z"
-                fill="#3b82f6"
-              />
-              <path
-                d="M20 24l3 3 6-6"
-                stroke="white"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="flex flex-col leading-[1.08]">
-              <span className="text-[1.1rem] font-extrabold tracking-[2.4px] text-[#101b30] md:text-[1.22rem]">
-                INTAM
-              </span>
-              <span className="text-[0.58rem] font-extrabold uppercase tracking-[1.2px] text-brand-600">
-                SOLUTIONS
-              </span>
-              <span className="mt-[2px] hidden text-[0.56rem] font-medium text-[#526078] xs:block">
-                Smart Security. Intelligent Automation.
-              </span>
-            </div>
-          </Link>
-
-          {/* ── Desktop Navigation Links ────────────────────────────────── */}
-          <nav
-            className="hidden flex-1 items-center justify-center nav:flex"
-            aria-label="Main navigation"
-          >
-            <ul className="flex items-center gap-1">
-              {navLinks.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <li
-                    key={link.href}
-                    className="relative"
-                    onMouseEnter={() => link.children && setOpenDropdown(link.label)}
-                    onMouseLeave={() => setOpenDropdown(null)}
-                  >
-                    <Link
-                      href={link.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.78rem] font-bold tracking-[0.02em] transition-all duration-150 whitespace-nowrap ${
-                        active
-                          ? 'bg-brand-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]'
-                          : 'text-[#3f4e66] hover:bg-brand-50 hover:text-brand-600'
-                      }`}
-                    >
-                      {link.label}
-                      {link.children && (
-                        <ChevronDown
-                          size={13}
-                          className={`ml-0.5 transition-transform duration-150 ${
-                            openDropdown === link.label ? 'rotate-180' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </Link>
-
-                    {link.children && openDropdown === link.label && (
-                      <div className="absolute left-0 top-full z-[200] pt-2">
-                        <ul className="min-w-[250px] rounded-2xl border border-[#dfe8f6] bg-white p-2 shadow-lg-soft">
-                          {link.children.map((child) => (
-                            <li key={child.href}>
-                              <Link
-                                href={child.href}
-                                onClick={() => setOpenDropdown(null)}
-                                className="flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-brand-50"
-                              >
-                                <span className="text-[0.82rem] font-bold text-navy-ink">
-                                  {child.label}
-                                </span>
-                                {child.desc && (
-                                  <span className="mt-0.5 text-[0.7rem] text-[#64748b]">
-                                    {child.desc}
-                                  </span>
-                                )}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          {/* ── Right Actions (Search, Primary CTA, Mobile Toggle) ──────── */}
-          <div className="flex items-center gap-2.5">
-            {/* Desktop Product Search */}
-            <div className="hidden sm:block">
-              <form
-                onSubmit={handleSearchSubmit}
-                className="flex w-[178px] items-center overflow-hidden rounded-full border border-[#dfe8f5] bg-[#f7faff] transition focus-within:border-brand-600 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand-600/10"
+      <div className="mx-auto w-full max-w-7xl px-6">
+        <div className="flex w-full flex-col rounded-[22px] border border-white/90 bg-white/90 px-4 py-2.5 shadow-shell backdrop-blur-xl md:px-5">
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 xl:gap-3">
+            {/* ── Brand Logo & Tagline ────────────────────────────────────── */}
+            <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+              <svg
+                className="h-[40px] w-[40px] shrink-0 transition-transform duration-200 group-hover:scale-[1.03] md:h-[44px] md:w-[44px]"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
               >
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products…"
-                  aria-label="Search products"
-                  className="min-w-0 flex-1 border-none bg-transparent px-3 py-1.5 text-[0.79rem] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                <rect width="48" height="48" rx="11" fill="#1e3a8a" />
+                <path
+                  d="M24 8L10 14v10c0 8.4 5.9 16.3 14 18 8.1-1.7 14-9.6 14-18V14L24 8z"
+                  fill="#3b82f6"
                 />
-                <button
-                  type="submit"
-                  aria-label="Search"
-                  className="shrink-0 px-2.5 py-1.5 text-gray-500 transition hover:text-brand-600"
-                >
-                  <Search size={15} strokeWidth={2.1} />
-                </button>
-              </form>
-            </div>
-
-            {/* Desktop Get in Touch CTA */}
-            <Link
-              href="/contact"
-              className="hidden items-center justify-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-[0.76rem] font-extrabold text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-brand-700 whitespace-nowrap nav:inline-flex"
-            >
-              Get in Touch <ArrowRight size={13} />
+                <path
+                  d="M20 24l3 3 6-6"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div className="flex flex-col leading-[1.08]">
+                <span className="text-[1.08rem] font-extrabold tracking-[2.2px] text-[#101b30] md:text-[1.18rem]">
+                  INTAM
+                </span>
+                <span className="text-[0.58rem] font-extrabold uppercase tracking-[1.2px] text-brand-600">
+                  SOLUTIONS
+                </span>
+                <span className="mt-[2px] hidden text-[0.55rem] font-medium text-[#526078] sm:block nav:hidden xl:block">
+                  Smart Security. Intelligent Automation.
+                </span>
+              </div>
             </Link>
 
-            {/* Mobile Hamburger Toggle */}
-            <button
-              type="button"
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="inline-flex items-center justify-center rounded-xl border border-[#dfe8f5] bg-white px-2.5 py-2 text-navy-ink transition hover:bg-brand-50 hover:text-brand-600 nav:hidden"
+            {/* ── Desktop Navigation Links ────────────────────────────────── */}
+            <nav
+              className="hidden min-w-0 flex-1 items-center justify-center nav:flex"
+              aria-label="Main navigation"
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+              <ul className="flex items-center gap-0.5 xl:gap-1">
+                {navLinks.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <li
+                      key={link.href}
+                      className="relative"
+                      onMouseEnter={() => link.children && setOpenDropdown(link.label)}
+                      onMouseLeave={() => setOpenDropdown(null)}
+                    >
+                      <Link
+                        href={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.78rem] font-bold tracking-[0.02em] transition-all duration-150 whitespace-nowrap xl:px-3.5 ${
+                          active
+                            ? 'bg-brand-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]'
+                            : 'text-[#3f4e66] hover:bg-brand-50 hover:text-brand-600'
+                        }`}
+                      >
+                        {link.label}
+                        {link.children && (
+                          <ChevronDown
+                            size={13}
+                            className={`ml-0.5 transition-transform duration-150 ${
+                              openDropdown === link.label ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Link>
+
+                      {link.children && openDropdown === link.label && (
+                        <div className="absolute left-0 top-full z-[200] pt-2">
+                          <ul className="min-w-[250px] rounded-2xl border border-[#dfe8f6] bg-white p-2 shadow-lg-soft">
+                            {link.children.map((child) => (
+                              <li key={child.href}>
+                                <Link
+                                  href={child.href}
+                                  onClick={() => setOpenDropdown(null)}
+                                  className="flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-brand-50"
+                                >
+                                  <span className="text-[0.82rem] font-bold text-navy-ink">
+                                    {child.label}
+                                  </span>
+                                  {child.desc && (
+                                    <span className="mt-0.5 text-[0.7rem] text-[#64748b]">
+                                      {child.desc}
+                                    </span>
+                                  )}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* ── Right Actions (Search, Primary CTA, Mobile Toggle) ──────── */}
+            <div className="flex shrink-0 items-center gap-2 xl:gap-2.5">
+              {/* Desktop Product Search */}
+              <div className="hidden shrink-0 sm:block">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="flex w-[156px] items-center overflow-hidden rounded-full border border-[#dfe8f5] bg-[#f7faff] transition focus-within:border-brand-600 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand-600/10 xl:w-[178px]"
+                >
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search products…"
+                    aria-label="Search products"
+                    className="min-w-0 flex-1 border-none bg-transparent pl-3 pr-1 py-1.5 text-[0.78rem] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Search"
+                    className="flex shrink-0 items-center justify-center pr-3 pl-2 py-1.5 text-gray-500 transition hover:text-brand-600"
+                  >
+                    <Search size={15} strokeWidth={2.1} />
+                  </button>
+                </form>
+              </div>
+
+              {/* Desktop Get in Touch CTA */}
+              <Link
+                href="/contact"
+                className="hidden shrink-0 items-center justify-center gap-1.5 rounded-full bg-brand-600 px-3.5 py-2 text-[0.76rem] font-extrabold text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-brand-700 whitespace-nowrap nav:inline-flex xl:px-4"
+              >
+                Get in Touch <ArrowRight size={13} />
+              </Link>
+
+              {/* Mobile Hamburger Toggle */}
+              <button
+                type="button"
+                aria-label="Toggle menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[#dfe8f5] bg-white px-2.5 py-2 text-navy-ink transition hover:bg-brand-50 hover:text-brand-600 nav:hidden"
+              >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
           </div>
-        </div>
 
         {/* ── Mobile Menu Drawer ────────────────────────────────────────── */}
         {menuOpen && (
@@ -349,6 +350,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
             </div>
           </nav>
         )}
+        </div>
       </div>
     </header>
   );
