@@ -832,11 +832,12 @@ export function ServiceCard({
  * Curved Arch Carousel for Home Page Service Cards:
  * - Arranges cards along an upward curved arch (rotate -24deg to +24deg with
  *   parabolic vertical drop at the outer edges; no rainbow graphics/colors).
+ * - Continuously glides cards smoothly along the curved arch (pausing during
+ *   active drag, and respecting prefers-reduced-motion).
  * - Interactive cursor-driven white fade: cards furthest from the cursor fade
  *   toward pure white (opacity dropping + white veil up to 85%), while the
  *   closest card becomes sharp, vivid, and elevated.
- * - Supports left/right navigation arrows, click-to-focus, and smooth
- *   horizontal scrubbing across all services.
+ * - Supports left/right navigation arrows, drag scrubbing, and click-to-focus.
  */
 export function ServiceCurvedArchCarousel({
   services,
@@ -849,27 +850,26 @@ export function ServiceCurvedArchCarousel({
   const prefersReducedMotion = useReducedMotion();
   const stageRef = React.useRef<HTMLDivElement | null>(null);
 
-  // Continuous scrub position in [0, count - 1] (or fractional during scrub)
-  const [scrubPos, setScrubPos] = React.useState<number>(() =>
+  // Continuous unbounded arch offset for seamless circular movement
+  const [offset, setOffset] = React.useState<number>(() =>
     count >= 3 ? Math.floor(count / 2) : 0,
   );
+  const offsetRef = React.useRef<number>(offset);
+  const targetOffsetRef = React.useRef<number | null>(null);
+  const isDraggingRef = React.useRef<boolean>(false);
+
   // Normalized cursor X across stage [-1 (far left) .. 0 (center) .. +1 (far right)]
   const [cursorNorm, setCursorNorm] = React.useState<number>(0);
   const [isHovering, setIsHovering] = React.useState(false);
   const [cardStepPx, setCardStepPx] = React.useState<number>(215);
-  const pointerDragRef = React.useRef<{ startX: number; startPos: number; moved: boolean } | null>(
+  const pointerDragRef = React.useRef<{ startX: number; startOffset: number; moved: boolean } | null>(
     null,
   );
 
   React.useEffect(() => {
-    if (count > 0 && scrubPos > count - 1) {
-      setScrubPos(Math.floor(count / 2));
-    }
-  }, [count, scrubPos]);
-
-  React.useEffect(() => {
     const updateStep = () => {
-      const width = stageRef.current?.clientWidth ?? (typeof window !== 'undefined' ? window.innerWidth : 1200);
+      const width =
+        stageRef.current?.clientWidth ?? (typeof window !== 'undefined' ? window.innerWidth : 1200);
       if (width < 640) {
         setCardStepPx(125);
       } else if (width < 1024) {
@@ -883,22 +883,59 @@ export function ServiceCurvedArchCarousel({
     return () => window.removeEventListener('resize', updateStep);
   }, []);
 
+  React.useEffect(() => {
+    if (count <= 1 || prefersReducedMotion) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (!isDraggingRef.current) {
+        if (targetOffsetRef.current !== null) {
+          const diff = targetOffsetRef.current - offsetRef.current;
+          if (Math.abs(diff) < 0.002) {
+            offsetRef.current = targetOffsetRef.current;
+            targetOffsetRef.current = null;
+          } else {
+            offsetRef.current += diff * (1 - Math.exp(-10 * dt));
+          }
+        } else {
+          // Continuous smooth movement along the curved arch
+          offsetRef.current += 0.24 * dt;
+        }
+        setOffset(offsetRef.current);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [count, prefersReducedMotion]);
+
   if (count === 0) return null;
 
-  const activeIndex = Math.round(scrubPos) % count;
+  const moveToTarget = (nextTarget: number) => {
+    if (prefersReducedMotion) {
+      targetOffsetRef.current = null;
+      offsetRef.current = nextTarget;
+      setOffset(nextTarget);
+    } else {
+      targetOffsetRef.current = nextTarget;
+    }
+  };
 
   const handlePrev = () => {
-    setScrubPos((prev) => {
-      const snapped = Math.round(prev);
-      return snapped <= 0 ? count - 1 : snapped - 1;
-    });
+    const base = targetOffsetRef.current ?? offsetRef.current;
+    moveToTarget(Math.round(base) - 1);
   };
 
   const handleNext = () => {
-    setScrubPos((prev) => {
-      const snapped = Math.round(prev);
-      return snapped >= count - 1 ? 0 : snapped + 1;
-    });
+    const base = targetOffsetRef.current ?? offsetRef.current;
+    moveToTarget(Math.round(base) + 1);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -916,11 +953,12 @@ export function ServiceCurvedArchCarousel({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow interactive buttons/links inside centered card without hijacking clicks
     if ((e.target as HTMLElement).closest('button, a, input')) return;
+    targetOffsetRef.current = null;
+    isDraggingRef.current = true;
     pointerDragRef.current = {
       startX: e.clientX,
-      startPos: scrubPos,
+      startOffset: offsetRef.current,
       moved: false,
     };
   };
@@ -932,28 +970,24 @@ export function ServiceCurvedArchCarousel({
       pointerDragRef.current.moved = true;
     }
     const deltaCards = -dx / Math.max(cardStepPx, 120);
-    const nextPos = Math.max(0, Math.min(count - 1, pointerDragRef.current.startPos + deltaCards));
-    setScrubPos(nextPos);
+    const nextOffset = pointerDragRef.current.startOffset + deltaCards;
+    offsetRef.current = nextOffset;
+    setOffset(nextOffset);
   };
 
   const handlePointerUp = () => {
+    isDraggingRef.current = false;
     if (!pointerDragRef.current) return;
     const wasMoved = pointerDragRef.current.moved;
     pointerDragRef.current = null;
     if (wasMoved) {
-      setScrubPos((prev) => Math.max(0, Math.min(count - 1, Math.round(prev))));
+      moveToTarget(Math.round(offsetRef.current));
     }
   };
 
-  const getCircularDelta = (index: number): number => {
-    let diff = index - scrubPos;
-    if (count > 2) {
-      const half = count / 2;
-      while (diff > half) diff -= count;
-      while (diff < -half) diff += count;
-    }
-    return diff;
-  };
+  const baseIndex = Math.floor(offset);
+  const visibleSlots =
+    count === 1 ? [0] : [-3, -2, -1, 0, 1, 2, 3].map((slotShift) => baseIndex + slotShift);
 
   return (
     <div
@@ -968,7 +1002,7 @@ export function ServiceCurvedArchCarousel({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative mx-auto flex h-[430px] w-full max-w-[1180px] cursor-grab items-center justify-center overflow-hidden px-4 pt-4 pb-10 active:cursor-grabbing sm:h-[455px]"
+        className="relative mx-auto flex h-[430px] w-full max-w-[1180px] cursor-grab items-center justify-center overflow-hidden px-4 py-6 active:cursor-grabbing sm:h-[455px]"
       >
         {/* Left & Right Arrow Controls */}
         {count > 1 && (
@@ -992,11 +1026,13 @@ export function ServiceCurvedArchCarousel({
           </>
         )}
 
-        {/* Cards arranged along an upward curved arch */}
-        {services.map((service, idx) => {
-          const rel = getCircularDelta(idx);
+        {/* Cards arranged along an upward curved arch with continuous glide */}
+        {visibleSlots.map((slotId) => {
+          const serviceIndex = ((slotId % count) + count) % count;
+          const service = services[serviceIndex];
+          const rel = count === 1 ? 0 : slotId - offset;
           const absRel = Math.abs(rel);
-          const isVisible = absRel <= 2.35;
+          const isVisible = absRel <= 2.55;
 
           // Normalize arch span [-1..1] across visible slots [-2..+2]
           const archNorm = Math.max(-1, Math.min(1, rel / 2));
@@ -1014,45 +1050,47 @@ export function ServiceCurvedArchCarousel({
           const fadeRatio = Math.max(0, Math.min(1, cursorDist / maxSpan));
 
           // Closest card becomes sharp, vivid, and elevated; furthest fades toward pure white (up to 85% veil)
-          const isClosestToCursor = isHovering ? cursorDist < 0.36 : absRel < 0.35;
-          const cardOpacity = isVisible ? Math.max(0.42, 1 - fadeRatio * 0.56) : 0;
+          const isClosestToCursor = isHovering ? cursorDist < 0.36 : absRel < 0.4;
+          const edgeFadeOut = absRel > 2.0 ? Math.max(0, 1 - (absRel - 2.0) / 0.55) : 1;
+          const cardOpacity = isVisible
+            ? Math.max(0.42, 1 - fadeRatio * 0.56) * edgeFadeOut
+            : 0;
           const whiteVeilOpacity = Math.min(0.85, Math.pow(fadeRatio, 1.15) * 0.85);
           const elevationLift = isClosestToCursor ? -12 : 0;
-          const scale = (1 - Math.abs(archNorm) * 0.08) + (isClosestToCursor ? 0.03 : 0);
+          const scale = 1 - Math.abs(archNorm) * 0.08 + (isClosestToCursor ? 0.03 : 0);
           const zIndex = isClosestToCursor ? 35 : Math.max(5, 30 - Math.round(absRel * 8));
 
           return (
-            <motion.div
-              key={service.id}
-              initial={false}
-              animate={{
-                x: xPx,
-                y: parabolicY - 14 + elevationLift,
-                rotate: rotateDeg,
-                scale,
-                opacity: cardOpacity,
-              }}
-              transition={{
-                type: 'spring',
-                stiffness: 260,
-                damping: 26,
-                mass: 0.85,
-              }}
+            <div
+              key={slotId}
               style={{
                 zIndex,
+                transform: `translate3d(${xPx}px, ${parabolicY - 14}px, 0) rotate(${rotateDeg}deg)`,
                 transformOrigin: 'center bottom',
                 pointerEvents: isVisible ? 'auto' : 'none',
               }}
               onClick={() => {
                 if (absRel >= 0.4) {
-                  setScrubPos(idx);
+                  moveToTarget(slotId);
                 }
               }}
-              className={`absolute w-[275px] sm:w-[310px] ${
+              className={`absolute w-[275px] will-change-transform sm:w-[310px] ${
                 absRel >= 0.4 ? 'cursor-pointer' : ''
               }`}
             >
-              <div
+              <motion.div
+                initial={false}
+                animate={{
+                  y: elevationLift,
+                  scale,
+                  opacity: cardOpacity,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 260,
+                  damping: 26,
+                  mass: 0.85,
+                }}
                 className={`relative overflow-hidden rounded-[14px] transition-shadow duration-300 ${
                   isClosestToCursor
                     ? 'shadow-[0_24px_52px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(29,78,216,0.28)]'
@@ -1077,57 +1115,11 @@ export function ServiceCurvedArchCarousel({
                   transition={{ duration: 0.22, ease: 'easeOut' }}
                   className="pointer-events-none absolute inset-0 z-20 rounded-[14px] bg-white"
                 />
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           );
         })}
       </div>
-
-      {/* Smooth Horizontal Scrubber & Step Indicators */}
-      {count > 1 && (
-        <div className="mx-auto mt-2 flex max-w-md flex-col items-center gap-3 px-4">
-          <div className="flex w-full items-center gap-3">
-            <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-400">
-              Scrub
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={count - 1}
-              step={0.01}
-              value={scrubPos}
-              onChange={(e) => setScrubPos(parseFloat(e.target.value))}
-              onMouseUp={() => setScrubPos((p) => Math.round(p))}
-              onTouchEnd={() => setScrubPos((p) => Math.round(p))}
-              aria-label="Scrub through featured services"
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-600"
-            />
-            <span className="min-w-[42px] text-right text-[0.72rem] font-extrabold tabular-nums text-slate-500">
-              {String(activeIndex + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {services.map((s, idx) => {
-              const isCurrent = idx === activeIndex;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setScrubPos(idx)}
-                  aria-label={`Focus service: ${s.name}`}
-                  aria-current={isCurrent ? 'true' : undefined}
-                  className={`h-2 rounded-full transition-all duration-250 ${
-                    isCurrent
-                      ? 'w-7 bg-brand-600'
-                      : 'w-2 bg-slate-300 hover:bg-brand-400'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
