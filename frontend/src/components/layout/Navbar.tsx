@@ -3,7 +3,7 @@ import Link from 'next/link';
 import * as NextNavigation from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Search, ChevronDown, ArrowRight, Box, Wrench } from 'lucide-react';
+import { Menu, X, ChevronDown, ArrowRight, Box, Wrench } from 'lucide-react';
 import { productsService } from '@/services/products.service';
 import { servicesService } from '@/services/services.service';
 import { useHasPersistentShell } from './ShellContext';
@@ -26,11 +26,6 @@ const useSafePathname: () => string =
   typeof NextNavigation.usePathname === 'function'
     ? NextNavigation.usePathname
     : () => '';
-
-const useSafeRouter: () => ReturnType<typeof NextNavigation.useRouter> | null =
-  typeof NextNavigation.useRouter === 'function'
-    ? NextNavigation.useRouter
-    : () => null;
 
 function mapProductsToNavChildren(items: Product[]): NavChild[] {
   return items
@@ -66,14 +61,12 @@ export function Navbar({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [productNavItems, setProductNavItems] = useState<NavChild[]>([]);
   const [serviceNavItems, setServiceNavItems] = useState<NavChild[]>([]);
   const lastScrollY = useRef(0);
 
   const pathname = useSafePathname();
-  const router = useSafeRouter();
 
   useEffect(() => {
     if (shouldSkipRender) return;
@@ -131,7 +124,6 @@ export function Navbar({
 
   const navLinks: NavItem[] = useMemo(
     () => [
-      { label: 'Home', href: '/' },
       {
         label: 'Products',
         href: '/products',
@@ -176,22 +168,8 @@ export function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, [menuOpen]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchQuery.trim();
-    if (trimmed && router) {
-      router.push(`/products?q=${encodeURIComponent(trimmed)}`);
-      if (typeof window !== 'undefined') {
-        window.setTimeout(() => window.dispatchEvent(new Event('intam:url-sync')), 30);
-      }
-      setSearchQuery('');
-      setMenuOpen(false);
-    }
-  };
-
   const isActive = (href: string) => {
     if (!pathname) return false;
-    if (href === '/') return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -252,7 +230,7 @@ export function Navbar({
               className="hidden min-w-0 flex-1 items-center justify-center nav:flex"
               aria-label="Main navigation"
             >
-              <ul className="flex items-center gap-0.5 xl:gap-1">
+              <ul className="flex items-center gap-5 xl:gap-8">
                 {navLinks.map((link) => {
                   const active = isActive(link.href);
                   return (
@@ -265,7 +243,7 @@ export function Navbar({
                       <Link
                         href={link.href}
                         aria-current={active ? 'page' : undefined}
-                        className={`relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.79rem] font-bold tracking-[0.01em] transition-colors duration-150 whitespace-nowrap xl:px-3.5 ${
+                        className={`relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2.5 text-[0.875rem] font-bold tracking-[0.01em] transition-colors duration-150 whitespace-nowrap xl:px-4 ${
                           active
                             ? 'text-white'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-brand-600'
@@ -382,38 +360,14 @@ export function Navbar({
               </ul>
             </nav>
 
-            {/* ── Right Actions (Search, Primary CTA, Mobile Toggle) ──────── */}
-            <div className="flex shrink-0 items-center gap-2 xl:gap-2.5">
-              {/* Desktop Product Search */}
-              <div className="hidden shrink-0 sm:block">
-                <form
-                  onSubmit={handleSearchSubmit}
-                  className="flex w-[156px] items-center overflow-hidden rounded-lg border border-slate-200 bg-[#F8FAFC] transition focus-within:border-brand-600 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand-600/10 xl:w-[178px]"
-                >
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products…"
-                    aria-label="Search products"
-                    className="min-w-0 flex-1 border-none bg-transparent pl-3 pr-1 py-1.5 text-[0.78rem] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Search"
-                    className="flex shrink-0 items-center justify-center pr-3 pl-2 py-1.5 text-slate-500 transition hover:text-brand-600"
-                  >
-                    <Search size={15} strokeWidth={2.1} />
-                  </button>
-                </form>
-              </div>
-
+            {/* ── Right Actions (Primary CTA, Mobile Toggle) ──────── */}
+            <div className="flex shrink-0 items-center gap-3">
               {/* Desktop Get in Touch CTA */}
               <Link
                 href="/contact"
-                className="hidden shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-[0.76rem] font-bold text-white shadow-sm transition hover:bg-brand-700 whitespace-nowrap nav:inline-flex xl:px-4"
+                className="hidden shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-[0.85rem] font-bold text-white shadow-sm transition hover:bg-brand-700 whitespace-nowrap nav:inline-flex xl:px-5"
               >
-                Get in Touch <ArrowRight size={13} />
+                Get in Touch <ArrowRight size={14} />
               </Link>
 
               {/* Mobile Hamburger Toggle */}
@@ -435,31 +389,7 @@ export function Navbar({
             className="mt-3 border-t border-[#e5edf8] bg-white/95 pt-3 pb-3 nav:hidden"
             aria-label="Mobile navigation"
           >
-            {/* Mobile Search */}
-            <div className="pb-3 sm:hidden">
-              <form
-                onSubmit={handleSearchSubmit}
-                className="flex w-full items-center overflow-hidden rounded-full border border-[#dfe8f5] bg-[#f7faff] focus-within:border-brand-600 focus-within:bg-white"
-              >
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products…"
-                  aria-label="Search products mobile"
-                  className="min-w-0 flex-1 border-none bg-transparent px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit search"
-                  className="shrink-0 px-3 py-2 text-gray-500 hover:text-brand-600"
-                >
-                  <Search size={17} strokeWidth={2} />
-                </button>
-              </form>
-            </div>
-
-            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
                 return (
@@ -467,7 +397,7 @@ export function Navbar({
                     <Link
                       href={link.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[0.88rem] font-bold transition-colors ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-[0.94rem] font-bold transition-colors ${
                         active
                           ? 'bg-brand-600 text-white'
                           : 'text-navy-ink hover:bg-brand-50 hover:text-brand-600'
