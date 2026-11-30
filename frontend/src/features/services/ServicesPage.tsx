@@ -53,10 +53,10 @@ const DELIVERY_BENEFITS = [
 
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [detailLoading, setDetailLoading]     = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const loadServices = () => {
     setLoading(true);

@@ -20,6 +20,7 @@
         "migration:show": "typeorm migration:show -d dist/database/data-source.js",
         "db:explain": "ts-node src/database/scripts/explain-queries.ts",
         "db:seed:admin": "ts-node src/database/scripts/seed-admin.ts",
+        "db:seed:mock": "ts-node src/database/scripts/seed-mock-data.ts",
         "db:reset:admin": "ts-node src/database/scripts/reset-admin-password.ts",
         "db:create:test": "ts-node src/database/scripts/create-test-db.ts",
         "db:explain:new": "ts-node src/database/scripts/explain-new-queries.ts",

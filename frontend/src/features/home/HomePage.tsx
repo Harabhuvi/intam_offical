@@ -107,10 +107,10 @@ const CAPABILITY_TAGS = [
 ];
 
 export default function HomePage() {
-  const [services, setServices]               = useState<Service[]>([]);
-  const [projects, setProjects]               = useState<Project[]>([]);
-  const [products, setProducts]               = useState<Product[]>([]);
-  const [blogs, setBlogs]                     = useState<Page[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [blogs, setBlogs] = useState<Page[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [productsLoading, setProductsLoading] = useState(true);

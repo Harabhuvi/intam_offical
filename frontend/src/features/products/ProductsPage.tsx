@@ -108,14 +108,14 @@ const CORE_CAPABILITIES = [
 ];
 
 export default function ProductsPage() {
-  const [products, setProducts]         = useState<Product[]>([]);
-  const [loading, setLoading]           = useState(true);
-  const [error, setError]               = useState<string | null>(null);
-  const [searchTerm, setSearchTerm]     = useState('');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [openProblem, setOpenProblem]   = useState(0);
+  const [openProblem, setOpenProblem] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [detailLoading, setDetailLoading]     = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const loadProducts = () => {
     setLoading(true);
@@ -153,13 +153,13 @@ export default function ProductsPage() {
 
   const filteredProducts = searchTerm.trim()
     ? products.filter((p) => {
-        const q = searchTerm.toLowerCase();
-        return (
-          p.name.toLowerCase().includes(q) ||
-          p.shortDescription?.toLowerCase().includes(q) ||
-          p.slug?.toLowerCase().includes(q)
-        );
-      })
+      const q = searchTerm.toLowerCase();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.shortDescription?.toLowerCase().includes(q) ||
+        p.slug?.toLowerCase().includes(q)
+      );
+    })
     : products;
 
   const displayedProducts = filteredProducts.slice(0, visibleCount);
@@ -408,11 +408,10 @@ export default function ProductsPage() {
                 return (
                   <div
                     key={item.problem}
-                    className={`rounded-2xl border transition-all ${
-                      isOpen
-                        ? 'border-brand-200 bg-white shadow-[0_12px_28px_rgba(23,43,77,0.07)]'
-                        : 'border-[#e2e8f2] bg-[#f8fafd]'
-                    }`}
+                    className={`rounded-2xl border transition-all ${isOpen
+                      ? 'border-brand-200 bg-white shadow-[0_12px_28px_rgba(23,43,77,0.07)]'
+                      : 'border-[#e2e8f2] bg-[#f8fafd]'
+                      }`}
                   >
                     <button
                       type="button"
@@ -423,9 +422,8 @@ export default function ProductsPage() {
                       <span>{item.problem}</span>
                       <span
                         aria-hidden="true"
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-                          isOpen ? 'bg-brand-600 text-white' : 'bg-[#e9eff8] text-brand-600'
-                        }`}
+                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${isOpen ? 'bg-brand-600 text-white' : 'bg-[#e9eff8] text-brand-600'
+                          }`}
                       >
                         {isOpen ? <Minus size={14} /> : <Plus size={14} />}
                       </span>

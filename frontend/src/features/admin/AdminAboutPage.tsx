@@ -115,7 +115,7 @@ export function parseAboutContent(raw?: string): AboutContentData {
         ...DEFAULT_ABOUT_CONTENT,
         ...parsed,
         values: Array.isArray(parsed.values) ? parsed.values : DEFAULT_ABOUT_CONTENT.values,
-        team:   Array.isArray(parsed.team) ? parsed.team : DEFAULT_ABOUT_CONTENT.team,
+        team: Array.isArray(parsed.team) ? parsed.team : DEFAULT_ABOUT_CONTENT.team,
         techStack: Array.isArray(parsed.techStack)
           ? parsed.techStack
           : DEFAULT_ABOUT_CONTENT.techStack,
@@ -130,11 +130,11 @@ export function parseAboutContent(raw?: string): AboutContentData {
 export default function AdminAboutPage() {
   const { toasts, showToast, dismissToast } = useToast();
 
-  const [pageId, setPageId]     = useState<string | null>(null);
-  const [content, setContent]   = useState<AboutContentData>(DEFAULT_ABOUT_CONTENT);
+  const [pageId, setPageId] = useState<string | null>(null);
+  const [content, setContent] = useState<AboutContentData>(DEFAULT_ABOUT_CONTENT);
   const [techInput, setTechInput] = useState(DEFAULT_ABOUT_CONTENT.techStack.join(', '));
-  const [loading, setLoading]   = useState(true);
-  const [saving, setSaving]     = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const loadAboutPage = useCallback(async () => {
     setLoading(true);
@@ -172,11 +172,11 @@ export default function AdminAboutPage() {
     };
 
     const payload = {
-      title:           `${updatedContent.heading} ${updatedContent.highlight}`.trim(),
-      slug:            'about',
-      metaTitle:       'About Us | INTAM SOLUTIONS',
+      title: `${updatedContent.heading} ${updatedContent.highlight}`.trim(),
+      slug: 'about',
+      metaTitle: 'About Us | INTAM SOLUTIONS',
       metaDescription: updatedContent.introduction,
-      content:         JSON.stringify(updatedContent),
+      content: JSON.stringify(updatedContent),
     };
 
     try {
