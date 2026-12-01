@@ -21,14 +21,6 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import appConfig from './config/app.config';
 
-/**
- * AppModule — the composition root.
- *
- * Global Guard Execution Order (defense-in-depth):
- *   1. ThrottlerGuard — rate limiting (100 req/min default; tighter on auth/enquiries)
- *   2. JwtAuthGuard   — JWT authentication (opt-out via @Public())
- *   3. RolesGuard     — RBAC enforcement via @Roles(...) / @Auth(...)
- */
 @Module({
   imports: [
     ConfigModule.forRoot({

@@ -9,10 +9,6 @@ export interface UserListOptions extends ListOptions {
   isActive?: boolean;
 }
 
-/**
- * ISP: Split into read and write interfaces so callers import only what they need.
- * DIP: AuthService imports IUserReader; UsersController imports IUsersService.
- */
 export interface IUserReader {
   findAll(options?: UserListOptions): Promise<PaginatedResult<PublicUser>>;
   findById(id: string): Promise<User>;

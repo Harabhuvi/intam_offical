@@ -269,9 +269,8 @@ export function HeroSection({
   return (
     <section className="info-hero-surface mt-2">
       <div
-        className={`relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-14 lg:py-20 ${
-          hasAside ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] lg:gap-12' : ''
-        }`}
+        className={`relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-14 lg:py-20 ${hasAside ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] lg:gap-12' : ''
+          }`}
       >
         <motion.div
           variants={heroContainerVariants}
@@ -1074,9 +1073,8 @@ export function ServiceCurvedArchCarousel({
                   moveToTarget(slotId);
                 }
               }}
-              className={`absolute w-[275px] will-change-transform sm:w-[310px] ${
-                absRel >= 0.4 ? 'cursor-pointer' : ''
-              }`}
+              className={`absolute w-[275px] will-change-transform sm:w-[310px] ${absRel >= 0.4 ? 'cursor-pointer' : ''
+                }`}
             >
               <motion.div
                 initial={false}
@@ -1091,11 +1089,10 @@ export function ServiceCurvedArchCarousel({
                   damping: 26,
                   mass: 0.85,
                 }}
-                className={`relative overflow-hidden rounded-[14px] transition-shadow duration-300 ${
-                  isClosestToCursor
-                    ? 'shadow-[0_24px_52px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(29,78,216,0.28)]'
-                    : 'shadow-card'
-                }`}
+                className={`relative overflow-hidden rounded-[14px] transition-shadow duration-300 ${isClosestToCursor
+                  ? 'shadow-[0_24px_52px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(29,78,216,0.28)]'
+                  : 'shadow-card'
+                  }`}
               >
                 <ServiceCard
                   service={service}
@@ -1138,11 +1135,10 @@ export function ProjectCard({
 }) {
   return (
     <article
-      className={`intam-card group flex flex-col overflow-hidden ${
-        isActive
-          ? 'border-brand-300/90 shadow-[0_26px_58px_rgba(15,27,51,0.18)] ring-1 ring-brand-500/15 before:scale-x-100'
-          : ''
-      } ${className}`}
+      className={`intam-card group flex flex-col overflow-hidden ${isActive
+        ? 'border-brand-300/90 shadow-[0_26px_58px_rgba(15,27,51,0.18)] ring-1 ring-brand-500/15 before:scale-x-100'
+        : ''
+        } ${className}`}
     >
       {/* Thumbnail */}
       <div className="relative h-52 overflow-hidden bg-navy-deep">
@@ -1178,9 +1174,8 @@ export function ProjectCard({
         )}
 
         <h3
-          className={`text-[1.12rem] font-extrabold tracking-[-0.015em] transition-colors group-hover:text-brand-600 ${
-            isActive ? 'text-brand-600' : 'text-navy-ink'
-          }`}
+          className={`text-[1.12rem] font-extrabold tracking-[-0.015em] transition-colors group-hover:text-brand-600 ${isActive ? 'text-brand-600' : 'text-navy-ink'
+            }`}
         >
           {project.title}
         </h3>
@@ -1215,7 +1210,7 @@ export function ProjectCard({
             </button>
           ) : (
             <Link
-              href="/projects"
+              href={`/projects/${encodeURIComponent(project.slug || project.id)}`}
               className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-brand-600 transition hover:text-brand-700"
             >
               View Case Study <ArrowRight size={13} />
@@ -1445,24 +1440,22 @@ export function ProjectCoverflowCarousel({
                 onClick={
                   !isCenter && isVisibleNeighbor
                     ? (e) => {
-                        e.preventDefault();
-                        setActiveIndex(idx);
-                      }
+                      e.preventDefault();
+                      setActiveIndex(idx);
+                    }
                     : undefined
                 }
-                className={`coverflow-slide flex h-full w-[84vw] max-w-[380px] self-stretch sm:max-w-[410px] lg:max-w-[430px] ${
-                  !isCenter && isVisibleNeighbor ? 'cursor-pointer' : ''
-                }`}
+                className={`coverflow-slide flex h-full w-[84vw] max-w-[380px] self-stretch sm:max-w-[410px] lg:max-w-[430px] ${!isCenter && isVisibleNeighbor ? 'cursor-pointer' : ''
+                  }`}
               >
                 <ProjectCard
                   project={project}
                   onViewDetails={onViewDetails}
                   isActive={isCenter}
-                  className={`w-full ${
-                    !isCenter
-                      ? 'pointer-events-none border-[#d8e3f2] shadow-[0_14px_34px_rgba(15,27,51,0.09)] hover:translate-y-0'
-                      : ''
-                  }`}
+                  className={`w-full ${!isCenter
+                    ? 'pointer-events-none border-[#d8e3f2] shadow-[0_14px_34px_rgba(15,27,51,0.09)] hover:translate-y-0'
+                    : ''
+                    }`}
                 />
               </div>
             );
@@ -1492,11 +1485,10 @@ export function ProjectCoverflowCarousel({
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`Show project: ${p.title}`}
                   aria-current={active ? 'true' : undefined}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${
-                    active
-                      ? 'w-8 bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.16)]'
-                      : 'w-2.5 bg-[#c5d4ea] hover:bg-brand-400'
-                  }`}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${active
+                    ? 'w-8 bg-brand-600 shadow-[0_0_0_3px_rgba(37,99,235,0.16)]'
+                    : 'w-2.5 bg-[#c5d4ea] hover:bg-brand-400'
+                    }`}
                 />
               );
             })}
@@ -1530,8 +1522,8 @@ export function CareerCard({
   const typeBadgeStyles: Record<string, string> = {
     'full-time': 'border-emerald-200 bg-emerald-50 text-emerald-800',
     'part-time': 'border-amber-200 bg-amber-50 text-amber-800',
-    contract:    'border-brand-200 bg-brand-50 text-brand-700',
-    remote:      'border-sky-200 bg-sky-50 text-sky-800',
+    contract: 'border-brand-200 bg-brand-50 text-brand-700',
+    remote: 'border-sky-200 bg-sky-50 text-sky-800',
   };
 
   return (
@@ -1545,9 +1537,8 @@ export function CareerCard({
               </span>
             )}
             <span
-              className={`rounded-full border px-3 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-wider ${
-                typeBadgeStyles[career.type] ?? 'border-slate-200 bg-slate-100 text-slate-700'
-              }`}
+              className={`rounded-full border px-3 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-wider ${typeBadgeStyles[career.type] ?? 'border-slate-200 bg-slate-100 text-slate-700'
+                }`}
             >
               {career.type.replace('-', ' ')}
             </span>
@@ -1628,10 +1619,10 @@ export function BlogCard({ page }: { page: Page }) {
   const parsed = parsePublicBlogContent(page.content, page.metaDescription);
   const publishedDate = page.publishedAt
     ? new Date(page.publishedAt).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
     : null;
 
   return (
@@ -1783,10 +1774,10 @@ export function BlogMarquee({
     const parsed = parsePublicBlogContent(page.content, page.metaDescription);
     const publishedDate = page.publishedAt
       ? new Date(page.publishedAt).toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
       : null;
 
     return (

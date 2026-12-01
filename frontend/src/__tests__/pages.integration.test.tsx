@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import HomePage from '@/features/home/HomePage';
 import BlogPage from '@/features/blog/BlogPage';
+import ProjectsPage from '@/features/projects/ProjectsPage';
 import { useAuth } from '@/hooks/useAuth';
 import { servicesService } from '@/services/services.service';
 import { projectsService } from '@/services/projects.service';
@@ -11,7 +12,9 @@ import { authService } from '@/services/auth.service';
 jest.mock('@/components/layout/Navbar', () => ({ Navbar: () => <nav data-testid="navbar" /> }));
 jest.mock('@/components/layout/Footer', () => ({ Footer: () => <footer data-testid="footer" /> }));
 jest.mock('@/services/services.service', () => ({ servicesService: { getAll: jest.fn() } }));
-jest.mock('@/services/projects.service', () => ({ projectsService: { getFeatured: jest.fn() } }));
+jest.mock('@/services/projects.service', () => ({
+  projectsService: { getAll: jest.fn(), getFeatured: jest.fn(), getById: jest.fn() },
+}));
 jest.mock('@/services/pages.service', () => ({ pagesService: { getAll: jest.fn() } }));
 jest.mock('@/services/auth.service', () => ({ authService: { getProfile: jest.fn(), login: jest.fn(), logout: jest.fn() } }));
 
@@ -80,5 +83,60 @@ describe('Frontend Component, API Integration & Re-Render Tests (RTL)', () => {
     expect(authService.getProfile).not.toHaveBeenCalled();
     // Mount (1) + setUser/setLoading batched (2) => <= 2 renders
     expect(renderCount).toBeLessThanOrEqual(2);
+  });
+
+  it('ProjectsPage renders compact hero, alternating showcase cards, and case study links from API', async () => {
+    (projectsService.getAll as jest.Mock).mockResolvedValue({
+      data: [
+        {
+          id: 'proj-1',
+          title: 'Smart Campus Access Grid',
+          slug: 'smart-campus-access-grid',
+          client: 'Metro Tech Park',
+          description: 'Biometric turnstiles and ANPR perimeter integration.',
+          technologies: ['NestJS', 'MQTT', 'PostgreSQL'],
+          status: 'published',
+          isFeatured: true,
+        },
+        {
+          id: 'proj-2',
+          title: 'Automated Cold-Chain Telemetry',
+          slug: 'automated-cold-chain-telemetry',
+          client: 'Apex Logistics',
+          description: 'Real-time IoT sensor monitoring and alerting dashboard.',
+          technologies: ['Next.js', 'TypeScript'],
+          status: 'published',
+          isFeatured: false,
+        },
+      ],
+    });
+
+    render(<ProjectsPage />);
+
+    expect(screen.getByRole('heading', { name: 'Our Projects' })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Transforming ideas into intelligent digital solutions through technology, innovation and engineering.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText('Smart Campus Access Grid')).toBeInTheDocument();
+    expect(screen.getByText('Automated Cold-Chain Telemetry')).toBeInTheDocument();
+    expect(screen.getByText('Metro Tech Park')).toBeInTheDocument();
+    expect(screen.getByText('Apex Logistics')).toBeInTheDocument();
+
+    const caseStudyLinks = screen.getAllByRole('link', { name: /CASE STUDY DETAILS/i });
+    expect(caseStudyLinks).toHaveLength(2);
+    expect(caseStudyLinks[0]).toHaveAttribute('href', '/projects/smart-campus-access-grid');
+    expect(caseStudyLinks[1]).toHaveAttribute('href', '/projects/automated-cold-chain-telemetry');
+  });
+
+  it('ProjectsPage displays clean empty state and never renders fake projects when API returns empty', async () => {
+    (projectsService.getAll as jest.Mock).mockResolvedValue({ data: [] });
+
+    render(<ProjectsPage />);
+
+    expect(await screen.findByText('No projects published yet')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /CASE STUDY DETAILS/i })).not.toBeInTheDocument();
   });
 });

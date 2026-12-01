@@ -9,10 +9,6 @@ import { resolveSecrets } from './config/secrets';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
-
-  // ── Resolve Google Secret Manager references BEFORE NestJS boots ───────────
-  // In production: any env var with value "sm://project/secret" is replaced
-  // with the actual secret value from Secret Manager. No-op in dev/test.
   await resolveSecrets();
 
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log', 'debug'] });
@@ -21,7 +17,6 @@ async function bootstrap() {
   const port   = config.get<number>('PORT', 4000);
   const prefix = config.get<string>('API_PREFIX', 'api/v1');
 
-  // ── Security headers (lightweight, zero extra dependency) ──────────────────
   app.use((_req: any, res: any, next: () => void) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -30,14 +25,11 @@ async function bootstrap() {
     next();
   });
 
-  // ── Bounded request body sizes (DoS protection) ────────────────────────────
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));
 
-  // ── Global URI versioning prefix (/api/v1) ─────────────────────────────────
   app.setGlobalPrefix(prefix);
 
-  // ── Strict global DTO validation pipe ──────────────────────────────────────
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -47,7 +39,6 @@ async function bootstrap() {
     }),
   );
 
-  // ── CORS (supports exact origins and safe subdomain wildcards like https://intam-offical-*.vercel.app) ──
   const rawOrigins = config
     .get<string>('ALLOWED_ORIGINS', 'http://localhost:3000')
     .split(',')
@@ -69,10 +60,8 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  // ── Graceful shutdown for Cloud Run SIGTERM / SIGINT ──────────────────────
   app.enableShutdownHooks();
 
-  // ── Swagger / OpenAPI documentation ────────────────────────────────────────
   if (config.get('NODE_ENV') !== 'production' || config.get('ENABLE_SWAGGER') === 'true') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('INTAM SOLUTIONS API')
