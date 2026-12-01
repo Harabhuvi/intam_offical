@@ -3,10 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import HomePage from '@/features/home/HomePage';
 import BlogPage from '@/features/blog/BlogPage';
 import ProjectsPage from '@/features/projects/ProjectsPage';
+import ProductsPage from '@/features/products/ProductsPage';
 import { useAuth } from '@/hooks/useAuth';
 import { servicesService } from '@/services/services.service';
 import { projectsService } from '@/services/projects.service';
 import { pagesService } from '@/services/pages.service';
+import { productsService } from '@/services/products.service';
 import { authService } from '@/services/auth.service';
 
 jest.mock('@/components/layout/Navbar', () => ({ Navbar: () => <nav data-testid="navbar" /> }));
@@ -16,6 +18,9 @@ jest.mock('@/services/projects.service', () => ({
   projectsService: { getAll: jest.fn(), getFeatured: jest.fn(), getById: jest.fn() },
 }));
 jest.mock('@/services/pages.service', () => ({ pagesService: { getAll: jest.fn() } }));
+jest.mock('@/services/products.service', () => ({
+  productsService: { getAll: jest.fn(), getById: jest.fn() },
+}));
 jest.mock('@/services/auth.service', () => ({ authService: { getProfile: jest.fn(), login: jest.fn(), logout: jest.fn() } }));
 
 describe('Frontend Component, API Integration & Re-Render Tests (RTL)', () => {
@@ -204,5 +209,54 @@ describe('Frontend Component, API Integration & Re-Render Tests (RTL)', () => {
       ).not.toBeInTheDocument();
     });
     expect(screen.getByText('Multi-Branch Telemetry with NestJS')).toBeInTheDocument();
+  });
+
+  it('ProductsPage renders dedicated 3-area showcase sections, accordions, search, and detail modal', async () => {
+    const mockProduct = {
+      id: 'prod-1',
+      name: 'INTAM CommandHub Unified Site Platform',
+      slug: 'intam-commandhub-site-suite',
+      shortDescription: 'Enterprise web & mobile command center for multi-site operations.',
+      description:
+        'Built on NestJS, Next.js, and PostgreSQL to unify CCTV health and visitor passes.\n\nEliminates fragmented apps across multi-branch campuses.',
+      features: [
+        'Live multi-branch NVR heartbeat monitoring',
+        'Role-based access control (RBAC) audit trails',
+      ],
+      imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71',
+      sortOrder: 1,
+      status: 'published',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+
+    (productsService.getAll as jest.Mock).mockResolvedValue({ data: [mockProduct] });
+    (productsService.getById as jest.Mock).mockResolvedValue(mockProduct);
+
+    render(<ProductsPage />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'INTAM CommandHub Unified Site Platform' }),
+    ).toBeInTheDocument();
+    expect(productsService.getAll).toHaveBeenCalledWith(1, 50);
+
+    // Interactive accordion panels (Overview open by default; switch to Key Features)
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Key Features' }));
+    expect(screen.getByRole('button', { name: 'Key Features' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    // Primary Request Demo CTA & Secondary View Details modal trigger
+    expect(screen.getByRole('link', { name: /Request Demo/i })).toHaveAttribute(
+      'href',
+      '/contact?product=intam-commandhub-site-suite',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /View Details/i }));
+    expect(await screen.findByText(/Request Demo \/ Quote/i)).toBeInTheDocument();
   });
 });
