@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import HomePage from '@/features/home/HomePage';
 import BlogPage from '@/features/blog/BlogPage';
 import ProjectsPage from '@/features/projects/ProjectsPage';
@@ -138,5 +138,71 @@ describe('Frontend Component, API Integration & Re-Render Tests (RTL)', () => {
 
     expect(await screen.findByText('No projects published yet')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /CASE STUDY DETAILS/i })).not.toBeInTheDocument();
+  });
+
+  it('BlogPage renders dark hero, category tabs, alternating editorial cards, and filters dynamically', async () => {
+    (pagesService.getAll as jest.Mock).mockResolvedValue({
+      data: [
+        {
+          id: 'b1',
+          title: 'Zero-Blind-Spot IP CCTV Architecture',
+          slug: 'zero-blind-spot-ip-cctv',
+          status: 'published',
+          publishedAt: '2026-02-10T00:00:00.000Z',
+          content: JSON.stringify({
+            category: 'Electronic Security',
+            tags: ['IP CCTV', 'PoE'],
+            author: 'Mohammed Irfan · Lead Systems Architect',
+            readTime: '6 min read',
+            excerpt: 'Field guide to lens geometry and PoE rings.',
+            body: 'Full article body here.',
+          }),
+        },
+        {
+          id: 'b2',
+          title: 'Multi-Branch Telemetry with NestJS',
+          slug: 'multi-branch-telemetry-nestjs',
+          status: 'published',
+          publishedAt: '2026-03-05T00:00:00.000Z',
+          content: JSON.stringify({
+            category: 'Enterprise Software',
+            tags: ['NestJS', 'PostgreSQL'],
+            author: 'Thouseef Ahmed · Senior Full-Stack Engineer',
+            readTime: '7 min read',
+            excerpt: 'Centralizing IoT telemetry across enterprise facilities.',
+            body: 'Full software guide here.',
+          }),
+        },
+      ],
+    });
+
+    render(<BlogPage />);
+
+    expect(
+      screen.getByRole('heading', { name: /INTAM Technical Journal & Blog/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Practical insights, engineering guides, technology trends and innovative solutions.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText('Zero-Blind-Spot IP CCTV Architecture')).toBeInTheDocument();
+    expect(screen.getByText('Multi-Branch Telemetry with NestJS')).toBeInTheDocument();
+    expect(screen.getByText('Mohammed Irfan')).toBeInTheDocument();
+    expect(screen.getByText('Lead Systems Architect')).toBeInTheDocument();
+
+    const readLinks = screen.getAllByRole('link', { name: /Read Full Article/i });
+    expect(readLinks).toHaveLength(2);
+    expect(readLinks[0]).toHaveAttribute('href', '/blog/zero-blind-spot-ip-cctv');
+
+    // Filter by Enterprise Software without page reload
+    fireEvent.click(screen.getByRole('tab', { name: 'Enterprise Software' }));
+    await waitFor(() => {
+      expect(
+        screen.queryByText('Zero-Blind-Spot IP CCTV Architecture'),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Multi-Branch Telemetry with NestJS')).toBeInTheDocument();
   });
 });

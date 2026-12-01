@@ -94,13 +94,43 @@ export interface PublicBlogContent {
   tags: string[];
   featuredImage: string;
   author: string;
+  authorName: string;
+  authorRole?: string;
   readTime: string;
+}
+
+function splitAuthorAndRole(
+  rawAuthor: string,
+  explicitRole?: unknown,
+): { authorName: string; authorRole?: string } {
+  const roleStr =
+    typeof explicitRole === 'string' && explicitRole.trim() ? explicitRole.trim() : undefined;
+  const separators = [' · ', ' | ', ' — ', ' – '];
+  for (const sep of separators) {
+    if (rawAuthor.includes(sep)) {
+      const [namePart, ...rest] = rawAuthor.split(sep);
+      const parsedRole = rest.join(sep).trim();
+      return {
+        authorName: namePart.trim() || rawAuthor,
+        authorRole: roleStr ?? (parsedRole || undefined),
+      };
+    }
+  }
+  return { authorName: rawAuthor, authorRole: roleStr };
+}
+
+function estimateReadTime(text: string, fallback = '4 min read'): string {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  if (words === 0) return fallback;
+  const minutes = Math.max(1, Math.round(words / 200));
+  return `${minutes} min read`;
 }
 
 export function parsePublicBlogContent(
   rawContent?: string,
   fallbackMetaDescription?: string,
 ): PublicBlogContent {
+  const defaultAuthor = 'INTAM Engineering Team';
   if (!rawContent) {
     return {
       body: '',
@@ -108,7 +138,9 @@ export function parsePublicBlogContent(
       category: 'Engineering & Security',
       tags: [],
       featuredImage: '',
-      author: 'INTAM Engineering Team',
+      author: defaultAuthor,
+      authorName: defaultAuthor,
+      authorRole: undefined,
       readTime: '4 min read',
     };
   }
@@ -116,6 +148,14 @@ export function parsePublicBlogContent(
     const parsed = JSON.parse(rawContent);
     if (parsed && typeof parsed === 'object') {
       const body = typeof parsed.body === 'string' ? parsed.body : '';
+      const rawAuthor =
+        typeof parsed.author === 'string' && parsed.author.trim()
+          ? parsed.author.trim()
+          : defaultAuthor;
+      const { authorName, authorRole } = splitAuthorAndRole(
+        rawAuthor,
+        parsed.authorRole ?? parsed.role,
+      );
       return {
         body,
         excerpt:
@@ -133,14 +173,13 @@ export function parsePublicBlogContent(
             : typeof parsed.imageUrl === 'string'
               ? parsed.imageUrl
               : '',
-        author:
-          typeof parsed.author === 'string' && parsed.author.trim()
-            ? parsed.author
-            : 'INTAM Engineering Team',
+        author: rawAuthor,
+        authorName,
+        authorRole,
         readTime:
           typeof parsed.readTime === 'string' && parsed.readTime.trim()
             ? parsed.readTime
-            : '5 min read',
+            : estimateReadTime(body, '5 min read'),
       };
     }
   } catch {
@@ -152,8 +191,10 @@ export function parsePublicBlogContent(
     category: 'Engineering & Security',
     tags: [],
     featuredImage: '',
-    author: 'INTAM Engineering Team',
-    readTime: '4 min read',
+    author: defaultAuthor,
+    authorName: defaultAuthor,
+    authorRole: undefined,
+    readTime: estimateReadTime(rawContent, '4 min read'),
   };
 }
 
