@@ -2,15 +2,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  Globe,
-  EyeOff,
   Box,
 } from 'lucide-react';
 import {
   AdminLayout,
+  AdminModal,
+  AdminFormFooter,
+  AdminPreviewFooter,
+  AdminTextarea,
+  AdminRowActions,
   SearchBar,
   Pagination,
   ConfirmationDialog,
@@ -300,44 +300,16 @@ export default function AdminProductsPage() {
                     {p.updatedAt ? new Date(p.updatedAt).toLocaleDateString('en-IN') : '—'}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void handleViewDetails(p)}
-                        title="View details"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleTogglePublish(p)}
-                        title={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
-                        className={`rounded-lg border p-1.5 ${
-                          p.status === 'published'
-                            ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {p.status === 'published' ? <EyeOff size={14} /> : <Globe size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openEditModal(p)}
-                        title="Edit product"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(p)}
-                        title="Delete product"
-                        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                    <AdminRowActions
+                      onView={() => void handleViewDetails(p)}
+                      onToggle={() => void handleTogglePublish(p)}
+                      isToggleActive={p.status === 'published'}
+                      toggleTitle={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
+                      onEdit={() => void openEditModal(p)}
+                      editTitle="Edit product"
+                      onDelete={() => setDeleteTarget(p)}
+                      deleteTitle="Delete product"
+                    />
                   </td>
                 </tr>
               ))}
@@ -355,137 +327,99 @@ export default function AdminProductsPage() {
       />
 
       {/* ── Create / Edit Product Modal ─────────────────────────────────── */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => !saving && setModalOpen(false)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? 'Edit Product' : 'Add New Product'}
-            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <h3 className="text-base font-extrabold text-slate-900">
-              {editingId ? 'Edit Product' : 'Add New Product'}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Products appear in the public catalog under `/products`.
-            </p>
+      <AdminModal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        ariaLabel={editingId ? 'Edit Product' : 'Add New Product'}
+      >
+        <h3 className="text-base font-extrabold text-slate-900">
+          {editingId ? 'Edit Product' : 'Add New Product'}
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Products appear in the public catalog under `/products`.
+        </p>
 
-            {formError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Product Name *"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="4K ColorVu IP Bullet Camera"
-                  required
-                />
-                <Input
-                  label="Custom Slug (optional)"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  placeholder="auto-generated-from-name"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <Input
-                    label="Short Description / Tagline"
-                    value={form.shortDescription}
-                    onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
-                    placeholder="24/7 full-color perimeter surveillance camera"
-                  />
-                </div>
-                <Input
-                  label="Sort Order"
-                  type="number"
-                  min={0}
-                  value={String(form.sortOrder)}
-                  onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) || 0 })}
-                />
-              </div>
-
-              <ImageUploader
-                label="Product Image"
-                value={form.imageUrl}
-                onChange={(url) => setForm({ ...form, imageUrl: url })}
-                folder="products"
-              />
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="product-full-description" className="text-xs font-bold text-[#344258]">
-                  Full Description
-                </label>
-                <textarea
-                  id="product-full-description"
-                  rows={4}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Detailed product specifications, use cases, and hardware features…"
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="product-key-features" className="text-xs font-bold text-[#344258]">
-                  Key Features (one per line)
-                </label>
-                <textarea
-                  id="product-key-features"
-                  rows={4}
-                  value={form.featuresText}
-                  onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
-                  placeholder={'IP67 Weatherproof Housing\n130 dB True WDR\nSmart Human & Vehicle Detection'}
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setModalOpen(false)}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" loading={saving}>
-                  {editingId ? 'Save Changes' : 'Create Product'}
-                </Button>
-              </div>
-            </form>
+        {formError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+            {formError}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSave} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Product Name *"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="4K ColorVu IP Bullet Camera"
+              required
+            />
+            <Input
+              label="Custom Slug (optional)"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              placeholder="auto-generated-from-name"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <Input
+                label="Short Description / Tagline"
+                value={form.shortDescription}
+                onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+                placeholder="24/7 full-color perimeter surveillance camera"
+              />
+            </div>
+            <Input
+              label="Sort Order"
+              type="number"
+              min={0}
+              value={String(form.sortOrder)}
+              onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) || 0 })}
+            />
+          </div>
+
+          <ImageUploader
+            label="Product Image"
+            value={form.imageUrl}
+            onChange={(url) => setForm({ ...form, imageUrl: url })}
+            folder="products"
+          />
+
+          <AdminTextarea
+            id="product-full-description"
+            label="Full Description"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Detailed product specifications, use cases, and hardware features…"
+          />
+
+          <AdminTextarea
+            id="product-key-features"
+            label="Key Features (one per line)"
+            value={form.featuresText}
+            onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
+            placeholder={'IP67 Weatherproof Housing\n130 dB True WDR\nSmart Human & Vehicle Detection'}
+          />
+
+          <AdminFormFooter
+            onCancel={() => setModalOpen(false)}
+            saving={saving}
+            submitLabel={editingId ? 'Save Changes' : 'Create Product'}
+          />
+        </form>
+      </AdminModal>
 
       {/* ── View Product Details Modal ──────────────────────────────────── */}
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setViewing(null)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={viewing.name}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      <AdminModal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        ariaLabel={viewing?.name ?? 'Product Details'}
+        maxWidthClass="max-w-lg"
+      >
+        {viewing && (
+          <>
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">{viewing.name}</h3>
@@ -531,25 +465,17 @@ export default function AdminProductsPage() {
               )}
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  const p = viewing;
-                  setViewing(null);
-                  void openEditModal(p);
-                }}
-              >
-                <Pencil size={14} /> Edit
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            <AdminPreviewFooter
+              onClose={() => setViewing(null)}
+              onEdit={() => {
+                const p = viewing;
+                setViewing(null);
+                void openEditModal(p);
+              }}
+            />
+          </>
+        )}
+      </AdminModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

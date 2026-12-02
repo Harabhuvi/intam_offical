@@ -2,14 +2,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  Lock,
-  Unlock,
 } from 'lucide-react';
 import {
   AdminLayout,
+  AdminModal,
+  AdminFormFooter,
+  AdminPreviewFooter,
+  AdminTextarea,
+  AdminRowActions,
   SearchBar,
   Pagination,
   ConfirmationDialog,
@@ -282,44 +282,17 @@ export default function AdminCareersPage() {
                     <StatusBadge status={c.status} />
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setViewing(c)}
-                        title="View details"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleOpenClose(c)}
-                        title={c.status === 'active' ? 'Close Posting' : 'Reopen Posting'}
-                        className={`rounded-lg border p-1.5 ${
-                          c.status === 'active'
-                            ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {c.status === 'active' ? <Lock size={14} /> : <Unlock size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openEditModal(c)}
-                        title="Edit job posting"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(c)}
-                        title="Delete job posting"
-                        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                    <AdminRowActions
+                      onView={() => setViewing(c)}
+                      onToggle={() => handleToggleOpenClose(c)}
+                      isToggleActive={c.status === 'active'}
+                      toggleTitle={c.status === 'active' ? 'Close Posting' : 'Reopen Posting'}
+                      toggleVariant="lock"
+                      onEdit={() => void openEditModal(c)}
+                      editTitle="Edit job posting"
+                      onDelete={() => setDeleteTarget(c)}
+                      deleteTitle="Delete job posting"
+                    />
                   </td>
                 </tr>
               ))}
@@ -337,160 +310,123 @@ export default function AdminCareersPage() {
       />
 
       {/* ── Create / Edit Career Modal ──────────────────────────────────── */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => !saving && setModalOpen(false)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
-            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <h3 className="text-base font-extrabold text-slate-900">
-              {editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Active job postings appear immediately on `/careers`.
-            </p>
+      <AdminModal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        ariaLabel={editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
+      >
+        <h3 className="text-base font-extrabold text-slate-900">
+          {editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Active job postings appear immediately on `/careers`.
+        </p>
 
-            {formError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Job Title *"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Senior Security Systems Engineer"
-                  required
-                />
-                <Input
-                  label="Department *"
-                  value={form.department}
-                  onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  placeholder="Engineering / Field Operations"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                <Input
-                  label="Location *"
-                  value={form.location}
-                  onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  placeholder="Coimbatore, Tamil Nadu"
-                  required
-                />
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="career-employment-type" className="text-xs font-bold text-[#344258]">
-                    Employment Type *
-                  </label>
-                  <select
-                    id="career-employment-type"
-                    value={form.type}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        type: e.target.value as CareerFormState['type'],
-                      })
-                    }
-                    className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3 py-2.5 text-xs font-semibold text-gray-900 outline-none focus:border-brand-500 focus:bg-white"
-                  >
-                    <option value="full-time">Full-Time</option>
-                    <option value="part-time">Part-Time</option>
-                    <option value="contract">Contract</option>
-                    <option value="remote">Remote</option>
-                  </select>
-                </div>
-                <Input
-                  label="Salary Range (optional)"
-                  value={form.salary}
-                  onChange={(e) => setForm({ ...form, salary: e.target.value })}
-                  placeholder="₹8L – ₹14L PA"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="career-role-description" className="text-xs font-bold text-[#344258]">
-                  Role Description
-                </label>
-                <textarea
-                  id="career-role-description"
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Summary of responsibilities, day-to-day work, and team impact…"
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="career-requirements" className="text-xs font-bold text-[#344258]">
-                  Requirements (one per line)
-                </label>
-                <textarea
-                  id="career-requirements"
-                  rows={4}
-                  value={form.requirementsText}
-                  onChange={(e) => setForm({ ...form, requirementsText: e.target.value })}
-                  placeholder={'3+ years experience with IP CCTV & Access Control\nStrong networking (VLAN, PoE+) knowledge'}
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={form.isRemote}
-                  onChange={(e) => setForm({ ...form, isRemote: e.target.checked })}
-                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                />
-                <span>Remote work option available</span>
-              </label>
-
-              <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setModalOpen(false)}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" loading={saving}>
-                  {editingId ? 'Save Changes' : 'Publish Job'}
-                </Button>
-              </div>
-            </form>
+        {formError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+            {formError}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSave} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Job Title *"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Senior Security Systems Engineer"
+              required
+            />
+            <Input
+              label="Department *"
+              value={form.department}
+              onChange={(e) => setForm({ ...form, department: e.target.value })}
+              placeholder="Engineering / Field Operations"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <Input
+              label="Location *"
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              placeholder="Coimbatore, Tamil Nadu"
+              required
+            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="career-employment-type" className="text-xs font-bold text-[#344258]">
+                Employment Type *
+              </label>
+              <select
+                id="career-employment-type"
+                value={form.type}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    type: e.target.value as CareerFormState['type'],
+                  })
+                }
+                className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3 py-2.5 text-xs font-semibold text-gray-900 outline-none focus:border-brand-500 focus:bg-white"
+              >
+                <option value="full-time">Full-Time</option>
+                <option value="part-time">Part-Time</option>
+                <option value="contract">Contract</option>
+                <option value="remote">Remote</option>
+              </select>
+            </div>
+            <Input
+              label="Salary Range (optional)"
+              value={form.salary}
+              onChange={(e) => setForm({ ...form, salary: e.target.value })}
+              placeholder="₹8L – ₹14L PA"
+            />
+          </div>
+
+          <AdminTextarea
+            id="career-role-description"
+            label="Role Description"
+            rows={3}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Summary of responsibilities, day-to-day work, and team impact…"
+          />
+
+          <AdminTextarea
+            id="career-requirements"
+            label="Requirements (one per line)"
+            value={form.requirementsText}
+            onChange={(e) => setForm({ ...form, requirementsText: e.target.value })}
+            placeholder={'3+ years experience with IP CCTV & Access Control\nStrong networking (VLAN, PoE+) knowledge'}
+          />
+
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.isRemote}
+              onChange={(e) => setForm({ ...form, isRemote: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>Remote work option available</span>
+          </label>
+
+          <AdminFormFooter
+            onCancel={() => setModalOpen(false)}
+            saving={saving}
+            submitLabel={editingId ? 'Save Changes' : 'Publish Job'}
+          />
+        </form>
+      </AdminModal>
 
       {/* ── View Career Details Modal ───────────────────────────────────── */}
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setViewing(null)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={viewing.title}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      <AdminModal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        ariaLabel={viewing?.title ?? 'Job Opening Details'}
+        maxWidthClass="max-w-lg"
+      >
+        {viewing && (
+          <>
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">{viewing.title}</h3>
@@ -530,25 +466,17 @@ export default function AdminCareersPage() {
               )}
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  const c = viewing;
-                  setViewing(null);
-                  void openEditModal(c);
-                }}
-              >
-                <Pencil size={14} /> Edit
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            <AdminPreviewFooter
+              onClose={() => setViewing(null)}
+              onEdit={() => {
+                const c = viewing;
+                setViewing(null);
+                void openEditModal(c);
+              }}
+            />
+          </>
+        )}
+      </AdminModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

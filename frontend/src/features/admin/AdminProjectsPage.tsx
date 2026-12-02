@@ -2,16 +2,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  Globe,
-  EyeOff,
   Star,
   FolderKanban,
 } from 'lucide-react';
 import {
   AdminLayout,
+  AdminModal,
+  AdminFormFooter,
+  AdminPreviewFooter,
+  AdminTextarea,
+  AdminRowActions,
   SearchBar,
   Pagination,
   ConfirmationDialog,
@@ -334,44 +334,16 @@ export default function AdminProjectsPage() {
                     {p.startDate ? String(p.startDate).slice(0, 10) : '—'}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void handleViewDetails(p)}
-                        title="View details"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleTogglePublish(p)}
-                        title={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
-                        className={`rounded-lg border p-1.5 ${
-                          p.status === 'published'
-                            ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {p.status === 'published' ? <EyeOff size={14} /> : <Globe size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openEditModal(p)}
-                        title="Edit project"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(p)}
-                        title="Delete project"
-                        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                    <AdminRowActions
+                      onView={() => void handleViewDetails(p)}
+                      onToggle={() => void handleTogglePublish(p)}
+                      isToggleActive={p.status === 'published'}
+                      toggleTitle={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
+                      onEdit={() => void openEditModal(p)}
+                      editTitle="Edit project"
+                      onDelete={() => setDeleteTarget(p)}
+                      deleteTitle="Delete project"
+                    />
                   </td>
                 </tr>
               ))}
@@ -389,143 +361,111 @@ export default function AdminProjectsPage() {
       />
 
       {/* ── Create / Edit Project Modal ─────────────────────────────────── */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => !saving && setModalOpen(false)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? 'Edit Project' : 'Add New Project'}
-            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <h3 className="text-base font-extrabold text-slate-900">
-              {editingId ? 'Edit Project' : 'Add New Project'}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Published &amp; featured projects appear on the Home page and `/projects`.
-            </p>
+      <AdminModal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        ariaLabel={editingId ? 'Edit Project' : 'Add New Project'}
+      >
+        <h3 className="text-base font-extrabold text-slate-900">
+          {editingId ? 'Edit Project' : 'Add New Project'}
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Published &amp; featured projects appear on the Home page and `/projects`.
+        </p>
 
-            {formError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Project Title *"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Campus Biometric & CCTV Integration"
-                  required
-                />
-                <Input
-                  label="Client / Organization"
-                  value={form.client}
-                  onChange={(e) => setForm({ ...form, client: e.target.value })}
-                  placeholder="Apex Industrial Park"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                <Input
-                  label="Custom Slug (optional)"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  placeholder="campus-biometric-cctv"
-                />
-                <Input
-                  label="Start Date"
-                  type="date"
-                  value={form.startDate}
-                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                />
-                <Input
-                  label="End Date"
-                  type="date"
-                  value={form.endDate}
-                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                />
-              </div>
-
-              <ImageUploader
-                label="Project Cover Image"
-                value={form.imageUrl}
-                onChange={(url) => setForm({ ...form, imageUrl: url })}
-                folder="projects"
-              />
-
-              <Input
-                label="Technologies / Systems Used (comma-separated)"
-                value={form.technologiesText}
-                onChange={(e) => setForm({ ...form, technologiesText: e.target.value })}
-                placeholder="CCTV, Biometric Access, PoE Networking, Fire Safety"
-              />
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="project-description" className="text-xs font-bold text-[#344258]">
-                  Project Description
-                </label>
-                <textarea
-                  id="project-description"
-                  rows={4}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Describe the project challenge, system architecture, and outcome…"
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                />
-                <span>Feature this project on the Home page showcase</span>
-              </label>
-
-              <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setModalOpen(false)}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" loading={saving}>
-                  {editingId ? 'Save Changes' : 'Create Project'}
-                </Button>
-              </div>
-            </form>
+        {formError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+            {formError}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSave} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Project Title *"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Campus Biometric & CCTV Integration"
+              required
+            />
+            <Input
+              label="Client / Organization"
+              value={form.client}
+              onChange={(e) => setForm({ ...form, client: e.target.value })}
+              placeholder="Apex Industrial Park"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <Input
+              label="Custom Slug (optional)"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              placeholder="campus-biometric-cctv"
+            />
+            <Input
+              label="Start Date"
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+            />
+            <Input
+              label="End Date"
+              type="date"
+              value={form.endDate}
+              onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+            />
+          </div>
+
+          <ImageUploader
+            label="Project Cover Image"
+            value={form.imageUrl}
+            onChange={(url) => setForm({ ...form, imageUrl: url })}
+            folder="projects"
+          />
+
+          <Input
+            label="Technologies / Systems Used (comma-separated)"
+            value={form.technologiesText}
+            onChange={(e) => setForm({ ...form, technologiesText: e.target.value })}
+            placeholder="CCTV, Biometric Access, PoE Networking, Fire Safety"
+          />
+
+          <AdminTextarea
+            id="project-description"
+            label="Project Description"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Describe the project challenge, system architecture, and outcome…"
+          />
+
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.isFeatured}
+              onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>Feature this project on the Home page showcase</span>
+          </label>
+
+          <AdminFormFooter
+            onCancel={() => setModalOpen(false)}
+            saving={saving}
+            submitLabel={editingId ? 'Save Changes' : 'Create Project'}
+          />
+        </form>
+      </AdminModal>
 
       {/* ── View Project Modal ──────────────────────────────────────────── */}
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setViewing(null)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={viewing.title}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      <AdminModal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        ariaLabel={viewing?.title ?? 'Project Details'}
+        maxWidthClass="max-w-lg"
+      >
+        {viewing && (
+          <>
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">{viewing.title}</h3>
@@ -570,25 +510,17 @@ export default function AdminProjectsPage() {
               )}
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  const p = viewing;
-                  setViewing(null);
-                  void openEditModal(p);
-                }}
-              >
-                <Pencil size={14} /> Edit
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            <AdminPreviewFooter
+              onClose={() => setViewing(null)}
+              onEdit={() => {
+                const p = viewing;
+                setViewing(null);
+                void openEditModal(p);
+              }}
+            />
+          </>
+        )}
+      </AdminModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

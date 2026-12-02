@@ -1,8 +1,13 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Eye } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   AdminLayout,
+  AdminModal,
+  AdminFormFooter,
+  AdminPreviewFooter,
+  AdminTextarea,
+  AdminRowActions,
   SearchBar,
   Pagination,
   ConfirmationDialog,
@@ -236,32 +241,13 @@ export default function AdminServicesPage() {
                     {s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('en-IN') : '—'}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void handleViewDetails(s)}
-                        title="View details"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openEditModal(s)}
-                        title="Edit service"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(s)}
-                        title="Delete service"
-                        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                    <AdminRowActions
+                      onView={() => void handleViewDetails(s)}
+                      onEdit={() => void openEditModal(s)}
+                      editTitle="Edit service"
+                      onDelete={() => setDeleteTarget(s)}
+                      deleteTitle="Delete service"
+                    />
                   </td>
                 </tr>
               ))}
@@ -279,114 +265,85 @@ export default function AdminServicesPage() {
       />
 
       {/* ── Create / Edit Service Modal ─────────────────────────────────── */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => !saving && setModalOpen(false)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? 'Edit Service' : 'Add New Service'}
-            className="relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <h3 className="text-base font-extrabold text-slate-900">
-              {editingId ? 'Edit Service' : 'Add New Service'}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Services appear on the Home page and `/services` catalog.
-            </p>
+      <AdminModal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        ariaLabel={editingId ? 'Edit Service' : 'Add New Service'}
+        maxWidthClass="max-w-lg"
+        scrollable={false}
+      >
+        <h3 className="text-base font-extrabold text-slate-900">
+          {editingId ? 'Edit Service' : 'Add New Service'}
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Services appear on the Home page and `/services` catalog.
+        </p>
 
-            {formError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Service Name *"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Consultation & Site Design"
-                  required
-                />
-                <Input
-                  label="Custom Slug (optional)"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  placeholder="consultation-site-design"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3.5">
-                <Input
-                  label="Icon (Emoji or Symbol)"
-                  value={form.icon}
-                  onChange={(e) => setForm({ ...form, icon: e.target.value })}
-                  placeholder="🛡️ / ⚙️ / ⌕"
-                />
-                <Input
-                  label="Sort Order"
-                  type="number"
-                  min={0}
-                  value={String(form.sortOrder)}
-                  onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) || 0 })}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="service-description" className="text-xs font-bold text-[#344258]">
-                  Description
-                </label>
-                <textarea
-                  id="service-description"
-                  rows={4}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Describe the scope, deliverables, and benefits of this service…"
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setModalOpen(false)}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" loading={saving}>
-                  {editingId ? 'Save Changes' : 'Create Service'}
-                </Button>
-              </div>
-            </form>
+        {formError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+            {formError}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSave} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Service Name *"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Consultation & Site Design"
+              required
+            />
+            <Input
+              label="Custom Slug (optional)"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              placeholder="consultation-site-design"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5">
+            <Input
+              label="Icon (Emoji or Symbol)"
+              value={form.icon}
+              onChange={(e) => setForm({ ...form, icon: e.target.value })}
+              placeholder="🛡️ / ⚙️ / ⌕"
+            />
+            <Input
+              label="Sort Order"
+              type="number"
+              min={0}
+              value={String(form.sortOrder)}
+              onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) || 0 })}
+            />
+          </div>
+
+          <AdminTextarea
+            id="service-description"
+            label="Description"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Describe the scope, deliverables, and benefits of this service…"
+          />
+
+          <AdminFormFooter
+            onCancel={() => setModalOpen(false)}
+            saving={saving}
+            submitLabel={editingId ? 'Save Changes' : 'Create Service'}
+          />
+        </form>
+      </AdminModal>
 
       {/* ── View Service Modal ──────────────────────────────────────────── */}
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setViewing(null)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={viewing.name}
-            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      <AdminModal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        ariaLabel={viewing?.name ?? 'Service Details'}
+        maxWidthClass="max-w-md"
+        scrollable={false}
+      >
+        {viewing && (
+          <>
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3.5">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-2xl">
                 {viewing.icon || '⚙️'}
@@ -402,25 +359,17 @@ export default function AdminServicesPage() {
               {viewing.description || 'No description provided.'}
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  const s = viewing;
-                  setViewing(null);
-                  void openEditModal(s);
-                }}
-              >
-                <Pencil size={14} /> Edit
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            <AdminPreviewFooter
+              onClose={() => setViewing(null)}
+              onEdit={() => {
+                const s = viewing;
+                setViewing(null);
+                void openEditModal(s);
+              }}
+            />
+          </>
+        )}
+      </AdminModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

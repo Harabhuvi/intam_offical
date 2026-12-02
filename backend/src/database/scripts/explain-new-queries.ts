@@ -7,17 +7,13 @@
  *   npx ts-node src/database/scripts/explain-new-queries.ts
  */
 import 'dotenv/config';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { Client } = require('pg') as { Client: new (cfg: Record<string, unknown>) => any };
+import {
+  collectPlanNodes,
+  createExplainClient,
+  type ExplainCheck,
+} from './explain-queries';
 
-interface Check {
-  name: string;
-  expectedIndex: string;
-  sql: string;
-  params?: unknown[];
-}
-
-const CHECKS: Check[] = [
+const CHECKS: ExplainCheck[] = [
   {
     name: 'careers.findOpen() — WHERE status ORDER BY createdAt DESC (new index)',
     expectedIndex: 'IDX_careers_status_createdAt',
@@ -42,22 +38,8 @@ const CHECKS: Check[] = [
   },
 ];
 
-function collectNodes(plan: any, out: string[] = []): string[] {
-  if (!plan) return out;
-  const idx = plan['Index Name'] ? ` [${plan['Index Name']}]` : '';
-  out.push(`${plan['Node Type']}${idx}`);
-  for (const child of plan.Plans ?? []) collectNodes(child, out);
-  return out;
-}
-
 async function main() {
-  const client = new Client({
-    host:     process.env.DB_HOST ?? 'localhost',
-    port:     Number.parseInt(process.env.DB_PORT ?? '5432', 10),
-    user:     process.env.DB_USER ?? 'postgres',
-    password: process.env.DB_PASSWORD ?? '',
-    database: 'postgres_test',   // Always safe test DB
-  });
+  const client = createExplainClient('postgres_test'); // Always safe test DB
 
   await client.connect();
   console.log('Connected to postgres_test — running EXPLAIN (ANALYZE, FORMAT JSON)...\n');
@@ -69,7 +51,7 @@ async function main() {
       check.params ?? [],
     );
     const root  = res.rows[0]['QUERY PLAN'][0];
-    const nodes = collectNodes(root.Plan);
+    const nodes = collectPlanNodes(root.Plan);
     const usedIndex = nodes.some((n) => n.includes('Index') || n.includes('Bitmap'));
     const hasSort   = nodes.some((n) => n === 'Sort');
     if (!usedIndex) allPassed = false;

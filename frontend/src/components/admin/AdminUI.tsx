@@ -11,6 +11,13 @@ import {
   XCircle,
   RefreshCw,
   Inbox,
+  Eye,
+  Pencil,
+  Trash2,
+  Globe,
+  EyeOff,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { mediaService } from '@/services/media.service';
@@ -443,5 +450,196 @@ export function StatusBadge({ status }: { status?: string }) {
     >
       {s}
     </span>
+  );
+}
+
+// ── 7. Shared Modal, Textarea, Form/Preview Footers & Row Actions ───────────
+export function AdminModal({
+  open,
+  onClose,
+  ariaLabel,
+  maxWidthClass = 'max-w-xl',
+  scrollable = true,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  ariaLabel: string;
+  maxWidthClass?: string;
+  scrollable?: boolean;
+  children: React.ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        className={`relative z-10 w-full ${maxWidthClass} ${
+          scrollable ? 'max-h-[92vh] overflow-y-auto ' : ''
+        }rounded-2xl bg-white p-6 shadow-2xl`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function AdminFormFooter({
+  onCancel,
+  saving,
+  submitLabel,
+}: {
+  onCancel: () => void;
+  saving: boolean;
+  submitLabel: string;
+}) {
+  return (
+    <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+      <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
+        Cancel
+      </Button>
+      <Button type="submit" size="sm" loading={saving}>
+        {submitLabel}
+      </Button>
+    </div>
+  );
+}
+
+export function AdminPreviewFooter({
+  onClose,
+  onEdit,
+}: {
+  onClose: () => void;
+  onEdit?: () => void;
+}) {
+  return (
+    <div className="mt-6 flex justify-end gap-2">
+      <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        Close
+      </Button>
+      {onEdit && (
+        <Button type="button" size="sm" onClick={onEdit}>
+          <Pencil size={14} /> Edit
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function AdminTextarea({
+  id,
+  label,
+  rows = 4,
+  value,
+  onChange,
+  placeholder,
+  className = '',
+}: {
+  id: string;
+  label: string;
+  rows?: number;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  placeholder?: string;
+  className?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-bold text-[#344258]">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={rows}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={`w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10 ${className}`.trim()}
+      />
+    </div>
+  );
+}
+
+export function AdminRowActions({
+  onView,
+  viewTitle = 'View details',
+  onToggle,
+  isToggleActive,
+  toggleTitle,
+  toggleVariant = 'publish',
+  onEdit,
+  editTitle,
+  onDelete,
+  deleteTitle,
+}: {
+  onView?: () => void;
+  viewTitle?: string;
+  onToggle?: () => void;
+  isToggleActive?: boolean;
+  toggleTitle?: string;
+  toggleVariant?: 'publish' | 'lock';
+  onEdit: () => void;
+  editTitle: string;
+  onDelete: () => void;
+  deleteTitle: string;
+}) {
+  const renderToggleIcon = () => {
+    if (toggleVariant === 'lock') {
+      return isToggleActive ? <Lock size={14} /> : <Unlock size={14} />;
+    }
+    return isToggleActive ? <EyeOff size={14} /> : <Globe size={14} />;
+  };
+
+  return (
+    <div className="inline-flex items-center gap-1.5">
+      {onView && (
+        <button
+          type="button"
+          onClick={onView}
+          title={viewTitle}
+          className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+        >
+          <Eye size={14} />
+        </button>
+      )}
+      {onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          title={toggleTitle}
+          className={`rounded-lg border p-1.5 ${
+            isToggleActive
+              ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+          }`}
+        >
+          {renderToggleIcon()}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onEdit}
+        title={editTitle}
+        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+      >
+        <Pencil size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        title={deleteTitle}
+        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
+      >
+        <Trash2 size={14} />
+      </button>
+    </div>
   );
 }

@@ -51,6 +51,9 @@
     "postcss": "^8.5.34",
     "postcss-selector-parser": "^6.1.5",
     "js-yaml": "^4.3.2",
-    "picomatch": "^4.0.7"
+    "picomatch": "^4.0.7",
+    "@next/eslint-plugin-next": {
+      "glob": "^10.5.0"
+    }
   }
 }

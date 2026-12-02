@@ -2,15 +2,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  Globe,
-  EyeOff,
   FileText,
 } from 'lucide-react';
 import {
   AdminLayout,
+  AdminModal,
+  AdminFormFooter,
+  AdminPreviewFooter,
+  AdminTextarea,
+  AdminRowActions,
   SearchBar,
   Pagination,
   ConfirmationDialog,
@@ -342,44 +342,17 @@ export default function AdminBlogsPage() {
                       : 'Not published'}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void handleViewDetails(b)}
-                        title="Preview article"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleTogglePublish(b)}
-                        title={b.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
-                        className={`rounded-lg border p-1.5 ${
-                          b.status === 'published'
-                            ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {b.status === 'published' ? <EyeOff size={14} /> : <Globe size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openEditModal(b)}
-                        title="Edit article"
-                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(b)}
-                        title="Delete article"
-                        className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                    <AdminRowActions
+                      onView={() => void handleViewDetails(b)}
+                      viewTitle="Preview article"
+                      onToggle={() => void handleTogglePublish(b)}
+                      isToggleActive={b.status === 'published'}
+                      toggleTitle={b.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
+                      onEdit={() => void openEditModal(b)}
+                      editTitle="Edit article"
+                      onDelete={() => setDeleteTarget(b)}
+                      deleteTitle="Delete article"
+                    />
                   </td>
                 </tr>
               ))}
@@ -397,145 +370,115 @@ export default function AdminBlogsPage() {
       />
 
       {/* ── Create / Edit Blog Modal ────────────────────────────────────── */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => !saving && setModalOpen(false)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
-            className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
-            <h3 className="text-base font-extrabold text-slate-900">
-              {editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Stored in PostgreSQL via `/api/v1/pages` and rendered on `/blog`.
-            </p>
+      <AdminModal
+        open={modalOpen}
+        onClose={() => !saving && setModalOpen(false)}
+        ariaLabel={editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
+        maxWidthClass="max-w-2xl"
+      >
+        <h3 className="text-base font-extrabold text-slate-900">
+          {editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Stored in PostgreSQL via `/api/v1/pages` and rendered on `/blog`.
+        </p>
 
-            {formError && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Article Title *"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="How to Plan an Enterprise IP Surveillance System"
-                  required
-                />
-                <Input
-                  label="Custom URL Slug (optional)"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  placeholder="enterprise-ip-surveillance-guide"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="Category"
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  placeholder="Security & Automation"
-                />
-                <Input
-                  label="Tags (comma-separated)"
-                  value={form.tagsText}
-                  onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
-                  placeholder="CCTV, Biometrics, Smart Building"
-                />
-              </div>
-
-              <ImageUploader
-                label="Featured Cover Image"
-                value={form.featuredImage}
-                onChange={(url) => setForm({ ...form, featuredImage: url })}
-                folder="blogs"
-              />
-
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <Input
-                  label="SEO Meta Title"
-                  value={form.metaTitle}
-                  onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
-                  placeholder="Defaults to article title"
-                />
-                <Input
-                  label="Summary / SEO Meta Description"
-                  value={form.metaDescription}
-                  onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-                  placeholder="Short excerpt displayed on the blog card (150-160 chars)"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="blog-article-body" className="text-xs font-bold text-[#344258]">
-                  Article Body *
-                </label>
-                <textarea
-                  id="blog-article-body"
-                  rows={7}
-                  value={form.body}
-                  onChange={(e) => setForm({ ...form, body: e.target.value })}
-                  placeholder="Write your full article content here…"
-                  className="w-full rounded-[9px] border border-[#dce3ed] bg-[#fbfcfe] px-3.5 py-2.5 text-xs leading-relaxed text-gray-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-600/10"
-                />
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={form.publishImmediately}
-                  onChange={(e) => setForm({ ...form, publishImmediately: e.target.checked })}
-                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                />
-                <span>Publish immediately (visible on public `/blog` page)</span>
-              </label>
-
-              <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setModalOpen(false)}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" loading={saving}>
-                  {editingId ? 'Save Changes' : 'Save Article'}
-                </Button>
-              </div>
-            </form>
+        {formError && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+            {formError}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSave} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Article Title *"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="How to Plan an Enterprise IP Surveillance System"
+              required
+            />
+            <Input
+              label="Custom URL Slug (optional)"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              placeholder="enterprise-ip-surveillance-guide"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="Category"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              placeholder="Security & Automation"
+            />
+            <Input
+              label="Tags (comma-separated)"
+              value={form.tagsText}
+              onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
+              placeholder="CCTV, Biometrics, Smart Building"
+            />
+          </div>
+
+          <ImageUploader
+            label="Featured Cover Image"
+            value={form.featuredImage}
+            onChange={(url) => setForm({ ...form, featuredImage: url })}
+            folder="blogs"
+          />
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Input
+              label="SEO Meta Title"
+              value={form.metaTitle}
+              onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
+              placeholder="Defaults to article title"
+            />
+            <Input
+              label="Summary / SEO Meta Description"
+              value={form.metaDescription}
+              onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+              placeholder="Short excerpt displayed on the blog card (150-160 chars)"
+            />
+          </div>
+
+          <AdminTextarea
+            id="blog-article-body"
+            label="Article Body *"
+            rows={7}
+            value={form.body}
+            onChange={(e) => setForm({ ...form, body: e.target.value })}
+            placeholder="Write your full article content here…"
+            className="leading-relaxed"
+          />
+
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.publishImmediately}
+              onChange={(e) => setForm({ ...form, publishImmediately: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+            />
+            <span>Publish immediately (visible on public `/blog` page)</span>
+          </label>
+
+          <AdminFormFooter
+            onCancel={() => setModalOpen(false)}
+            saving={saving}
+            submitLabel={editingId ? 'Save Changes' : 'Save Article'}
+          />
+        </form>
+      </AdminModal>
 
       {/* ── View Blog Article Modal ─────────────────────────────────────── */}
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setViewing(null)}
-            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={viewing.title}
-            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-          >
+      <AdminModal
+        open={!!viewing}
+        onClose={() => setViewing(null)}
+        ariaLabel={viewing?.title ?? 'Blog Article Preview'}
+      >
+        {viewing && (
+          <>
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">{viewing.title}</h3>
@@ -567,25 +510,17 @@ export default function AdminBlogsPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  const b = viewing;
-                  setViewing(null);
-                  void openEditModal(b);
-                }}
-              >
-                <Pencil size={14} /> Edit
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            <AdminPreviewFooter
+              onClose={() => setViewing(null)}
+              onEdit={() => {
+                const b = viewing;
+                setViewing(null);
+                void openEditModal(b);
+              }}
+            />
+          </>
+        )}
+      </AdminModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}
