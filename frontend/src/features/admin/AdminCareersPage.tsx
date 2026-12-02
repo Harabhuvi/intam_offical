@@ -5,9 +5,9 @@ import {
 } from 'lucide-react';
 import {
   AdminLayout,
-  AdminModal,
-  AdminFormFooter,
-  AdminPreviewFooter,
+  AdminFormModal,
+  AdminDetailModal,
+  AdminCheckboxField,
   AdminTextarea,
   AdminRowActions,
   SearchBar,
@@ -310,25 +310,16 @@ export default function AdminCareersPage() {
       />
 
       {/* ── Create / Edit Career Modal ──────────────────────────────────── */}
-      <AdminModal
+      <AdminFormModal
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
-        ariaLabel={editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
+        title={editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
+        subtitle="Active job postings appear immediately on `/careers`."
+        error={formError}
+        saving={saving}
+        submitLabel={editingId ? 'Save Changes' : 'Publish Job'}
+        onSubmit={handleSave}
       >
-        <h3 className="text-base font-extrabold text-slate-900">
-          {editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
-        </h3>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Active job postings appear immediately on `/careers`.
-        </p>
-
-        {formError && (
-          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-            {formError}
-          </div>
-        )}
-
-        <form onSubmit={handleSave} className="mt-4 space-y-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <Input
               label="Job Title *"
@@ -400,83 +391,67 @@ export default function AdminCareersPage() {
             placeholder={'3+ years experience with IP CCTV & Access Control\nStrong networking (VLAN, PoE+) knowledge'}
           />
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
-            <input
-              type="checkbox"
-              checked={form.isRemote}
-              onChange={(e) => setForm({ ...form, isRemote: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-            />
-            <span>Remote work option available</span>
-          </label>
-
-          <AdminFormFooter
-            onCancel={() => setModalOpen(false)}
-            saving={saving}
-            submitLabel={editingId ? 'Save Changes' : 'Publish Job'}
+          <AdminCheckboxField
+            label="Remote work option available"
+            checked={form.isRemote}
+            onChange={(isRemote) => setForm({ ...form, isRemote })}
           />
-        </form>
-      </AdminModal>
+      </AdminFormModal>
 
       {/* ── View Career Details Modal ───────────────────────────────────── */}
-      <AdminModal
+      <AdminDetailModal
         open={!!viewing}
         onClose={() => setViewing(null)}
-        ariaLabel={viewing?.title ?? 'Job Opening Details'}
-        maxWidthClass="max-w-lg"
-      >
-        {viewing && (
-          <>
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">{viewing.title}</h3>
-                <p className="text-xs font-semibold text-slate-500">
-                  {viewing.department} · {viewing.location} · {viewing.type}
-                </p>
-              </div>
-              <StatusBadge status={viewing.status} />
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs">
-              {viewing.salary && (
-                <div>
-                  <p className="font-bold text-slate-500">Compensation</p>
-                  <p className="mt-0.5 font-extrabold text-slate-900">{viewing.salary}</p>
-                </div>
-              )}
-              {viewing.description && (
-                <div>
-                  <p className="font-bold text-slate-500">Description</p>
-                  <p className="mt-0.5 whitespace-pre-wrap leading-relaxed text-slate-700">
-                    {viewing.description}
-                  </p>
-                </div>
-              )}
-              {viewing.requirements && viewing.requirements.length > 0 && (
-                <div>
-                  <p className="font-bold text-slate-500">Requirements</p>
-                  <ul className="mt-1 space-y-1">
-                    {viewing.requirements.map((r, i) => (
-                      <li key={i} className="flex items-center gap-2 text-slate-700">
-                        <span className="font-bold text-brand-600">•</span> {r}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <AdminPreviewFooter
-              onClose={() => setViewing(null)}
-              onEdit={() => {
+        title={viewing?.title ?? 'Job Opening Details'}
+        subtitle={
+          viewing && (
+            <p className="text-xs font-semibold text-slate-500">
+              {viewing.department} · {viewing.location} · {viewing.type}
+            </p>
+          )
+        }
+        status={viewing?.status}
+        onEdit={
+          viewing
+            ? () => {
                 const c = viewing;
                 setViewing(null);
                 void openEditModal(c);
-              }}
-            />
-          </>
+              }
+            : undefined
+        }
+      >
+        {viewing && (
+          <div className="mt-4 space-y-3 text-xs">
+            {viewing.salary && (
+              <div>
+                <p className="font-bold text-slate-500">Compensation</p>
+                <p className="mt-0.5 font-extrabold text-slate-900">{viewing.salary}</p>
+              </div>
+            )}
+            {viewing.description && (
+              <div>
+                <p className="font-bold text-slate-500">Description</p>
+                <p className="mt-0.5 whitespace-pre-wrap leading-relaxed text-slate-700">
+                  {viewing.description}
+                </p>
+              </div>
+            )}
+            {viewing.requirements && viewing.requirements.length > 0 && (
+              <div>
+                <p className="font-bold text-slate-500">Requirements</p>
+                <ul className="mt-1 space-y-1">
+                  {viewing.requirements.map((r, i) => (
+                    <li key={i} className="flex items-center gap-2 text-slate-700">
+                      <span className="font-bold text-brand-600">•</span> {r}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         )}
-      </AdminModal>
+      </AdminDetailModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

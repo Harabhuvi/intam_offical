@@ -6,9 +6,8 @@ import {
 } from 'lucide-react';
 import {
   AdminLayout,
-  AdminModal,
-  AdminFormFooter,
-  AdminPreviewFooter,
+  AdminFormModal,
+  AdminDetailModal,
   AdminTextarea,
   AdminRowActions,
   SearchBar,
@@ -327,25 +326,16 @@ export default function AdminProductsPage() {
       />
 
       {/* ── Create / Edit Product Modal ─────────────────────────────────── */}
-      <AdminModal
+      <AdminFormModal
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
-        ariaLabel={editingId ? 'Edit Product' : 'Add New Product'}
+        title={editingId ? 'Edit Product' : 'Add New Product'}
+        subtitle="Products appear in the public catalog under `/products`."
+        error={formError}
+        saving={saving}
+        submitLabel={editingId ? 'Save Changes' : 'Create Product'}
+        onSubmit={handleSave}
       >
-        <h3 className="text-base font-extrabold text-slate-900">
-          {editingId ? 'Edit Product' : 'Add New Product'}
-        </h3>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Products appear in the public catalog under `/products`.
-        </p>
-
-        {formError && (
-          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-            {formError}
-          </div>
-        )}
-
-        <form onSubmit={handleSave} className="mt-4 space-y-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <Input
               label="Product Name *"
@@ -403,31 +393,27 @@ export default function AdminProductsPage() {
             placeholder={'IP67 Weatherproof Housing\n130 dB True WDR\nSmart Human & Vehicle Detection'}
           />
 
-          <AdminFormFooter
-            onCancel={() => setModalOpen(false)}
-            saving={saving}
-            submitLabel={editingId ? 'Save Changes' : 'Create Product'}
-          />
-        </form>
-      </AdminModal>
+      </AdminFormModal>
 
       {/* ── View Product Details Modal ──────────────────────────────────── */}
-      <AdminModal
+      <AdminDetailModal
         open={!!viewing}
         onClose={() => setViewing(null)}
-        ariaLabel={viewing?.name ?? 'Product Details'}
-        maxWidthClass="max-w-lg"
+        title={viewing?.name ?? 'Product Details'}
+        subtitle={viewing && <p className="font-mono text-xs text-slate-500">/{viewing.slug}</p>}
+        status={viewing?.status}
+        onEdit={
+          viewing
+            ? () => {
+                const p = viewing;
+                setViewing(null);
+                void openEditModal(p);
+              }
+            : undefined
+        }
       >
         {viewing && (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">{viewing.name}</h3>
-                <p className="font-mono text-xs text-slate-500">/{viewing.slug}</p>
-              </div>
-              <StatusBadge status={viewing.status} />
-            </div>
-
             {viewing.imageUrl && (
               <img
                 src={viewing.imageUrl}
@@ -464,18 +450,9 @@ export default function AdminProductsPage() {
                 </div>
               )}
             </div>
-
-            <AdminPreviewFooter
-              onClose={() => setViewing(null)}
-              onEdit={() => {
-                const p = viewing;
-                setViewing(null);
-                void openEditModal(p);
-              }}
-            />
           </>
         )}
-      </AdminModal>
+      </AdminDetailModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

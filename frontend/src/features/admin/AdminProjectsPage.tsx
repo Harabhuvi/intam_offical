@@ -7,9 +7,9 @@ import {
 } from 'lucide-react';
 import {
   AdminLayout,
-  AdminModal,
-  AdminFormFooter,
-  AdminPreviewFooter,
+  AdminFormModal,
+  AdminDetailModal,
+  AdminCheckboxField,
   AdminTextarea,
   AdminRowActions,
   SearchBar,
@@ -361,25 +361,16 @@ export default function AdminProjectsPage() {
       />
 
       {/* ── Create / Edit Project Modal ─────────────────────────────────── */}
-      <AdminModal
+      <AdminFormModal
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
-        ariaLabel={editingId ? 'Edit Project' : 'Add New Project'}
+        title={editingId ? 'Edit Project' : 'Add New Project'}
+        subtitle="Published & featured projects appear on the Home page and `/projects`."
+        error={formError}
+        saving={saving}
+        submitLabel={editingId ? 'Save Changes' : 'Create Project'}
+        onSubmit={handleSave}
       >
-        <h3 className="text-base font-extrabold text-slate-900">
-          {editingId ? 'Edit Project' : 'Add New Project'}
-        </h3>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Published &amp; featured projects appear on the Home page and `/projects`.
-        </p>
-
-        {formError && (
-          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-            {formError}
-          </div>
-        )}
-
-        <form onSubmit={handleSave} className="mt-4 space-y-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <Input
               label="Project Title *"
@@ -439,43 +430,36 @@ export default function AdminProjectsPage() {
             placeholder="Describe the project challenge, system architecture, and outcome…"
           />
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
-            <input
-              type="checkbox"
-              checked={form.isFeatured}
-              onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-            />
-            <span>Feature this project on the Home page showcase</span>
-          </label>
-
-          <AdminFormFooter
-            onCancel={() => setModalOpen(false)}
-            saving={saving}
-            submitLabel={editingId ? 'Save Changes' : 'Create Project'}
+          <AdminCheckboxField
+            label="Feature this project on the Home page showcase"
+            checked={form.isFeatured}
+            onChange={(isFeatured) => setForm({ ...form, isFeatured })}
           />
-        </form>
-      </AdminModal>
+      </AdminFormModal>
 
       {/* ── View Project Modal ──────────────────────────────────────────── */}
-      <AdminModal
+      <AdminDetailModal
         open={!!viewing}
         onClose={() => setViewing(null)}
-        ariaLabel={viewing?.title ?? 'Project Details'}
-        maxWidthClass="max-w-lg"
+        title={viewing?.title ?? 'Project Details'}
+        subtitle={
+          viewing?.client && (
+            <p className="text-xs font-bold text-brand-600">Client: {viewing.client}</p>
+          )
+        }
+        status={viewing?.status}
+        onEdit={
+          viewing
+            ? () => {
+                const p = viewing;
+                setViewing(null);
+                void openEditModal(p);
+              }
+            : undefined
+        }
       >
         {viewing && (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">{viewing.title}</h3>
-                {viewing.client && (
-                  <p className="text-xs font-bold text-brand-600">Client: {viewing.client}</p>
-                )}
-              </div>
-              <StatusBadge status={viewing.status} />
-            </div>
-
             {viewing.imageUrl && (
               <img
                 src={viewing.imageUrl}
@@ -509,18 +493,9 @@ export default function AdminProjectsPage() {
                 </div>
               )}
             </div>
-
-            <AdminPreviewFooter
-              onClose={() => setViewing(null)}
-              onEdit={() => {
-                const p = viewing;
-                setViewing(null);
-                void openEditModal(p);
-              }}
-            />
           </>
         )}
-      </AdminModal>
+      </AdminDetailModal>
 
       <ConfirmationDialog
         open={!!deleteTarget}

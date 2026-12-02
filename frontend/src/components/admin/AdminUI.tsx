@@ -568,6 +568,114 @@ export function AdminTextarea({
   );
 }
 
+export function AdminCheckboxField({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+      />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+export function AdminFormModal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  error,
+  saving,
+  submitLabel,
+  onSubmit,
+  maxWidthClass = 'max-w-xl',
+  scrollable = true,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle: React.ReactNode;
+  error?: string | null;
+  saving: boolean;
+  submitLabel: string;
+  onSubmit: (e: React.FormEvent) => void;
+  maxWidthClass?: string;
+  scrollable?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminModal
+      open={open}
+      onClose={onClose}
+      ariaLabel={title}
+      maxWidthClass={maxWidthClass}
+      scrollable={scrollable}
+    >
+      <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
+      <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+
+      {error && (
+        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="mt-4 space-y-4">
+        {children}
+        <AdminFormFooter onCancel={onClose} saving={saving} submitLabel={submitLabel} />
+      </form>
+    </AdminModal>
+  );
+}
+
+export function AdminDetailModal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  status,
+  onEdit,
+  maxWidthClass = 'max-w-lg',
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: React.ReactNode;
+  status?: string;
+  onEdit?: () => void;
+  maxWidthClass?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminModal open={open} onClose={onClose} ariaLabel={title} maxWidthClass={maxWidthClass}>
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div>
+          <h3 className="text-base font-extrabold text-slate-900">{title}</h3>
+          {subtitle}
+        </div>
+        <StatusBadge status={status} />
+      </div>
+
+      {children}
+
+      <AdminPreviewFooter onClose={onClose} onEdit={onEdit} />
+    </AdminModal>
+  );
+}
+
 export function AdminRowActions({
   onView,
   viewTitle = 'View details',
