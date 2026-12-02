@@ -1,4 +1,4 @@
-import { InMemoryTokenStore } from '../token-blacklist.service';
+import { InMemoryTokenStore, LoginRateLimiter as TokenBlacklistRateLimiter } from '../token-blacklist.service';
 import { LoginRateLimiter } from '../login-rate-limiter';
 
 describe('InMemoryTokenStore — Map + Set', () => {
@@ -67,5 +67,20 @@ describe('LoginRateLimiter — Sliding Window Map', () => {
   it('should track different emails independently', () => {
     for (let i = 0; i < 3; i++) limiter.record('alice@test.com');
     expect(limiter.check('bob@test.com').allowed).toBe(true);
+  });
+});
+
+describe('TokenBlacklist LoginRateLimiter — Per-IP Sliding Window', () => {
+  it('enforces max 10 attempts per IP window and resets cleanly', () => {
+    const ipLimiter = new TokenBlacklistRateLimiter();
+    for (let i = 0; i < 10; i++) {
+      expect(ipLimiter.isAllowed('10.0.0.1')).toBe(true);
+    }
+    expect(ipLimiter.isAllowed('10.0.0.1')).toBe(false);
+    expect(ipLimiter.trackedIps).toBe(1);
+
+    ipLimiter.reset('10.0.0.1');
+    expect(ipLimiter.trackedIps).toBe(0);
+    expect(ipLimiter.isAllowed('10.0.0.1')).toBe(true);
   });
 });

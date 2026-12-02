@@ -74,4 +74,41 @@ describe('ProductsService — Inheritance from AbstractCrudService', () => {
     await service.publish('prod-uuid');
     expect(publishFn).toHaveBeenCalledTimes(1);
   });
+
+  it('supports update, sortBy, findBySlug, unpublish, and NotFoundException errors', async () => {
+    mockRepo.findAndCount.mockResolvedValueOnce([[mockProduct], 1]);
+    await service.findAll({ page: 1, limit: 10, sortBy: 'name', order: 'ASC' });
+    const unpublishFn = jest.fn();
+    const entity = { ...mockProduct, unpublish: unpublishFn };
+    mockRepo.findOne.mockResolvedValueOnce(entity);
+    mockRepo.save.mockResolvedValueOnce(entity);
+
+    const updated = await service.update('prod-uuid', {
+      name: 'Updated Name',
+      description: 'Desc',
+      shortDescription: 'Short',
+      slug: 'updated-slug',
+      features: ['f1'],
+      imageUrl: 'https://img/a.png',
+      sortOrder: 5,
+    });
+    expect(updated.name).toBe('Updated Name');
+    expect(updated.sortOrder).toBe(5);
+
+    mockRepo.findOneBy.mockResolvedValueOnce(mockProduct);
+    expect((await service.findBySlug('intam-crm')).id).toBe('prod-uuid');
+
+    mockRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.findBySlug('missing')).rejects.toThrow(NotFoundException);
+
+    mockRepo.findOneBy.mockResolvedValueOnce(entity);
+    mockRepo.save.mockResolvedValueOnce(entity);
+    await service.unpublish('prod-uuid');
+    expect(unpublishFn).toHaveBeenCalledTimes(1);
+
+    mockRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.publish('missing')).rejects.toThrow(NotFoundException);
+    mockRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.unpublish('missing')).rejects.toThrow(NotFoundException);
+  });
 });

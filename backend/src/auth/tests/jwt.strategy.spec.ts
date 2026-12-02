@@ -1,10 +1,13 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AuthGuard } from '@nestjs/passport';
 import * as bcrypt from 'bcryptjs';
 import { JwtStrategy } from '../strategies/jwt.strategy';
+import { LocalStrategy } from '../strategies/local.strategy';
 import { UsersService } from '../../users/users.service';
 import { InMemoryTokenStore } from '../dsa/token-blacklist.service';
 import { BcryptPasswordHasher } from '../security/bcrypt-password-hasher';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 
 describe('JwtStrategy & BcryptPasswordHasher Security', () => {
   const activeUser = {
@@ -97,5 +100,32 @@ describe('JwtStrategy & BcryptPasswordHasher Security', () => {
     const legacyHash = await bcrypt.hash('LegacyPass!123', 10);
     expect(bcrypt.getRounds(legacyHash)).toBe(10);
     expect(await hasher.compare('LegacyPass!123', legacyHash)).toBe(true);
+  });
+
+  it('rejects inactive or missing users in JwtStrategy', async () => {
+    mockUsersService.findById.mockResolvedValueOnce({ ...activeUser, isActive: false });
+    await expect(
+      strategy.validate({ sub: activeUser.id, email: activeUser.email, role: 'admin', type: 'access' }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    mockUsersService.findById.mockRejectedValueOnce(new Error('not found'));
+    await expect(
+      strategy.validate({ sub: 'ghost', email: 'g@intam.com', role: 'viewer', type: 'access' }),
+    ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('validates credentials in LocalStrategy and delegates protected routes in JwtAuthGuard', async () => {
+    const validateUser = jest.fn().mockResolvedValueOnce(activeUser).mockResolvedValueOnce(null);
+    const local = new LocalStrategy({ validateUser } as any);
+
+    await expect(local.validate(activeUser.email, 'pass')).resolves.toEqual(activeUser);
+    await expect(local.validate(activeUser.email, 'bad')).rejects.toThrow(UnauthorizedException);
+
+    const reflector = { getAllAndOverride: jest.fn().mockReturnValue(false) } as any;
+    const superProto = Object.getPrototypeOf(JwtAuthGuard.prototype);
+    const spy = jest.spyOn(superProto, 'canActivate').mockReturnValue(true);
+    const guard = new JwtAuthGuard(reflector);
+    expect(guard.canActivate({ getHandler: () => ({}), getClass: () => ({}) } as any)).toBe(true);
+    spy.mockRestore();
   });
 });

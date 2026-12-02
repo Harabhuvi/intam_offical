@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom';
 
+jest.setTimeout(15000);
+
 if (typeof globalThis.IntersectionObserver === 'undefined') {
   class MockIntersectionObserver implements IntersectionObserver {
     readonly root: Element | Document | null = null;

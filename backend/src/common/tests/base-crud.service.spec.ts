@@ -85,6 +85,12 @@ describe('AbstractCrudService', () => {
       repoMock.findOne.mockResolvedValueOnce(null);
       await expect(service.update('missing', { name: 'X' })).rejects.toThrow(NotFoundException);
     });
+    it('applies default sortableColumns on sortBy', async () => {
+      await service.findAll({ page: 1, limit: 10, sortBy: 'createdAt', order: 'ASC' });
+      expect(repoMock.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({ order: expect.objectContaining({ createdAt: 'ASC' }) }),
+      );
+    });
   });
 
   describe('remove', () => {

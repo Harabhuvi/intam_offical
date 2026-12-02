@@ -85,6 +85,35 @@ describe('NotificationsService — Strategy / Polymorphism', () => {
     expect(mockRepo.save).toHaveBeenCalled();
   });
 
+  it('supports findAll filters/sort, findByUser, findById, and remove', async () => {
+    mockRepo.findAndCount.mockResolvedValue([[mockNotification], 1]);
+    const listDefault = await service.findAll();
+    const listFiltered = await service.findAll({
+      isRead: false,
+      type: 'error',
+      search: 'alert',
+      sortBy: 'type',
+      order: 'ASC',
+      page: 1,
+      limit: 10,
+    });
+    expect(listDefault.total).toBe(1);
+    expect(listFiltered.total).toBe(1);
+
+    mockRepo.findBy.mockResolvedValueOnce([mockNotification]);
+    expect((await service.findByUser('user-1')).data).toHaveLength(1);
+
+    mockRepo.findOneBy.mockResolvedValueOnce(mockNotification);
+    expect((await service.findById('notif-uuid')).id).toBe('notif-uuid');
+
+    mockRepo.findOneBy.mockResolvedValueOnce(null);
+    await expect(service.findById('missing')).rejects.toThrow('Notification not found');
+
+    mockRepo.findOneBy.mockResolvedValueOnce(mockNotification);
+    await service.remove('notif-uuid');
+    expect(mockRepo.remove).toHaveBeenCalledWith(mockNotification);
+  });
+
   it('should call entity.markRead() — Encapsulation', async () => {
     const markRead = jest.fn().mockImplementation(function(this: any) { this.isRead = true; });
     mockRepo.findOneBy.mockResolvedValueOnce({ ...mockNotification, markRead });

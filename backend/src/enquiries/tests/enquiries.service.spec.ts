@@ -62,6 +62,32 @@ describe('EnquiriesService', () => {
     expect(markRead).toHaveBeenCalled();
   });
 
+  it('should list with status/search/sort filters, markReplied, and remove', async () => {
+    const markReplied = jest.fn();
+    mockRepo.findAndCount.mockResolvedValue([[mockEnquiry], 1]);
+    mockRepo.findOneBy.mockResolvedValue({ ...mockEnquiry, markReplied });
+    const removeFn = jest.fn().mockResolvedValue(undefined);
+    (mockRepo as any).remove = removeFn;
+
+    const listDefault = await service.findAll();
+    const listFiltered = await service.findAll({
+      status: 'new',
+      search: 'john',
+      sortBy: 'email',
+      order: 'ASC',
+      page: 2,
+      limit: 5,
+    });
+    expect(listDefault.total).toBe(1);
+    expect(listFiltered.page).toBe(2);
+
+    await service.markReplied('enq-uuid');
+    expect(markReplied).toHaveBeenCalled();
+
+    await service.remove('enq-uuid');
+    expect(removeFn).toHaveBeenCalled();
+  });
+
   it('should call entity.archive() on archive()', async () => {
     const archive = jest.fn();
     mockRepo.findOneBy.mockResolvedValueOnce({ ...mockEnquiry, archive });

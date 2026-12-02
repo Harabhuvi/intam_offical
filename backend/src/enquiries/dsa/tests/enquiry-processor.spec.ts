@@ -45,4 +45,27 @@ describe('EnquiryProcessorService — CircularQueue + Map', () => {
     // No observable side-effect to test from outside; ensure no throw
     expect(() => service.cleanupSpamGuard()).not.toThrow();
   });
+
+  it('drains queued jobs via timer, retries errors, and purges expired spam-guard entries', async () => {
+    jest.useFakeTimers();
+    try {
+      service.onModuleInit();
+      service.enqueue(makeEnquiry());
+
+      jest.spyOn(service as any, 'processJob').mockRejectedValueOnce(new Error('SMTP timeout'));
+      await jest.advanceTimersByTimeAsync(2200);
+      // Failed job was re-enqueued so depth stays 3 initially, then drains all 3
+      await jest.advanceTimersByTimeAsync(8000);
+      expect(service.queueDepth).toBe(0);
+      expect(service.processedCount).toBe(3);
+
+      // Advance past 2 * COOLDOWN_MS (10 min) so spam guard purges stale entry
+      await jest.advanceTimersByTimeAsync(11 * 60 * 1000);
+      service.cleanupSpamGuard();
+      expect(service.enqueue(makeEnquiry({ id: 'enq-retry' }))).toBe(true);
+    } finally {
+      service.onModuleDestroy();
+      jest.useRealTimers();
+    }
+  });
 });

@@ -54,6 +54,18 @@ describe('UsersService', () => {
       expect(result.data[0]).not.toHaveProperty('password');
       expect(result.data[0]).toHaveProperty('fullName');
     });
+
+    it('should apply role, isActive, search, and sortBy filters', async () => {
+      mockRepo.findAndCount.mockResolvedValue([[mockUser], 1]);
+      const result = await service.findAll({
+        role: 'admin',
+        isActive: true,
+        search: 'test',
+        sortBy: 'email',
+        order: 'ASC',
+      });
+      expect(result.total).toBe(1);
+    });
   });
 
   // ── findById ──────────────────────────────────────────────────────────────
@@ -163,6 +175,23 @@ describe('UsersService', () => {
 
       const result = await service.activate('user-uuid');
       expect(result.isActive).toBe(true);
+    });
+  });
+
+  // ── update, remove & findByEmailWithPassword ──────────────────────────────
+  describe('update, remove & findByEmailWithPassword', () => {
+    it('loads user with password by email and supports update/remove', async () => {
+      const qb = { addSelect: jest.fn().mockReturnThis(), where: jest.fn().mockReturnThis(), getOne: jest.fn().mockResolvedValue(mockUser) };
+      mockRepo.createQueryBuilder.mockReturnValue(qb);
+      expect((await service.findByEmailWithPassword('test@intam.com'))?.email).toBe('test@intam.com');
+
+      mockRepo.findOneBy.mockResolvedValue(mockUser);
+      mockRepo.save.mockResolvedValue({ ...mockUser, firstName: 'Updated' });
+      const updated = await service.update('user-uuid', { firstName: 'Updated' });
+      expect(updated.firstName).toBe('Updated');
+
+      await service.remove('user-uuid');
+      expect(mockRepo.remove).toHaveBeenCalledWith(mockUser);
     });
   });
 });

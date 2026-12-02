@@ -58,4 +58,22 @@ describe('NotificationDispatcherService — PriorityQueue', () => {
     service.invalidateUnread('user-1');
     expect(service.getUnreadCached('user-1')).toBeUndefined();
   });
+
+  it('drains priority queue via timer and handles retry + max-retry failure gracefully', async () => {
+    jest.useFakeTimers();
+    try {
+      service.onModuleInit();
+      service.enqueue(makeNotification({ id: 'n-ok', type: 'error', title: 'Alert' }), 'email');
+      await jest.advanceTimersByTimeAsync(600);
+      expect(service.queueDepth).toBe(0);
+
+      jest.spyOn(service as any, 'send').mockRejectedValue(new Error('Provider offline'));
+      service.enqueue(makeNotification({ id: 'n-fail', type: 'warning' }), 'push');
+      await jest.advanceTimersByTimeAsync(2500);
+      expect(service.queueDepth).toBe(0);
+    } finally {
+      service.onModuleDestroy();
+      jest.useRealTimers();
+    }
+  });
 });

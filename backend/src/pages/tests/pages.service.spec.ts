@@ -130,7 +130,38 @@ describe('PagesService', () => {
     });
   });
 
-  // ── remove ────────────────────────────────────────────────────────────────
+  describe('update, unpublish & sortBy', () => {
+    it('updates page fields, applies sortableColumns, and unpublishes or throws NotFoundException', async () => {
+      const entity = { ...mockPage, unpublish: jest.fn() } as any;
+      mockRepo.findOne.mockResolvedValueOnce(entity);
+      mockRepo.save.mockResolvedValueOnce({ ...entity, title: 'About', status: 'draft' });
+
+      const updated = await service.update('page-uuid', {
+        title: 'About',
+        slug: 'about',
+        content: '<p>About</p>',
+        metaTitle: 'Meta T',
+        metaDescription: 'Meta D',
+      });
+      expect(updated.title).toBe('About');
+
+      mockRepo.findAndCount.mockResolvedValueOnce([[], 0]);
+      await service.findAll({ page: 1, limit: 10, sortBy: 'title', order: 'ASC' });
+      expect(mockRepo.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({ order: expect.objectContaining({ title: 'ASC' }) }),
+      );
+
+      mockRepo.findOneBy.mockResolvedValueOnce(entity);
+      mockRepo.save.mockResolvedValueOnce(entity);
+      await service.unpublish('page-uuid');
+      expect(entity.unpublish).toHaveBeenCalled();
+
+      mockRepo.findOneBy.mockResolvedValueOnce(null);
+      await expect(service.unpublish('ghost')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  // ── remove ───────────────────────────────────────────────────────────────
   describe('remove', () => {
     it('should delete the page when found', async () => {
       mockRepo.findOne.mockResolvedValue(mockPage);
