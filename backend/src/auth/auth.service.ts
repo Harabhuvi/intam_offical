@@ -94,18 +94,23 @@ export class AuthService implements IAuthService {
     try {
       const payload = this.jwtService.verify(refreshToken, {
         secret: this.config.get<string>('app.jwt.refreshSecret'),
-      }) as { sub: string; jti?: string; exp?: number };
+      }) as { sub: string; type?: string; jti?: string; exp?: number };
 
-      if (payload.jti && this.tokenStore.isRevoked(payload.jti)) {
+      if (payload.type !== 'refresh' || !payload.jti) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      if (this.tokenStore.isRevoked(payload.jti)) {
         throw new UnauthorizedException('Refresh token has been revoked');
       }
 
       const user = await this.usersService.findById(payload.sub);
       if (!user.isActive) throw new UnauthorizedException('Account is deactivated');
 
-      if (payload.jti && payload.exp) {
-        this.tokenStore.revoke(payload.jti, new Date(payload.exp * 1000));
-      }
+      const expiresAt = payload.exp
+        ? new Date(payload.exp * 1000)
+        : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      this.tokenStore.revoke(payload.jti, expiresAt);
 
       return this.generateTokens(serialiseUser(user));
     } catch {
@@ -143,8 +148,8 @@ export class AuthService implements IAuthService {
   // ── Encapsulation: private token-building — no consumer touches this ──────
   private generateTokens(user: PublicUser): AuthTokensVO {
     const base    = { sub: user.id, email: user.email, role: user.role };
-    const access  = this.signAccess({ ...base, jti: randomUUID() });
-    const refresh = this.signRefresh({ ...base, jti: randomUUID() });
+    const access  = this.signAccess({ ...base, type: 'access', jti: randomUUID() });
+    const refresh = this.signRefresh({ ...base, type: 'refresh', jti: randomUUID() });
     return new AuthTokensVO(access, refresh, 900);
   }
 

@@ -126,6 +126,27 @@ describe('AuthService', () => {
 
       expect(mockTokenStore.trackSession).toHaveBeenCalledWith(mockUser.id);
     });
+
+    it('should embed explicit token types and unique JTIs for access and refresh tokens', async () => {
+      mockUsersService.findByEmailWithPassword.mockResolvedValue(mockUser);
+      (mockPasswordHasher.compare as jest.Mock).mockResolvedValue(true);
+
+      await service.login({ email: 'test@intam.com', password: 'pw' });
+
+      expect(mockJwtService.sign).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ sub: mockUser.id, type: 'access', jti: expect.any(String) }),
+        expect.any(Object),
+      );
+      expect(mockJwtService.sign).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ sub: mockUser.id, type: 'refresh', jti: expect.any(String) }),
+        expect.any(Object),
+      );
+      const accessJti = mockJwtService.sign.mock.calls[0][0].jti;
+      const refreshJti = mockJwtService.sign.mock.calls[1][0].jti;
+      expect(accessJti).not.toBe(refreshJti);
+    });
   });
 
   // ── register ──────────────────────────────────────────────────────────────
@@ -151,7 +172,12 @@ describe('AuthService', () => {
   describe('refreshTokens', () => {
     it('should rotate tokens and revoke the consumed refresh JTI', async () => {
       const fakeExp = Math.floor(Date.now() / 1000) + 3600;
-      mockJwtService.verify.mockReturnValue({ sub: mockUser.id, jti: 'refresh-jti-1', exp: fakeExp });
+      mockJwtService.verify.mockReturnValue({
+        sub: mockUser.id,
+        type: 'refresh',
+        jti: 'refresh-jti-1',
+        exp: fakeExp,
+      });
       mockTokenStore.isRevoked.mockReturnValue(false);
       mockUsersService.findById.mockResolvedValue(mockUser);
 
@@ -162,10 +188,27 @@ describe('AuthService', () => {
     });
 
     it('should reject a revoked refresh token with UnauthorizedException', async () => {
-      mockJwtService.verify.mockReturnValue({ sub: mockUser.id, jti: 'revoked-jti', exp: 9999999999 });
+      mockJwtService.verify.mockReturnValue({
+        sub: mockUser.id,
+        type: 'refresh',
+        jti: 'revoked-jti',
+        exp: 9999999999,
+      });
       mockTokenStore.isRevoked.mockReturnValueOnce(true);
 
       await expect(service.refreshTokens('revoked.refresh.token')).rejects.toThrow(UnauthorizedException);
+      expect(mockUsersService.findById).not.toHaveBeenCalled();
+    });
+
+    it('should reject an access token or token missing type/jti', async () => {
+      mockJwtService.verify.mockReturnValue({
+        sub: mockUser.id,
+        type: 'access',
+        jti: 'access-jti-1',
+        exp: 9999999999,
+      });
+
+      await expect(service.refreshTokens('access.token.used.for.refresh')).rejects.toThrow(UnauthorizedException);
       expect(mockUsersService.findById).not.toHaveBeenCalled();
     });
   });

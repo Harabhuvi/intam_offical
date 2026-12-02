@@ -10,7 +10,9 @@ export interface JwtPayload {
   sub: string;
   email: string;
   role: string;
+  type?: 'access' | 'refresh';
   jti?: string;
+  exp?: number;
 }
 
 /**
@@ -36,6 +38,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
+    if (payload.type !== 'access') {
+      throw new UnauthorizedException('Invalid token type');
+    }
+
     if (payload.jti && this.tokenStore.isRevoked(payload.jti)) {
       throw new UnauthorizedException('Token has been revoked');
     }

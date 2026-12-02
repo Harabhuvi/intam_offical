@@ -52,7 +52,8 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout and revoke current session' })
   logout(@CurrentUser() user: any, @Request() req: any) {
-    const token = (req.headers.authorization as string)?.replace('Bearer ', '');
+    const authHeader = (req.headers.authorization as string) ?? '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
     return this.authService.logout(user.id, token);
   }
 
