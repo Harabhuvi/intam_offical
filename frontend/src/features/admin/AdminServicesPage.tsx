@@ -239,7 +239,7 @@ export default function AdminServicesPage() {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleViewDetails(s)}
+                        onClick={() => void handleViewDetails(s)}
                         title="View details"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -247,7 +247,7 @@ export default function AdminServicesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(s)}
+                        onClick={() => void openEditModal(s)}
                         title="Edit service"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -280,13 +280,18 @@ export default function AdminServicesPage() {
 
       {/* ── Create / Edit Service Modal ─────────────────────────────────── */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => !saving && setModalOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => !saving && setModalOpen(false)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? 'Edit Service' : 'Add New Service'}
+            className="relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 className="text-base font-extrabold text-slate-900">
               {editingId ? 'Edit Service' : 'Add New Service'}
@@ -335,8 +340,11 @@ export default function AdminServicesPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Description</label>
+                <label htmlFor="service-description" className="text-xs font-bold text-[#344258]">
+                  Description
+                </label>
                 <textarea
+                  id="service-description"
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -366,13 +374,18 @@ export default function AdminServicesPage() {
 
       {/* ── View Service Modal ──────────────────────────────────────────── */}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setViewing(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewing.name}
+            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3.5">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-2xl">
@@ -399,7 +412,7 @@ export default function AdminServicesPage() {
                 onClick={() => {
                   const s = viewing;
                   setViewing(null);
-                  openEditModal(s);
+                  void openEditModal(s);
                 }}
               >
                 <Pencil size={14} /> Edit

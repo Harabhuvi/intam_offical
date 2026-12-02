@@ -76,7 +76,7 @@ export const dataSourceOptions: DataSourceOptions = {
 
   // Connection
   host:     process.env.DB_HOST,
-  port:     parseInt(process.env.DB_PORT ?? '5432', 10),
+  port:     Number.parseInt(process.env.DB_PORT ?? '5432', 10),
   database: resolvedDbName,
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
@@ -88,12 +88,12 @@ export const dataSourceOptions: DataSourceOptions = {
 
   // Connection pool
   extra: {
-    max:                     parseInt(process.env.DB_POOL_MAX ?? (isProduction ? '4' : '20'), 10),
-    min:                     parseInt(process.env.DB_POOL_MIN ?? '1', 10),
-    idleTimeoutMillis:       parseInt(process.env.DB_IDLE_TIMEOUT ?? '30000', 10),
-    connectionTimeoutMillis: parseInt(process.env.DB_CONN_TIMEOUT ?? '5000', 10),
+    max:                     Number.parseInt(process.env.DB_POOL_MAX ?? (isProduction ? '4' : '20'), 10),
+    min:                     Number.parseInt(process.env.DB_POOL_MIN ?? '1', 10),
+    idleTimeoutMillis:       Number.parseInt(process.env.DB_IDLE_TIMEOUT ?? '30000', 10),
+    connectionTimeoutMillis: Number.parseInt(process.env.DB_CONN_TIMEOUT ?? '5000', 10),
     statement_timeout:       process.env.DB_STATEMENT_TIMEOUT
-      ? parseInt(process.env.DB_STATEMENT_TIMEOUT, 10)
+      ? Number.parseInt(process.env.DB_STATEMENT_TIMEOUT, 10)
       : undefined,
   },
 

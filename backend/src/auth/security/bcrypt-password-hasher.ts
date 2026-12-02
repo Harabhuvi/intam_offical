@@ -9,7 +9,7 @@ import type { IPasswordHasher } from './password-hasher.interface';
  */
 @Injectable()
 export class BcryptPasswordHasher implements IPasswordHasher {
-  private readonly SALT_ROUNDS = 10;
+  private readonly SALT_ROUNDS = 12;
 
   hash(plain: string): Promise<string> {
     return bcrypt.hash(plain, this.SALT_ROUNDS);

@@ -100,4 +100,8 @@ async function bootstrap() {
   logger.log(`Application listening on 0.0.0.0:${port}/${prefix}`);
 }
 
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  // eslint-disable-next-line no-console
+  console.error('[Bootstrap] Fatal startup error:', err);
+  process.exit(1);
+});

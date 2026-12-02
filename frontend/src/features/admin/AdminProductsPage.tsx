@@ -303,7 +303,7 @@ export default function AdminProductsPage() {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleViewDetails(p)}
+                        onClick={() => void handleViewDetails(p)}
                         title="View details"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -311,7 +311,7 @@ export default function AdminProductsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleTogglePublish(p)}
+                        onClick={() => void handleTogglePublish(p)}
                         title={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
                         className={`rounded-lg border p-1.5 ${
                           p.status === 'published'
@@ -323,7 +323,7 @@ export default function AdminProductsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(p)}
+                        onClick={() => void openEditModal(p)}
                         title="Edit product"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -356,13 +356,18 @@ export default function AdminProductsPage() {
 
       {/* ── Create / Edit Product Modal ─────────────────────────────────── */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => !saving && setModalOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => !saving && setModalOpen(false)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? 'Edit Product' : 'Add New Product'}
+            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 className="text-base font-extrabold text-slate-900">
               {editingId ? 'Edit Product' : 'Add New Product'}
@@ -420,8 +425,11 @@ export default function AdminProductsPage() {
               />
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Full Description</label>
+                <label htmlFor="product-full-description" className="text-xs font-bold text-[#344258]">
+                  Full Description
+                </label>
                 <textarea
+                  id="product-full-description"
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -431,10 +439,11 @@ export default function AdminProductsPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">
+                <label htmlFor="product-key-features" className="text-xs font-bold text-[#344258]">
                   Key Features (one per line)
                 </label>
                 <textarea
+                  id="product-key-features"
                   rows={4}
                   value={form.featuresText}
                   onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
@@ -464,13 +473,18 @@ export default function AdminProductsPage() {
 
       {/* ── View Product Details Modal ──────────────────────────────────── */}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setViewing(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewing.name}
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
@@ -527,7 +541,7 @@ export default function AdminProductsPage() {
                 onClick={() => {
                   const p = viewing;
                   setViewing(null);
-                  openEditModal(p);
+                  void openEditModal(p);
                 }}
               >
                 <Pencil size={14} /> Edit

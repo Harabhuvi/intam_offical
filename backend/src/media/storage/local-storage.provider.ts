@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { v4 as uuid } from 'uuid';
+import { randomUUID } from 'crypto';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import type { IStorageProvider, StorageFile, StoredFile } from './storage.interface';
@@ -31,7 +31,7 @@ export class LocalStorageProvider implements IStorageProvider {
     }
 
     const ext      = path.extname(file.originalname).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 12);
-    const filename = `${uuid()}${ext}`;
+    const filename = `${randomUUID()}${ext}`;
     const dir      = path.resolve(this.uploadDir, folder);
     const filePath = path.resolve(dir, filename);
 

@@ -372,13 +372,18 @@ export default function AdminDashboardPage() {
 
       {/* ── Enquiry Detail Modal ────────────────────────────────────────── */}
       {selectedEnquiry && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setSelectedEnquiry(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setSelectedEnquiry(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enquiry Detail"
+            className="relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
               <div>

@@ -94,9 +94,19 @@ export class AuthService implements IAuthService {
     try {
       const payload = this.jwtService.verify(refreshToken, {
         secret: this.config.get<string>('app.jwt.refreshSecret'),
-      });
+      }) as { sub: string; jti?: string; exp?: number };
+
+      if (payload.jti && this.tokenStore.isRevoked(payload.jti)) {
+        throw new UnauthorizedException('Refresh token has been revoked');
+      }
+
       const user = await this.usersService.findById(payload.sub);
       if (!user.isActive) throw new UnauthorizedException('Account is deactivated');
+
+      if (payload.jti && payload.exp) {
+        this.tokenStore.revoke(payload.jti, new Date(payload.exp * 1000));
+      }
+
       return this.generateTokens(serialiseUser(user));
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');

@@ -4,10 +4,13 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 env:
   PROJECT_ID:      ${{ secrets.GCP_PROJECT_ID }}
   REGION:          asia-south1
-  BACKEND_SERVICE: intam-backend
+  BACKEND_SERVICE: intam-solutions-api
   REGISTRY:        asia-south1-docker.pkg.dev
 
 jobs:
@@ -20,7 +23,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER:     postgres
-          POSTGRES_PASSWORD: ci_password
+          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci_ephemeral_test_db' }}
           POSTGRES_DB:       intam_test
         ports: ['5432:5432']
         options: >-
@@ -29,9 +32,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -39,7 +42,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run migrations on CI test DB
         working-directory: backend
@@ -48,7 +51,7 @@ jobs:
           DB_HOST:     localhost
           DB_PORT:     5432
           DB_USER:     postgres
-          DB_PASSWORD: ci_password
+          DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci_ephemeral_test_db' }}
           DB_NAME:     intam_test
           DB_SYNC:     false
           DB_LOGGING:  false
@@ -61,12 +64,12 @@ jobs:
           DB_HOST:     localhost
           DB_PORT:     5432
           DB_USER:     postgres
-          DB_PASSWORD: ci_password
+          DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci_ephemeral_test_db' }}
           DB_NAME:     intam_test
           DB_SYNC:     false
           DB_LOGGING:  false
-          JWT_SECRET:          ci-jwt-secret-at-least-32-chars-long
-          JWT_REFRESH_SECRET:  ci-jwt-refresh-secret-32-chars-long
+          JWT_SECRET:          ${{ secrets.CI_JWT_SECRET || 'ci-ephemeral-jwt-secret-min-32-chars' }}
+          JWT_REFRESH_SECRET:  ${{ secrets.CI_JWT_REFRESH_SECRET || 'ci-ephemeral-jwt-refresh-min-32-chars' }}
         run: npm test -- --forceExit
 
   # ── 2. Build and push Docker image ──────────────────────────────────────────
@@ -77,20 +80,20 @@ jobs:
     outputs:
       image: ${{ steps.meta.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+        run: gcloud auth configure-docker "$REGISTRY" --quiet
 
       - name: Build and push backend image
         id: meta
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/intam/${{ env.BACKEND_SERVICE }}:${{ github.sha }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/intam-solutions/${{ env.BACKEND_SERVICE }}:${{ github.sha }}
         run: |
           docker build \
             -f infrastructure/docker/Dockerfile.backend \
@@ -106,34 +109,32 @@ jobs:
     needs: build
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Run migrations via Cloud Run Job
-        # Uses the newly built image to run migrations as a one-off job.
-        # Cloud SQL Proxy is not needed — the job runs inside the same VPC
-        # and uses the Cloud SQL Unix socket connection.
+        env:
+          IMAGE_URI:                 ${{ needs.build.outputs.image }}
+          CLOUD_SQL_CONNECTION_NAME: ${{ secrets.CLOUD_SQL_CONNECTION_NAME }}
+          GCP_CLOUDRUN_SA:           ${{ secrets.GCP_CLOUDRUN_SA }}
         run: |
-          gcloud run jobs create migrate-${{ github.sha }} \
-            --image ${{ needs.build.outputs.image }} \
-            --region ${{ env.REGION }} \
-            --set-cloudsql-instances ${{ secrets.CLOUD_SQL_CONNECTION_NAME }} \
-            --set-env-vars NODE_ENV=production \
-            --set-secrets "DB_HOST=db-host:latest,DB_USER=db-user:latest,DB_PASSWORD=db-password:latest,DB_NAME=db-name:latest,JWT_SECRET=jwt-secret:latest,JWT_REFRESH_SECRET=jwt-refresh-secret:latest" \
-            --service-account ${{ secrets.GCP_CLOUDRUN_SA }} \
+          gcloud run jobs deploy intam-solutions-migrate \
+            --image "$IMAGE_URI" \
+            --region "$REGION" \
+            --set-cloudsql-instances "$CLOUD_SQL_CONNECTION_NAME" \
+            --set-env-vars "NODE_ENV=production,DB_PORT=5432,DB_POOL_MAX=1,DB_SSL=false,DB_SYNC=false" \
+            --set-secrets "DB_HOST=db-host:latest,DB_USER=db-migration-user:latest,DB_PASSWORD=intam-db-migration-password:latest,DB_NAME=db-name:latest,JWT_SECRET=intam-jwt-secret:latest,JWT_REFRESH_SECRET=intam-jwt-refresh-secret:latest" \
+            --service-account "$GCP_CLOUDRUN_SA" \
             --command "node" \
-            --args "node_modules/.bin/typeorm,migration:run,-d,dist/database/data-source.js" \
-            --max-retries 1 \
-            --project ${{ env.PROJECT_ID }}
-
-          gcloud run jobs execute migrate-${{ github.sha }} \
-            --region ${{ env.REGION }} \
+            --args "./node_modules/typeorm/cli.js,migration:run,-d,dist/database/data-source.js" \
+            --max-retries 0 \
+            --execute-now \
             --wait \
-            --project ${{ env.PROJECT_ID }}
+            --project "$PROJECT_ID"
 
   # ── 4. Deploy to Cloud Run ───────────────────────────────────────────────────
   deploy:
@@ -143,12 +144,12 @@ jobs:
     environment: production
     steps:
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Deploy to Cloud Run
-        uses: google-github-actions/deploy-cloudrun@v2
+        uses: google-github-actions/deploy-cloudrun@251330ba9a8a34bfbc1622895f42e1d53fd14522 # v2
         with:
           service:    ${{ env.BACKEND_SERVICE }}
           region:     ${{ env.REGION }}
@@ -156,20 +157,26 @@ jobs:
           project_id: ${{ env.PROJECT_ID }}
           env_vars: |
             NODE_ENV=production
+            DB_PORT=5432
+            DB_POOL_MAX=3
+            DB_POOL_MIN=1
+            DB_STATEMENT_TIMEOUT=15000
+            DB_SYNC=false
+            DB_SSL=false
+            DB_LOGGING=false
           secrets: |
-            DB_PASSWORD=db-password:latest
+            DB_PASSWORD=intam-db-app-password:latest
             DB_USER=db-user:latest
             DB_NAME=db-name:latest
             DB_HOST=db-host:latest
-            JWT_SECRET=jwt-secret:latest
-            JWT_REFRESH_SECRET=jwt-refresh-secret:latest
-            MAIL_PASSWORD=smtp-password:latest
+            JWT_SECRET=intam-jwt-secret:latest
+            JWT_REFRESH_SECRET=intam-jwt-refresh-secret:latest
+            MAIL_PASSWORD=intam-mail-password:latest
           flags: |
             --service-account=${{ secrets.GCP_CLOUDRUN_SA }}
             --add-cloudsql-instances=${{ secrets.CLOUD_SQL_CONNECTION_NAME }}
-            --set-env-vars=DB_POOL_MAX=5,DB_POOL_MIN=1,DB_STATEMENT_TIMEOUT=30000,DB_SYNC=false,DB_LOGGING=false
-            --min-instances=1
-            --max-instances=10
+            --min-instances=0
+            --max-instances=4
             --memory=512Mi
             --cpu=1
             --port=4000

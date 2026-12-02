@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Install all dependencies (including devDependencies needed for tsc/nest build)
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY . .
 RUN npm run build
@@ -27,7 +27,7 @@ COPY --from=builder /app/dist          ./dist
 COPY --from=builder /app/package*.json ./
 
 # Install only production dependencies — reduces image size and attack surface
-RUN npm ci --omit=dev && npm cache clean --force \
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
  && chown -R nestjs:nodejs /app
 
 USER nestjs

@@ -305,7 +305,7 @@ export default function AdminCareersPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(c)}
+                        onClick={() => void openEditModal(c)}
                         title="Edit job posting"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -338,13 +338,18 @@ export default function AdminCareersPage() {
 
       {/* ── Create / Edit Career Modal ──────────────────────────────────── */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => !saving && setModalOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => !saving && setModalOpen(false)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
+            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 className="text-base font-extrabold text-slate-900">
               {editingId ? 'Edit Job Opening' : 'Post New Job Opening'}
@@ -386,8 +391,11 @@ export default function AdminCareersPage() {
                   required
                 />
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-[#344258]">Employment Type *</label>
+                  <label htmlFor="career-employment-type" className="text-xs font-bold text-[#344258]">
+                    Employment Type *
+                  </label>
                   <select
+                    id="career-employment-type"
                     value={form.type}
                     onChange={(e) =>
                       setForm({
@@ -412,8 +420,11 @@ export default function AdminCareersPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Role Description</label>
+                <label htmlFor="career-role-description" className="text-xs font-bold text-[#344258]">
+                  Role Description
+                </label>
                 <textarea
+                  id="career-role-description"
                   rows={3}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -423,10 +434,11 @@ export default function AdminCareersPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">
+                <label htmlFor="career-requirements" className="text-xs font-bold text-[#344258]">
                   Requirements (one per line)
                 </label>
                 <textarea
+                  id="career-requirements"
                   rows={4}
                   value={form.requirementsText}
                   onChange={(e) => setForm({ ...form, requirementsText: e.target.value })}
@@ -466,13 +478,18 @@ export default function AdminCareersPage() {
 
       {/* ── View Career Details Modal ───────────────────────────────────── */}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setViewing(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewing.title}
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
@@ -523,7 +540,7 @@ export default function AdminCareersPage() {
                 onClick={() => {
                   const c = viewing;
                   setViewing(null);
-                  openEditModal(c);
+                  void openEditModal(c);
                 }}
               >
                 <Pencil size={14} /> Edit

@@ -147,6 +147,29 @@ describe('AuthService', () => {
     });
   });
 
+  // ── refreshTokens ─────────────────────────────────────────────────────────
+  describe('refreshTokens', () => {
+    it('should rotate tokens and revoke the consumed refresh JTI', async () => {
+      const fakeExp = Math.floor(Date.now() / 1000) + 3600;
+      mockJwtService.verify.mockReturnValue({ sub: mockUser.id, jti: 'refresh-jti-1', exp: fakeExp });
+      mockTokenStore.isRevoked.mockReturnValue(false);
+      mockUsersService.findById.mockResolvedValue(mockUser);
+
+      const rotated = await service.refreshTokens('valid.refresh.token');
+
+      expect(rotated.accessToken).toBe('mock_jwt_token');
+      expect(mockTokenStore.revoke).toHaveBeenCalledWith('refresh-jti-1', expect.any(Date));
+    });
+
+    it('should reject a revoked refresh token with UnauthorizedException', async () => {
+      mockJwtService.verify.mockReturnValue({ sub: mockUser.id, jti: 'revoked-jti', exp: 9999999999 });
+      mockTokenStore.isRevoked.mockReturnValueOnce(true);
+
+      await expect(service.refreshTokens('revoked.refresh.token')).rejects.toThrow(UnauthorizedException);
+      expect(mockUsersService.findById).not.toHaveBeenCalled();
+    });
+  });
+
   // ── logout ────────────────────────────────────────────────────────────────
   describe('logout', () => {
     it('should decode the token and revoke the JTI if present', async () => {

@@ -109,7 +109,7 @@ export default function ServicesPage() {
       (s) => s.slug === requestedSlug || s.id === requestedSlug,
     );
     if (match) {
-      handleViewDetails(match);
+      void handleViewDetails(match);
       setRequestedSlug(null);
     }
   }, [requestedSlug, services]);

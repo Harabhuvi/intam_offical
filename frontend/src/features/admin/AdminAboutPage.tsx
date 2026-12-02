@@ -271,8 +271,11 @@ export default function AdminAboutPage() {
             </div>
 
             <div className="mt-4 flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-[#344258]">Introduction Paragraph *</label>
+              <label htmlFor="about-introduction" className="text-xs font-bold text-[#344258]">
+                Introduction Paragraph *
+              </label>
               <textarea
+                id="about-introduction"
                 rows={3}
                 value={content.introduction}
                 onChange={(e) => setContent({ ...content, introduction: e.target.value })}
@@ -304,8 +307,11 @@ export default function AdminAboutPage() {
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Story Paragraph 1</label>
+                <label htmlFor="about-story-p1" className="text-xs font-bold text-[#344258]">
+                  Story Paragraph 1
+                </label>
                 <textarea
+                  id="about-story-p1"
                   rows={4}
                   value={content.storyParagraph1}
                   onChange={(e) => setContent({ ...content, storyParagraph1: e.target.value })}
@@ -313,8 +319,11 @@ export default function AdminAboutPage() {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Story Paragraph 2</label>
+                <label htmlFor="about-story-p2" className="text-xs font-bold text-[#344258]">
+                  Story Paragraph 2
+                </label>
                 <textarea
+                  id="about-story-p2"
                   rows={4}
                   value={content.storyParagraph2}
                   onChange={(e) => setContent({ ...content, storyParagraph2: e.target.value })}
@@ -325,8 +334,11 @@ export default function AdminAboutPage() {
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Our Mission</label>
+                <label htmlFor="about-mission" className="text-xs font-bold text-[#344258]">
+                  Our Mission
+                </label>
                 <textarea
+                  id="about-mission"
                   rows={3}
                   value={content.mission}
                   onChange={(e) => setContent({ ...content, mission: e.target.value })}
@@ -334,8 +346,11 @@ export default function AdminAboutPage() {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Our Vision</label>
+                <label htmlFor="about-vision" className="text-xs font-bold text-[#344258]">
+                  Our Vision
+                </label>
                 <textarea
+                  id="about-vision"
                   rows={3}
                   value={content.vision}
                   onChange={(e) => setContent({ ...content, vision: e.target.value })}

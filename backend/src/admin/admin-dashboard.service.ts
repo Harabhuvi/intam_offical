@@ -118,7 +118,7 @@ export class AdminDashboardService implements IAdminDashboardService {
     ]);
 
     // Parse all PostgreSQL COUNT strings to integers
-    const toInt = (s: string | undefined): number => parseInt(s ?? '0', 10);
+    const toInt = (s: string | undefined): number => Number.parseInt(s ?? '0', 10);
     const rest  = Array.isArray(restRow) ? restRow[0] : restRow;
 
     return {

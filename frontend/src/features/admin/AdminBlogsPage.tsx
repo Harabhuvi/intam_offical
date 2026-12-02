@@ -345,7 +345,7 @@ export default function AdminBlogsPage() {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleViewDetails(b)}
+                        onClick={() => void handleViewDetails(b)}
                         title="Preview article"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -353,7 +353,7 @@ export default function AdminBlogsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleTogglePublish(b)}
+                        onClick={() => void handleTogglePublish(b)}
                         title={b.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
                         className={`rounded-lg border p-1.5 ${
                           b.status === 'published'
@@ -365,7 +365,7 @@ export default function AdminBlogsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(b)}
+                        onClick={() => void openEditModal(b)}
                         title="Edit article"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -398,13 +398,18 @@ export default function AdminBlogsPage() {
 
       {/* ── Create / Edit Blog Modal ────────────────────────────────────── */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => !saving && setModalOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => !saving && setModalOpen(false)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
+            className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 className="text-base font-extrabold text-slate-900">
               {editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
@@ -474,8 +479,11 @@ export default function AdminBlogsPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Article Body *</label>
+                <label htmlFor="blog-article-body" className="text-xs font-bold text-[#344258]">
+                  Article Body *
+                </label>
                 <textarea
+                  id="blog-article-body"
                   rows={7}
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
@@ -515,13 +523,18 @@ export default function AdminBlogsPage() {
 
       {/* ── View Blog Article Modal ─────────────────────────────────────── */}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setViewing(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewing.title}
+            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
@@ -564,7 +577,7 @@ export default function AdminBlogsPage() {
                 onClick={() => {
                   const b = viewing;
                   setViewing(null);
-                  openEditModal(b);
+                  void openEditModal(b);
                 }}
               >
                 <Pencil size={14} /> Edit

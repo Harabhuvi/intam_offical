@@ -645,7 +645,7 @@ export function ProductShowcaseSection({
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={
                                 prefersReducedMotion
-                                  ? { opacity: 0, height: 0 }
+                                  ? { opacity: 0 }
                                   : { opacity: 0, height: 0 }
                               }
                               transition={{

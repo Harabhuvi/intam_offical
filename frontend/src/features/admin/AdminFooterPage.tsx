@@ -214,8 +214,11 @@ export default function AdminFooterPage() {
             </div>
 
             <div className="mt-4 flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-[#344258]">Company Description</label>
+              <label htmlFor="footer-brand-description" className="text-xs font-bold text-[#344258]">
+                Company Description
+              </label>
               <textarea
+                id="footer-brand-description"
                 rows={3}
                 value={content.brandDescription}
                 onChange={(e) => setContent({ ...content, brandDescription: e.target.value })}

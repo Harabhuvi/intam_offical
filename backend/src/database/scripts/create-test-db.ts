@@ -28,7 +28,7 @@ async function createTestDb(): Promise<void> {
   // Connect to the maintenance DB (never the target DB) to issue CREATE DATABASE
   const client = new Client({
     host:     process.env.DB_HOST     ?? 'localhost',
-    port:     parseInt(process.env.DB_PORT ?? '5432', 10),
+    port:     Number.parseInt(process.env.DB_PORT ?? '5432', 10),
     database: 'postgres',
     user:     process.env.DB_USER     ?? 'postgres',
     password: process.env.DB_PASSWORD ?? '',

@@ -19,7 +19,7 @@ import { Client } from 'pg';
 
 async function provisionRoles(): Promise<void> {
   const host = process.env.DB_HOST;
-  const port = parseInt(process.env.DB_PORT ?? '5432', 10);
+  const port = Number.parseInt(process.env.DB_PORT ?? '5432', 10);
   const database = process.env.DB_NAME ?? 'intam_db';
   const user = process.env.DB_USER ?? 'postgres';
   const password = process.env.DB_PASSWORD;

@@ -1109,13 +1109,7 @@ export function ServiceCurvedArchCarousel({
                 transformOrigin: 'center bottom',
                 pointerEvents: isVisible ? 'auto' : 'none',
               }}
-              onClick={() => {
-                if (absRel >= 0.4) {
-                  moveToTarget(slotId);
-                }
-              }}
-              className={`absolute w-[275px] will-change-transform sm:w-[310px] ${absRel >= 0.4 ? 'cursor-pointer' : ''
-                }`}
+              className="absolute w-[275px] will-change-transform sm:w-[310px]"
             >
               <motion.div
                 initial={false}
@@ -1153,6 +1147,15 @@ export function ServiceCurvedArchCarousel({
                   transition={{ duration: 0.22, ease: 'easeOut' }}
                   className="pointer-events-none absolute inset-0 z-20 rounded-[14px] bg-white"
                 />
+
+                {absRel >= 0.4 && (
+                  <button
+                    type="button"
+                    aria-label={`Focus ${service.name}`}
+                    onClick={() => moveToTarget(slotId)}
+                    className="absolute inset-0 z-30 cursor-pointer rounded-[14px]"
+                  />
+                )}
               </motion.div>
             </div>
           );
@@ -1395,16 +1398,6 @@ export function ProjectCoverflowCarousel({
     };
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goPrev();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      goNext();
-    }
-  };
-
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     pointerStartX.current = e.clientX;
   };
@@ -1423,17 +1416,14 @@ export function ProjectCoverflowCarousel({
   };
 
   return (
-    <div
-      role="region"
+    <section
       aria-roledescription="carousel"
       aria-label="Featured Projects Coverflow Carousel"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
-      className="relative select-none outline-none"
+      className="relative select-none"
     >
       {/* 3D Overlapping Stage */}
       <div
@@ -1478,17 +1468,16 @@ export function ProjectCoverflowCarousel({
                 aria-label={`${idx + 1} of ${count}: ${project.title}`}
                 aria-hidden={!isVisibleNeighbor}
                 style={getSlideStyle(offset)}
-                onClick={
-                  !isCenter && isVisibleNeighbor
-                    ? (e) => {
-                      e.preventDefault();
-                      setActiveIndex(idx);
-                    }
-                    : undefined
-                }
-                className={`coverflow-slide flex h-full w-[84vw] max-w-[380px] self-stretch sm:max-w-[410px] lg:max-w-[430px] ${!isCenter && isVisibleNeighbor ? 'cursor-pointer' : ''
-                  }`}
+                className="coverflow-slide relative flex h-full w-[84vw] max-w-[380px] self-stretch sm:max-w-[410px] lg:max-w-[430px]"
               >
+                {!isCenter && isVisibleNeighbor && (
+                  <button
+                    type="button"
+                    aria-label={`Focus project ${project.title}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className="absolute inset-0 z-20 cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  />
+                )}
                 <ProjectCard
                   project={project}
                   onViewDetails={onViewDetails}
@@ -1548,7 +1537,7 @@ export function ProjectCoverflowCarousel({
           </button>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -2027,16 +2016,18 @@ export function PublicDetailModal({
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0b1730]/65 p-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label="Close modal backdrop"
+        onClick={onClose}
+        className="fixed inset-0 cursor-default bg-[#0b1730]/65 backdrop-blur-sm"
+      />
       <div
-        className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#dce6f5] bg-white shadow-panel"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#dce6f5] bg-white shadow-panel"
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#e8eef7] bg-white/95 px-6 py-4 backdrop-blur-md">
           <div>

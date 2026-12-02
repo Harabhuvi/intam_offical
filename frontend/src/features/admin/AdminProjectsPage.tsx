@@ -337,7 +337,7 @@ export default function AdminProjectsPage() {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleViewDetails(p)}
+                        onClick={() => void handleViewDetails(p)}
                         title="View details"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -345,7 +345,7 @@ export default function AdminProjectsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleTogglePublish(p)}
+                        onClick={() => void handleTogglePublish(p)}
                         title={p.status === 'published' ? 'Unpublish to Draft' : 'Publish'}
                         className={`rounded-lg border p-1.5 ${
                           p.status === 'published'
@@ -357,7 +357,7 @@ export default function AdminProjectsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(p)}
+                        onClick={() => void openEditModal(p)}
                         title="Edit project"
                         className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
                       >
@@ -390,13 +390,18 @@ export default function AdminProjectsPage() {
 
       {/* ── Create / Edit Project Modal ─────────────────────────────────── */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => !saving && setModalOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => !saving && setModalOpen(false)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? 'Edit Project' : 'Add New Project'}
+            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 className="text-base font-extrabold text-slate-900">
               {editingId ? 'Edit Project' : 'Add New Project'}
@@ -464,8 +469,11 @@ export default function AdminProjectsPage() {
               />
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-[#344258]">Project Description</label>
+                <label htmlFor="project-description" className="text-xs font-bold text-[#344258]">
+                  Project Description
+                </label>
                 <textarea
+                  id="project-description"
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -505,13 +513,18 @@ export default function AdminProjectsPage() {
 
       {/* ── View Project Modal ──────────────────────────────────────────── */}
       {viewing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setViewing(null)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 cursor-default bg-slate-950/60 backdrop-blur-xs"
+          />
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={viewing.title}
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div>
@@ -567,7 +580,7 @@ export default function AdminProjectsPage() {
                 onClick={() => {
                   const p = viewing;
                   setViewing(null);
-                  openEditModal(p);
+                  void openEditModal(p);
                 }}
               >
                 <Pencil size={14} /> Edit
